@@ -837,7 +837,17 @@ const LactateTestRunPage: React.FC = () => {
           });
         }}
         onFinish={(finished) => {
-          void navigate(`/lactate-tests/${finished.id}`);
+          // Once finished, the test's pages no longer offer to continue it.
+          update
+            .mutateAsync({
+              test: { finished: true, id: finished.id },
+              updateMask: { paths: ["finished"] },
+            })
+            .then(
+              () => navigate(`/lactate-tests/${finished.id}`),
+              // The error is shown below, and finishing can be tried again.
+              () => undefined
+            );
         }}
       />
     </div>

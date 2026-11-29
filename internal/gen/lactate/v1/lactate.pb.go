@@ -99,6 +99,7 @@ type LactateTest struct {
 	xxx_hidden_AnaerobicThresholdHeartRateBpm int32                  `protobuf:"varint,11,opt,name=anaerobic_threshold_heart_rate_bpm,json=anaerobicThresholdHeartRateBpm,proto3"`
 	xxx_hidden_AnaerobicThresholdEstimates    *[]*ThresholdEstimate  `protobuf:"bytes,12,rep,name=anaerobic_threshold_estimates,json=anaerobicThresholdEstimates,proto3"`
 	xxx_hidden_WorkoutId                      string                 `protobuf:"bytes,13,opt,name=workout_id,json=workoutId,proto3"`
+	xxx_hidden_Finished                       bool                   `protobuf:"varint,14,opt,name=finished,proto3"`
 	xxx_hidden_CreateTime                     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=create_time,json=createTime,proto3"`
 	xxx_hidden_UpdateTime                     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=update_time,json=updateTime,proto3"`
 	unknownFields                             protoimpl.UnknownFields
@@ -213,6 +214,13 @@ func (x *LactateTest) GetWorkoutId() string {
 	return ""
 }
 
+func (x *LactateTest) GetFinished() bool {
+	if x != nil {
+		return x.xxx_hidden_Finished
+	}
+	return false
+}
+
 func (x *LactateTest) GetCreateTime() *timestamppb.Timestamp {
 	if x != nil {
 		return x.xxx_hidden_CreateTime
@@ -269,6 +277,10 @@ func (x *LactateTest) SetAnaerobicThresholdEstimates(v []*ThresholdEstimate) {
 
 func (x *LactateTest) SetWorkoutId(v string) {
 	x.xxx_hidden_WorkoutId = v
+}
+
+func (x *LactateTest) SetFinished(v bool) {
+	x.xxx_hidden_Finished = v
 }
 
 func (x *LactateTest) SetCreateTime(v *timestamppb.Timestamp) {
@@ -340,6 +352,10 @@ type LactateTest_builder struct {
 	// TrainingPlanService. Empty if none. Tests recorded with a recording link
 	// for a workout are linked to it.
 	WorkoutId string
+	// Whether the test is done, so it's no longer continued. The web app's
+	// guided test sets it when the user finishes; set it when creating a test
+	// from finished results. Once set, it stays set.
+	Finished bool
 	// When the test was created.
 	CreateTime *timestamppb.Timestamp
 	// When the test was last updated.
@@ -361,6 +377,7 @@ func (b0 LactateTest_builder) Build() *LactateTest {
 	x.xxx_hidden_AnaerobicThresholdHeartRateBpm = b.AnaerobicThresholdHeartRateBpm
 	x.xxx_hidden_AnaerobicThresholdEstimates = &b.AnaerobicThresholdEstimates
 	x.xxx_hidden_WorkoutId = b.WorkoutId
+	x.xxx_hidden_Finished = b.Finished
 	x.xxx_hidden_CreateTime = b.CreateTime
 	x.xxx_hidden_UpdateTime = b.UpdateTime
 	return m0
@@ -2811,7 +2828,7 @@ var File_lactate_v1_lactate_proto protoreflect.FileDescriptor
 const file_lactate_v1_lactate_proto_rawDesc = "" +
 	"\n" +
 	"\x18lactate/v1/lactate.proto\x12\n" +
-	"lactate.v1\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14mcp/v1/options.proto\"\x97\x06\n" +
+	"lactate.v1\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14mcp/v1/options.proto\"\xb3\x06\n" +
 	"\vLactateTest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04date\x18\x02 \x01(\tR\x04date\x12\x14\n" +
@@ -2824,7 +2841,8 @@ const file_lactate_v1_lactate_proto_rawDesc = "" +
 	"\"anaerobic_threshold_heart_rate_bpm\x18\v \x01(\x05B\x06\xaa\x9f\x19\x02\b\x01R\x1eanaerobicThresholdHeartRateBpm\x12i\n" +
 	"\x1danaerobic_threshold_estimates\x18\f \x03(\v2\x1d.lactate.v1.ThresholdEstimateB\x06\xaa\x9f\x19\x02\b\x01R\x1banaerobicThresholdEstimates\x12\x1d\n" +
 	"\n" +
-	"workout_id\x18\r \x01(\tR\tworkoutId\x12C\n" +
+	"workout_id\x18\r \x01(\tR\tworkoutId\x12\x1a\n" +
+	"\bfinished\x18\x0e \x01(\bR\bfinished\x12C\n" +
 	"\vcreate_time\x18\t \x01(\v2\x1a.google.protobuf.TimestampB\x06\xaa\x9f\x19\x02\b\x01R\n" +
 	"createTime\x12C\n" +
 	"\vupdate_time\x18\n" +

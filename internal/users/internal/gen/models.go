@@ -1182,6 +1182,7 @@ type LactateTest struct {
 	CreateTime                 pgtype.Timestamptz
 	UpdateTime                 pgtype.Timestamptz
 	WorkoutID                  pgtype.UUID
+	Finished                   bool
 }
 
 type LactateTestShare struct {
