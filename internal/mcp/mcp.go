@@ -9,6 +9,8 @@ package mcp
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -35,6 +37,28 @@ const implementationName = "trail-tools"
 // instructionsPreamble is the start of the server instructions, followed by
 // the description of each service.
 const instructionsPreamble = `Tools for planning trail running: routes, training plans, races and race plans, recorded activities and trip reports. Each tool is an RPC of one of the services described below.`
+
+// toolListInstructions end the server instructions, with the version of
+// the tool list. Clients cache tool lists, and an agent with an old one
+// sees fields its schemas don't list, or misses tools and fields the
+// instructions mention, without knowing why.
+const toolListInstructions = `## Tool list
+
+This server's tool list is version %s. If a response has fields your tool's schema doesn't list, or a tool or field the descriptions mention is missing, your client's tool list is out of date: reconnecting the server refreshes it.`
+
+// toolListVersion returns a short hash of the tools' names, descriptions
+// and schemas, which changes whenever any of them does.
+func toolListVersion[T any](tools []T, toolOf func(T) *mcp.Tool) (string, error) {
+	h := sha256.New()
+	for _, t := range tools {
+		data, err := json.Marshal(toolOf(t))
+		if err != nil {
+			return "", fmt.Errorf("encoding tool for its version: %w", err)
+		}
+		h.Write(data)
+	}
+	return hex.EncodeToString(h.Sum(nil))[:12], nil
+}
 
 var (
 	// readOnlyPrefixes are the method name prefixes of methods that don't
@@ -111,6 +135,12 @@ func NewServer(log *slog.Logger, report *errreport.Reporter, services ...Service
 			instructions = append(instructions, fmt.Sprintf("## %s\n\n%s", sd.FullName(), comment))
 		}
 	}
+
+	version, err := toolListVersion(tools, func(t tool) *mcp.Tool { return t.tool })
+	if err != nil {
+		return nil, err
+	}
+	instructions = append(instructions, fmt.Sprintf(toolListInstructions, version))
 
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:    implementationName,
