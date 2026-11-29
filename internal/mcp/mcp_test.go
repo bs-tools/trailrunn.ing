@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -314,6 +315,12 @@ func TestInstructions(t *testing.T) {
 		if !strings.Contains(initRes.Instructions, want) {
 			t.Errorf("instructions do not contain %q:\n%s", want, initRes.Instructions)
 		}
+	}
+	// They end with the tool list's version, for agents to tell a stale
+	// tool list from a server change.
+	version := regexp.MustCompile(`This server's tool list is version ([0-9a-f]{12})\.`).FindStringSubmatch(initRes.Instructions)
+	if version == nil || !strings.HasSuffix(initRes.Instructions, "reconnecting the server refreshes it.") {
+		t.Errorf("instructions don't end with the tool list version:\n%s", initRes.Instructions)
 	}
 
 	var names []string
@@ -682,5 +689,21 @@ func TestCallToolImage(t *testing.T) {
 		if err := resolved.Validate(instance); err != nil {
 			t.Errorf("structured content does not validate against the output schema: %v", err)
 		}
+	}
+}
+
+func TestToolListVersion(t *testing.T) {
+	tool := func(description string) *mcp.Tool {
+		return &mcp.Tool{Name: "GetRoute", Description: description, InputSchema: &jsonschema.Schema{Type: "object"}}
+	}
+	identity := func(t *mcp.Tool) *mcp.Tool { return t }
+	a, err := toolListVersion([]*mcp.Tool{tool("Get a route.")}, identity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, _ := toolListVersion([]*mcp.Tool{tool("Get a route.")}, identity)
+	c, _ := toolListVersion([]*mcp.Tool{tool("Get a route by ID.")}, identity)
+	if a != b || a == c || len(a) != 12 {
+		t.Errorf("got versions %q, %q and %q; want the same tools to have the same 12 character version, and a changed one another", a, b, c)
 	}
 }
