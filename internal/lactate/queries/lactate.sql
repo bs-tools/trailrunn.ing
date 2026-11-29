@@ -6,9 +6,10 @@ insert into lactate_tests (
   resting_lactate_mmol_per_liter,
   stage_heart_rates_bpm,
   stage_lactates_mmol_per_liter,
-  workout_id
+  workout_id,
+  finished
 ) values (
-  $1, $2, $3, $4, $5, $6, $7
+  $1, $2, $3, $4, $5, $6, $7, $8
 )
 returning *;
 
@@ -29,6 +30,8 @@ update lactate_tests set
   stage_heart_rates_bpm = $6,
   stage_lactates_mmol_per_liter = $7,
   workout_id = $8,
+  -- Once done, a test stays done.
+  finished = finished or sqlc.arg(finished)::boolean,
   update_time = now()
 where id = $1 and user_id = $2
 returning *;

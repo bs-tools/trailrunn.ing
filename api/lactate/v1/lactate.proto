@@ -115,6 +115,10 @@ message LactateTest {
   // TrainingPlanService. Empty if none. Tests recorded with a recording link
   // for a workout are linked to it.
   string workout_id = 13;
+  // Whether the test is done, so it's no longer continued. The web app's
+  // guided test sets it when the user finishes; set it when creating a test
+  // from finished results. Once set, it stays set.
+  bool finished = 14;
   // When the test was created.
   google.protobuf.Timestamp create_time = 9 [(mcp.v1.field).output_only = true];
   // When the test was last updated.

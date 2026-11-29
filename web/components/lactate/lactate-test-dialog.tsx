@@ -84,7 +84,8 @@ const LactateTestDialog: React.FC<LactateTestDialogProps> = ({
       stages: parsed,
     };
     if (test === undefined) {
-      create.mutate({ test: fields });
+      // Results added whole are of a finished test.
+      create.mutate({ test: { ...fields, finished: true } });
     } else {
       update.mutate({ test: { ...fields, id: test.id } });
     }

@@ -169,13 +169,15 @@ const LactateTestPage: React.FC = () => {
         }
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link
-              to={`/lactate-tests/${test.id}/run`}
-              className={secondaryButton}
-            >
-              <PlayIcon className="size-4" />
-              Continue the test
-            </Link>
+            {!test.finished && (
+              <Link
+                to={`/lactate-tests/${test.id}/run`}
+                className={secondaryButton}
+              >
+                <PlayIcon className="size-4" />
+                Continue the test
+              </Link>
+            )}
             <button
               type="button"
               className={secondaryButton}
@@ -209,8 +211,10 @@ const LactateTestPage: React.FC = () => {
             {notFound && (
               <p className="text-sm text-gray-600">
                 No stage rose to 2 mmol/L from below. If the first stage was
-                already above it, start lower next time; otherwise, continue the
-                test at higher heart rates.
+                already above it, start lower next time; otherwise,{" "}
+                {test.finished
+                  ? "go to higher heart rates next time."
+                  : "continue the test at higher heart rates."}
               </p>
             )}
           </div>

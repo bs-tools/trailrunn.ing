@@ -19,11 +19,12 @@ insert into lactate_tests (
   resting_lactate_mmol_per_liter,
   stage_heart_rates_bpm,
   stage_lactates_mmol_per_liter,
-  workout_id
+  workout_id,
+  finished
 ) values (
-  $1, $2, $3, $4, $5, $6, $7
+  $1, $2, $3, $4, $5, $6, $7, $8
 )
-returning id, user_id, date, notes, resting_lactate_mmol_per_liter, stage_heart_rates_bpm, stage_lactates_mmol_per_liter, create_time, update_time, workout_id
+returning id, user_id, date, notes, resting_lactate_mmol_per_liter, stage_heart_rates_bpm, stage_lactates_mmol_per_liter, create_time, update_time, workout_id, finished
 `
 
 type CreateLactateTestParams struct {
@@ -34,6 +35,7 @@ type CreateLactateTestParams struct {
 	StageHeartRatesBpm         []int32
 	StageLactatesMmolPerLiter  []float64
 	WorkoutID                  pgtype.UUID
+	Finished                   bool
 }
 
 func (q *Queries) CreateLactateTest(ctx context.Context, arg *CreateLactateTestParams) (*LactateTest, error) {
@@ -45,6 +47,7 @@ func (q *Queries) CreateLactateTest(ctx context.Context, arg *CreateLactateTestP
 		arg.StageHeartRatesBpm,
 		arg.StageLactatesMmolPerLiter,
 		arg.WorkoutID,
+		arg.Finished,
 	)
 	var i LactateTest
 	err := row.Scan(
@@ -58,6 +61,7 @@ func (q *Queries) CreateLactateTest(ctx context.Context, arg *CreateLactateTestP
 		&i.CreateTime,
 		&i.UpdateTime,
 		&i.WorkoutID,
+		&i.Finished,
 	)
 	return &i, err
 }
@@ -133,7 +137,7 @@ func (q *Queries) DeleteLactateTestShare(ctx context.Context, arg *DeleteLactate
 }
 
 const getLactateTest = `-- name: GetLactateTest :one
-select id, user_id, date, notes, resting_lactate_mmol_per_liter, stage_heart_rates_bpm, stage_lactates_mmol_per_liter, create_time, update_time, workout_id from lactate_tests
+select id, user_id, date, notes, resting_lactate_mmol_per_liter, stage_heart_rates_bpm, stage_lactates_mmol_per_liter, create_time, update_time, workout_id, finished from lactate_tests
 where id = $1 and user_id = $2
 `
 
@@ -156,6 +160,7 @@ func (q *Queries) GetLactateTest(ctx context.Context, arg *GetLactateTestParams)
 		&i.CreateTime,
 		&i.UpdateTime,
 		&i.WorkoutID,
+		&i.Finished,
 	)
 	return &i, err
 }
@@ -252,7 +257,7 @@ func (q *Queries) ListLactateTestShares(ctx context.Context, userID pgtype.UUID)
 }
 
 const listLactateTests = `-- name: ListLactateTests :many
-select id, user_id, date, notes, resting_lactate_mmol_per_liter, stage_heart_rates_bpm, stage_lactates_mmol_per_liter, create_time, update_time, workout_id from lactate_tests
+select id, user_id, date, notes, resting_lactate_mmol_per_liter, stage_heart_rates_bpm, stage_lactates_mmol_per_liter, create_time, update_time, workout_id, finished from lactate_tests
 where user_id = $1
 order by date desc, create_time desc
 `
@@ -277,6 +282,7 @@ func (q *Queries) ListLactateTests(ctx context.Context, userID pgtype.UUID) ([]*
 			&i.CreateTime,
 			&i.UpdateTime,
 			&i.WorkoutID,
+			&i.Finished,
 		); err != nil {
 			return nil, err
 		}
@@ -351,9 +357,11 @@ update lactate_tests set
   stage_heart_rates_bpm = $6,
   stage_lactates_mmol_per_liter = $7,
   workout_id = $8,
+  -- Once done, a test stays done.
+  finished = finished or $9::boolean,
   update_time = now()
 where id = $1 and user_id = $2
-returning id, user_id, date, notes, resting_lactate_mmol_per_liter, stage_heart_rates_bpm, stage_lactates_mmol_per_liter, create_time, update_time, workout_id
+returning id, user_id, date, notes, resting_lactate_mmol_per_liter, stage_heart_rates_bpm, stage_lactates_mmol_per_liter, create_time, update_time, workout_id, finished
 `
 
 type UpdateLactateTestParams struct {
@@ -365,6 +373,7 @@ type UpdateLactateTestParams struct {
 	StageHeartRatesBpm         []int32
 	StageLactatesMmolPerLiter  []float64
 	WorkoutID                  pgtype.UUID
+	Finished                   bool
 }
 
 func (q *Queries) UpdateLactateTest(ctx context.Context, arg *UpdateLactateTestParams) (*LactateTest, error) {
@@ -377,6 +386,7 @@ func (q *Queries) UpdateLactateTest(ctx context.Context, arg *UpdateLactateTestP
 		arg.StageHeartRatesBpm,
 		arg.StageLactatesMmolPerLiter,
 		arg.WorkoutID,
+		arg.Finished,
 	)
 	var i LactateTest
 	err := row.Scan(
@@ -390,6 +400,7 @@ func (q *Queries) UpdateLactateTest(ctx context.Context, arg *UpdateLactateTestP
 		&i.CreateTime,
 		&i.UpdateTime,
 		&i.WorkoutID,
+		&i.Finished,
 	)
 	return &i, err
 }

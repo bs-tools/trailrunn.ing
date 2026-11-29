@@ -46,7 +46,9 @@ type Test struct {
 	// The stages, in the order they were run.
 	Stages []Stage
 	// The workout the test was run in, invalid if none.
-	WorkoutID  pgtype.UUID
+	WorkoutID pgtype.UUID
+	// Whether the test is done. Once it is, it stays done.
+	Finished   bool
 	CreateTime time.Time
 	UpdateTime time.Time
 }
@@ -234,6 +236,7 @@ func (r *Repository) CreateTest(ctx context.Context, test *Test) (*Test, error) 
 		StageHeartRatesBpm:         heartRates,
 		StageLactatesMmolPerLiter:  lactates,
 		WorkoutID:                  test.WorkoutID,
+		Finished:                   test.Finished,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create lactate test: %w", err)
@@ -285,6 +288,7 @@ func (r *Repository) UpdateTest(ctx context.Context, test *Test) (*Test, error) 
 		StageHeartRatesBpm:         heartRates,
 		StageLactatesMmolPerLiter:  lactates,
 		WorkoutID:                  test.WorkoutID,
+		Finished:                   test.Finished,
 	})
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -338,6 +342,7 @@ func testFromDB(t *gen.LactateTest) *Test {
 		RestingLactateMmolPerLiter: t.RestingLactateMmolPerLiter.Float64,
 		Stages:                     stages,
 		WorkoutID:                  t.WorkoutID,
+		Finished:                   t.Finished,
 		CreateTime:                 t.CreateTime.Time,
 		UpdateTime:                 t.UpdateTime.Time,
 	}

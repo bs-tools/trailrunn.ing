@@ -86,9 +86,11 @@ const WorkoutLactateTest: React.FC<WorkoutLactateTestProps> = ({ workout }) => {
             <Link to={`/lactate-tests/${test.id}`} className={linkClass}>
               See the test
             </Link>
-            <Link to={`/lactate-tests/${test.id}/run`} className={linkClass}>
-              Continue it
-            </Link>
+            {!test.finished && (
+              <Link to={`/lactate-tests/${test.id}/run`} className={linkClass}>
+                Continue it
+              </Link>
+            )}
           </div>
         </div>
       )}

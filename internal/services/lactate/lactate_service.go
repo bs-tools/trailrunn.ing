@@ -198,6 +198,7 @@ func testFromProto(userID pgtype.UUID, t *lactatev1.LactateTest) (*lactate.Test,
 		RestingLactateMmolPerLiter: resting,
 		Stages:                     stages,
 		WorkoutID:                  workoutID,
+		Finished:                   t.GetFinished(),
 	}, nil
 }
 
@@ -265,6 +266,7 @@ func TestToProto(t *lactate.Test) *lactatev1.LactateTest {
 		AnaerobicThresholdHeartRateBpm: t.HeartRateAt(lactate.AnaerobicThresholdMmolPerLiter),
 		AnaerobicThresholdEstimates:    anaerobic,
 		WorkoutId:                      store.UUIDToString(t.WorkoutID),
+		Finished:                       t.Finished,
 		CreateTime:                     timestamppb.New(t.CreateTime),
 		UpdateTime:                     timestamppb.New(t.UpdateTime),
 	}.Build()

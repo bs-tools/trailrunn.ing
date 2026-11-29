@@ -62,6 +62,27 @@ func TestLactateTests(t *testing.T) {
 	if got := test.GetRestingLactateMmolPerLiter(); got != 1.2 {
 		t.Errorf("updating the stages changed the resting reading to %v", got)
 	}
+	if test.GetFinished() {
+		t.Error("a test in progress is finished")
+	}
+	{
+		// Finishing the test keeps it finished, even through an update
+		// that replaces the whole test without saying so.
+		finished, err := e.lactate.UpdateLactateTest(ctx, lactatev1.UpdateLactateTestRequest_builder{
+			Test:       lactatev1.LactateTest_builder{Id: test.GetId(), Finished: true}.Build(),
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"finished"}},
+		}.Build())
+		if err != nil || !finished.GetTest().GetFinished() || len(finished.GetTest().GetStages()) == 0 {
+			t.Fatalf("finishing got %v, %v; want the finished test with its stages", finished.GetTest(), err)
+		}
+		replaced := finished.GetTest()
+		replaced.SetFinished(false)
+		replaced.SetNotes("Felt good")
+		again, err := e.lactate.UpdateLactateTest(ctx, lactatev1.UpdateLactateTestRequest_builder{Test: replaced}.Build())
+		if err != nil || !again.GetTest().GetFinished() || again.GetTest().GetNotes() != "Felt good" {
+			t.Errorf("replacing the test got %v, %v; want it still finished", again.GetTest(), err)
+		}
+	}
 	if got := test.GetLowestLactateMmolPerLiter(); got != 0.9 {
 		t.Errorf("got a lowest reading of %v, want 0.9", got)
 	}

@@ -170,6 +170,7 @@ const RecordLactateTestPage: React.FC = () => {
   const save = async (fields: {
     restingLactateMmolPerLiter: number;
     stages: LactateStage[];
+    finished?: boolean;
   }): Promise<void> => {
     await record.mutateAsync({
       test: {
@@ -216,8 +217,19 @@ const RecordLactateTestPage: React.FC = () => {
               stages,
             });
           }}
-          onFinish={() => {
-            setFinished(true);
+          onFinish={(current: LactateTest) => {
+            // The owner's pages then no longer offer to continue the test.
+            save({
+              finished: true,
+              restingLactateMmolPerLiter: current.restingLactateMmolPerLiter,
+              stages: current.stages,
+            }).then(
+              () => {
+                setFinished(true);
+              },
+              // The error is shown below, and finishing can be tried again.
+              () => undefined
+            );
           }}
         />
       )}
