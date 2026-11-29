@@ -154,10 +154,16 @@ func (s *Service) CreateLactateTestRecording(ctx context.Context, req *lactatev1
 	if err != nil {
 		return nil, err
 	}
+	threshold, previous, err := s.recordingSetup(ctx, recording)
+	if err != nil {
+		return nil, err
+	}
 	return lactatev1.CreateLactateTestRecordingResponse_builder{
-		OwnerName:  recording.OwnerName,
-		ExpireTime: timestamppb.New(recording.ExpireTime),
-		Test:       test,
+		OwnerName:                     recording.OwnerName,
+		ExpireTime:                    timestamppb.New(recording.ExpireTime),
+		Test:                          test,
+		ExpectedThresholdHeartRateBpm: threshold,
+		PreviousTest:                  previous,
 	}.Build(), nil
 }
 
@@ -170,11 +176,40 @@ func (s *Service) GetLactateTestRecording(ctx context.Context, _ *lactatev1.GetL
 	if err != nil {
 		return nil, err
 	}
+	threshold, previous, err := s.recordingSetup(ctx, recording)
+	if err != nil {
+		return nil, err
+	}
 	return lactatev1.GetLactateTestRecordingResponse_builder{
-		OwnerName:  recording.OwnerName,
-		ExpireTime: timestamppb.New(recording.ExpireTime),
-		Test:       test,
+		OwnerName:                     recording.OwnerName,
+		ExpireTime:                    timestamppb.New(recording.ExpireTime),
+		Test:                          test,
+		ExpectedThresholdHeartRateBpm: threshold,
+		PreviousTest:                  previous,
 	}.Build(), nil
+}
+
+// recordingSetup returns what the recorder's setup starts from, like the
+// user's own: where the user's profile expects their aerobic threshold, 0
+// if nowhere, and their latest test with stages other than the one being
+// recorded, nil if none. Without them, the recorder had to enter the
+// settings again.
+func (s *Service) recordingSetup(ctx context.Context, recording *lactate.Recording) (int32, *lactatev1.LactateTest, error) {
+	h, err := s.userHeartRates(ctx, recording.UserID)
+	if err != nil {
+		return 0, nil, s.toConnectError(ctx, err, "failed to get the lactate profile")
+	}
+	tests, err := s.tests.ListTests(ctx, recording.UserID)
+	if err != nil {
+		return 0, nil, s.toConnectError(ctx, err, "failed to list lactate tests")
+	}
+	// The tests are listed with the latest first.
+	for _, test := range tests {
+		if test.ID != recording.TestID && len(test.Stages) > 0 {
+			return h.profile.AerobicThresholdHeartRateBPM, TestToProto(test), nil
+		}
+	}
+	return h.profile.AerobicThresholdHeartRateBPM, nil, nil
 }
 
 // recordedTest returns the test recorded with a recording so far, or nil if
