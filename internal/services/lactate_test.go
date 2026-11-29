@@ -245,6 +245,21 @@ func TestLactateTestRecordingLinks(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 
+	// An earlier test, and where the user's profile expects the aerobic
+	// threshold, which the friend's setup starts from like the user's own.
+	earlier, err := e.lactate.CreateLactateTest(ctx, lactatev1.CreateLactateTestRequest_builder{
+		Test: lactatev1.LactateTest_builder{Date: "2026-09-01", RestingLactateMmolPerLiter: 0.9, Stages: stages([]int32{125, 135}, []float64{1.2, 1.5})}.Build(),
+	}.Build())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := e.lactate.SetLactateProfile(ctx, lactatev1.SetLactateProfileRequest_builder{
+		Profile:    lactatev1.LactateProfile_builder{AerobicThresholdHeartRateBpm: proto.Int32(150)}.Build(),
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"aerobic_threshold_heart_rate_bpm"}},
+	}.Build()); err != nil {
+		t.Fatal(err)
+	}
+
 	// The user creates a link for a friend to record a test with.
 	created, err := e.lactate.CreateLactateTestShare(ctx, &lactatev1.CreateLactateTestShareRequest{})
 	if err != nil {
@@ -269,6 +284,10 @@ func TestLactateTestRecordingLinks(t *testing.T) {
 	if recording.GetOwnerName() != user.GetUser().GetName() || recording.HasTest() {
 		t.Errorf("got recording %v, want one for %q with no test yet", recording, user.GetUser().GetName())
 	}
+	if recording.GetExpectedThresholdHeartRateBpm() != 150 || recording.GetPreviousTest().GetId() != earlier.GetTest().GetId() {
+		t.Errorf("got setup from threshold %d and test %v, want 150 and the earlier test",
+			recording.GetExpectedThresholdHeartRateBpm(), recording.GetPreviousTest())
+	}
 	for _, s := range [][]float64{{1.1}, {1.1, 1.6}} {
 		heartRates := []int32{110, 120}[:len(s)]
 		if _, err := friend.RecordLactateTest(ctx, lactatev1.RecordLactateTestRequest_builder{
@@ -278,13 +297,18 @@ func TestLactateTestRecordingLinks(t *testing.T) {
 		}
 	}
 
-	// The recorded test is the user's: one test, with both stages.
+	// The recorded test is the user's, the latest with both stages, and the
+	// setup still starts from the earlier test, not the one being recorded.
 	listed, err := e.lactate.ListLactateTests(ctx, &lactatev1.ListLactateTestsRequest{})
 	if err != nil {
 		t.Fatalf("ListLactateTests: %v", err)
 	}
-	if tests := listed.GetTests(); len(tests) != 1 || len(tests[0].GetStages()) != 2 {
-		t.Fatalf("got tests %v, want the recorded one with 2 stages", tests)
+	if tests := listed.GetTests(); len(tests) != 2 || len(tests[0].GetStages()) != 2 || tests[0].GetDate() != "2026-10-16" {
+		t.Fatalf("got tests %v, want the recorded one with 2 stages first", tests)
+	}
+	if again, err := friend.GetLactateTestRecording(ctx, &lactatev1.GetLactateTestRecordingRequest{}); err != nil ||
+		again.GetPreviousTest().GetId() != earlier.GetTest().GetId() {
+		t.Errorf("got previous test %v (%v) while recording, want the earlier test", again.GetPreviousTest(), err)
 	}
 	shares, err := e.lactate.ListLactateTestShares(ctx, &lactatev1.ListLactateTestSharesRequest{})
 	if err != nil {
@@ -316,8 +340,8 @@ func TestLactateTestRecordingLinks(t *testing.T) {
 	}.Build()); err != nil {
 		t.Fatalf("RecordLactateTest: %v", err)
 	}
-	if listed, err := e.lactate.ListLactateTests(ctx, &lactatev1.ListLactateTestsRequest{}); err != nil || len(listed.GetTests()) != 2 {
-		t.Errorf("got %d tests, %v; want the second recording too", len(listed.GetTests()), err)
+	if listed, err := e.lactate.ListLactateTests(ctx, &lactatev1.ListLactateTestsRequest{}); err != nil || len(listed.GetTests()) != 3 {
+		t.Errorf("got %d tests, %v; want the earlier test, the first recording and the second", len(listed.GetTests()), err)
 	}
 	if listed, err := e.otherLactate.ListLactateTests(ctx, &lactatev1.ListLactateTestsRequest{}); err != nil || len(listed.GetTests()) != 0 {
 		t.Errorf("the friend got %d tests, %v; want none", len(listed.GetTests()), err)

@@ -97,8 +97,11 @@ const RecordLactateTestPage: React.FC = () => {
     queryClient.setQueryData(
       recordingKey(transport),
       create(GetLactateTestRecordingResponseSchema, {
+        expectedThresholdHeartRateBpm:
+          opened.data.expectedThresholdHeartRateBpm,
         expireTime: opened.data.expireTime,
         ownerName: opened.data.ownerName,
+        previousTest: opened.data.previousTest,
         test: opened.data.test,
       })
     );
@@ -119,8 +122,11 @@ const RecordLactateTestPage: React.FC = () => {
       queryClient.setQueryData(
         recordingKey(transport),
         create(GetLactateTestRecordingResponseSchema, {
+          expectedThresholdHeartRateBpm:
+            recording.data?.expectedThresholdHeartRateBpm ?? 0,
           expireTime: recording.data?.expireTime,
           ownerName: recording.data?.ownerName ?? "",
+          previousTest: recording.data?.previousTest,
           test: response.test,
         })
       );
@@ -153,7 +159,13 @@ const RecordLactateTestPage: React.FC = () => {
       />
     );
   }
-  const { ownerName, expireTime, test } = recording.data;
+  const {
+    ownerName,
+    expireTime,
+    test,
+    expectedThresholdHeartRateBpm,
+    previousTest,
+  } = recording.data;
   // Saves replace the whole test, so they carry its other fields.
   const save = async (fields: {
     restingLactateMmolPerLiter: number;
@@ -186,9 +198,9 @@ const RecordLactateTestPage: React.FC = () => {
       ) : (
         <GuidedTest
           test={test}
-          previous={undefined}
-          // The recorder isn't signed in, so has no profile to go by.
-          expectedThreshold={0}
+          // The owner's latest test and profile, as on their own setup.
+          previous={previousTest}
+          expectedThreshold={expectedThresholdHeartRateBpm}
           saveThreshold={undefined}
           pending={record.isPending}
           error={record.error}

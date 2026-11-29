@@ -1,3 +1,4 @@
+import GarminZones from "@components/lactate/garmin-zones";
 import LactateChart from "@components/lactate/lactate-chart";
 import LactateTestDialog from "@components/lactate/lactate-test-dialog";
 import { definitionLabel, formatMmol } from "@components/lactate/lactate-utils";
@@ -23,6 +24,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import {
   deleteLactateTest,
+  getLactateProfile,
   getLactateTest,
 } from "gen/lactate/v1/lactate-LactateTestService_connectquery";
 import type { LactateTest } from "gen/lactate/v1/lactate_pb";
@@ -119,6 +121,8 @@ const LactateTestPage: React.FC = () => {
     getLactateTest,
     { id }
   );
+  // The maximum heart rate, which the top zone goes up to.
+  const profile = useQuery(getLactateProfile, {});
   const [editing, setEditing] = useState(false);
   const remove = useMutation(deleteLactateTest, {
     onSuccess: async () => {
@@ -214,6 +218,22 @@ const LactateTestPage: React.FC = () => {
         <Card title="Lactate and heart rate">
           <LactateChart test={test} />
         </Card>
+        {test.aerobicThresholdHeartRateBpm > 0 && (
+          <Card title="Heart rate zones">
+            <GarminZones
+              aerobicBpm={test.aerobicThresholdHeartRateBpm}
+              anaerobicBpm={test.anaerobicThresholdHeartRateBpm}
+              maxBpm={
+                profile.data?.profile?.maxHeartRateBpm ??
+                profile.data?.profile?.estimatedMaxHeartRateBpm ??
+                0
+              }
+              maxEstimated={
+                profile.data?.profile?.maxHeartRateBpm === undefined
+              }
+            />
+          </Card>
+        )}
         {test.stages.length > 0 && (
           <Card title="Stages">
             <div className="overflow-x-auto">

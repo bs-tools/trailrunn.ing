@@ -2317,12 +2317,14 @@ func (b0 CreateLactateTestRecordingRequest_builder) Build() *CreateLactateTestRe
 }
 
 type CreateLactateTestRecordingResponse struct {
-	state                 protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_OwnerName  string                 `protobuf:"bytes,1,opt,name=owner_name,json=ownerName,proto3"`
-	xxx_hidden_ExpireTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expire_time,json=expireTime,proto3"`
-	xxx_hidden_Test       *LactateTest           `protobuf:"bytes,3,opt,name=test,proto3"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	state                                    protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_OwnerName                     string                 `protobuf:"bytes,1,opt,name=owner_name,json=ownerName,proto3"`
+	xxx_hidden_ExpireTime                    *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expire_time,json=expireTime,proto3"`
+	xxx_hidden_Test                          *LactateTest           `protobuf:"bytes,3,opt,name=test,proto3"`
+	xxx_hidden_ExpectedThresholdHeartRateBpm int32                  `protobuf:"varint,4,opt,name=expected_threshold_heart_rate_bpm,json=expectedThresholdHeartRateBpm,proto3"`
+	xxx_hidden_PreviousTest                  *LactateTest           `protobuf:"bytes,5,opt,name=previous_test,json=previousTest,proto3"`
+	unknownFields                            protoimpl.UnknownFields
+	sizeCache                                protoimpl.SizeCache
 }
 
 func (x *CreateLactateTestRecordingResponse) Reset() {
@@ -2371,6 +2373,20 @@ func (x *CreateLactateTestRecordingResponse) GetTest() *LactateTest {
 	return nil
 }
 
+func (x *CreateLactateTestRecordingResponse) GetExpectedThresholdHeartRateBpm() int32 {
+	if x != nil {
+		return x.xxx_hidden_ExpectedThresholdHeartRateBpm
+	}
+	return 0
+}
+
+func (x *CreateLactateTestRecordingResponse) GetPreviousTest() *LactateTest {
+	if x != nil {
+		return x.xxx_hidden_PreviousTest
+	}
+	return nil
+}
+
 func (x *CreateLactateTestRecordingResponse) SetOwnerName(v string) {
 	x.xxx_hidden_OwnerName = v
 }
@@ -2381,6 +2397,14 @@ func (x *CreateLactateTestRecordingResponse) SetExpireTime(v *timestamppb.Timest
 
 func (x *CreateLactateTestRecordingResponse) SetTest(v *LactateTest) {
 	x.xxx_hidden_Test = v
+}
+
+func (x *CreateLactateTestRecordingResponse) SetExpectedThresholdHeartRateBpm(v int32) {
+	x.xxx_hidden_ExpectedThresholdHeartRateBpm = v
+}
+
+func (x *CreateLactateTestRecordingResponse) SetPreviousTest(v *LactateTest) {
+	x.xxx_hidden_PreviousTest = v
 }
 
 func (x *CreateLactateTestRecordingResponse) HasExpireTime() bool {
@@ -2397,12 +2421,23 @@ func (x *CreateLactateTestRecordingResponse) HasTest() bool {
 	return x.xxx_hidden_Test != nil
 }
 
+func (x *CreateLactateTestRecordingResponse) HasPreviousTest() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_PreviousTest != nil
+}
+
 func (x *CreateLactateTestRecordingResponse) ClearExpireTime() {
 	x.xxx_hidden_ExpireTime = nil
 }
 
 func (x *CreateLactateTestRecordingResponse) ClearTest() {
 	x.xxx_hidden_Test = nil
+}
+
+func (x *CreateLactateTestRecordingResponse) ClearPreviousTest() {
+	x.xxx_hidden_PreviousTest = nil
 }
 
 type CreateLactateTestRecordingResponse_builder struct {
@@ -2415,6 +2450,13 @@ type CreateLactateTestRecordingResponse_builder struct {
 	// The test recorded so far, if this browser opened the link before.
 	// Unset until the first save.
 	Test *LactateTest
+	// Where the user's profile expects their aerobic threshold, which the
+	// test's stages are closer together around, as when they set up a test
+	// themselves. 0 if nowhere: the stages are evenly spaced.
+	ExpectedThresholdHeartRateBpm int32
+	// The user's latest earlier test with stages, for the recorder's setup to
+	// start where it did and suggest its baseline. Unset if there's none.
+	PreviousTest *LactateTest
 }
 
 func (b0 CreateLactateTestRecordingResponse_builder) Build() *CreateLactateTestRecordingResponse {
@@ -2424,6 +2466,8 @@ func (b0 CreateLactateTestRecordingResponse_builder) Build() *CreateLactateTestR
 	x.xxx_hidden_OwnerName = b.OwnerName
 	x.xxx_hidden_ExpireTime = b.ExpireTime
 	x.xxx_hidden_Test = b.Test
+	x.xxx_hidden_ExpectedThresholdHeartRateBpm = b.ExpectedThresholdHeartRateBpm
+	x.xxx_hidden_PreviousTest = b.PreviousTest
 	return m0
 }
 
@@ -2471,12 +2515,14 @@ func (b0 GetLactateTestRecordingRequest_builder) Build() *GetLactateTestRecordin
 }
 
 type GetLactateTestRecordingResponse struct {
-	state                 protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_OwnerName  string                 `protobuf:"bytes,1,opt,name=owner_name,json=ownerName,proto3"`
-	xxx_hidden_ExpireTime *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expire_time,json=expireTime,proto3"`
-	xxx_hidden_Test       *LactateTest           `protobuf:"bytes,3,opt,name=test,proto3"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	state                                    protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_OwnerName                     string                 `protobuf:"bytes,1,opt,name=owner_name,json=ownerName,proto3"`
+	xxx_hidden_ExpireTime                    *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expire_time,json=expireTime,proto3"`
+	xxx_hidden_Test                          *LactateTest           `protobuf:"bytes,3,opt,name=test,proto3"`
+	xxx_hidden_ExpectedThresholdHeartRateBpm int32                  `protobuf:"varint,4,opt,name=expected_threshold_heart_rate_bpm,json=expectedThresholdHeartRateBpm,proto3"`
+	xxx_hidden_PreviousTest                  *LactateTest           `protobuf:"bytes,5,opt,name=previous_test,json=previousTest,proto3"`
+	unknownFields                            protoimpl.UnknownFields
+	sizeCache                                protoimpl.SizeCache
 }
 
 func (x *GetLactateTestRecordingResponse) Reset() {
@@ -2525,6 +2571,20 @@ func (x *GetLactateTestRecordingResponse) GetTest() *LactateTest {
 	return nil
 }
 
+func (x *GetLactateTestRecordingResponse) GetExpectedThresholdHeartRateBpm() int32 {
+	if x != nil {
+		return x.xxx_hidden_ExpectedThresholdHeartRateBpm
+	}
+	return 0
+}
+
+func (x *GetLactateTestRecordingResponse) GetPreviousTest() *LactateTest {
+	if x != nil {
+		return x.xxx_hidden_PreviousTest
+	}
+	return nil
+}
+
 func (x *GetLactateTestRecordingResponse) SetOwnerName(v string) {
 	x.xxx_hidden_OwnerName = v
 }
@@ -2535,6 +2595,14 @@ func (x *GetLactateTestRecordingResponse) SetExpireTime(v *timestamppb.Timestamp
 
 func (x *GetLactateTestRecordingResponse) SetTest(v *LactateTest) {
 	x.xxx_hidden_Test = v
+}
+
+func (x *GetLactateTestRecordingResponse) SetExpectedThresholdHeartRateBpm(v int32) {
+	x.xxx_hidden_ExpectedThresholdHeartRateBpm = v
+}
+
+func (x *GetLactateTestRecordingResponse) SetPreviousTest(v *LactateTest) {
+	x.xxx_hidden_PreviousTest = v
 }
 
 func (x *GetLactateTestRecordingResponse) HasExpireTime() bool {
@@ -2551,12 +2619,23 @@ func (x *GetLactateTestRecordingResponse) HasTest() bool {
 	return x.xxx_hidden_Test != nil
 }
 
+func (x *GetLactateTestRecordingResponse) HasPreviousTest() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_PreviousTest != nil
+}
+
 func (x *GetLactateTestRecordingResponse) ClearExpireTime() {
 	x.xxx_hidden_ExpireTime = nil
 }
 
 func (x *GetLactateTestRecordingResponse) ClearTest() {
 	x.xxx_hidden_Test = nil
+}
+
+func (x *GetLactateTestRecordingResponse) ClearPreviousTest() {
+	x.xxx_hidden_PreviousTest = nil
 }
 
 type GetLactateTestRecordingResponse_builder struct {
@@ -2568,6 +2647,13 @@ type GetLactateTestRecordingResponse_builder struct {
 	ExpireTime *timestamppb.Timestamp
 	// The test recorded so far. Unset until the first save.
 	Test *LactateTest
+	// Where the user's profile expects their aerobic threshold, which the
+	// test's stages are closer together around, as when they set up a test
+	// themselves. 0 if nowhere: the stages are evenly spaced.
+	ExpectedThresholdHeartRateBpm int32
+	// The user's latest earlier test with stages, for the recorder's setup to
+	// start where it did and suggest its baseline. Unset if there's none.
+	PreviousTest *LactateTest
 }
 
 func (b0 GetLactateTestRecordingResponse_builder) Build() *GetLactateTestRecordingResponse {
@@ -2577,6 +2663,8 @@ func (b0 GetLactateTestRecordingResponse_builder) Build() *GetLactateTestRecordi
 	x.xxx_hidden_OwnerName = b.OwnerName
 	x.xxx_hidden_ExpireTime = b.ExpireTime
 	x.xxx_hidden_Test = b.Test
+	x.xxx_hidden_ExpectedThresholdHeartRateBpm = b.ExpectedThresholdHeartRateBpm
+	x.xxx_hidden_PreviousTest = b.PreviousTest
 	return m0
 }
 
@@ -2818,20 +2906,24 @@ const file_lactate_v1_lactate_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\" \n" +
 	"\x1eDeleteLactateTestShareResponse\"9\n" +
 	"!CreateLactateTestRecordingRequest\x12\x14\n" +
-	"\x05token\x18\x01 \x01(\tR\x05token\"\xad\x01\n" +
+	"\x05token\x18\x01 \x01(\tR\x05token\"\xb5\x02\n" +
 	"\"CreateLactateTestRecordingResponse\x12\x1d\n" +
 	"\n" +
 	"owner_name\x18\x01 \x01(\tR\townerName\x12;\n" +
 	"\vexpire_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"expireTime\x12+\n" +
-	"\x04test\x18\x03 \x01(\v2\x17.lactate.v1.LactateTestR\x04test\" \n" +
-	"\x1eGetLactateTestRecordingRequest\"\xaa\x01\n" +
+	"\x04test\x18\x03 \x01(\v2\x17.lactate.v1.LactateTestR\x04test\x12H\n" +
+	"!expected_threshold_heart_rate_bpm\x18\x04 \x01(\x05R\x1dexpectedThresholdHeartRateBpm\x12<\n" +
+	"\rprevious_test\x18\x05 \x01(\v2\x17.lactate.v1.LactateTestR\fpreviousTest\" \n" +
+	"\x1eGetLactateTestRecordingRequest\"\xb2\x02\n" +
 	"\x1fGetLactateTestRecordingResponse\x12\x1d\n" +
 	"\n" +
 	"owner_name\x18\x01 \x01(\tR\townerName\x12;\n" +
 	"\vexpire_time\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"expireTime\x12+\n" +
-	"\x04test\x18\x03 \x01(\v2\x17.lactate.v1.LactateTestR\x04test\"G\n" +
+	"\x04test\x18\x03 \x01(\v2\x17.lactate.v1.LactateTestR\x04test\x12H\n" +
+	"!expected_threshold_heart_rate_bpm\x18\x04 \x01(\x05R\x1dexpectedThresholdHeartRateBpm\x12<\n" +
+	"\rprevious_test\x18\x05 \x01(\v2\x17.lactate.v1.LactateTestR\fpreviousTest\"G\n" +
 	"\x18RecordLactateTestRequest\x12+\n" +
 	"\x04test\x18\x01 \x01(\v2\x17.lactate.v1.LactateTestR\x04test\"H\n" +
 	"\x19RecordLactateTestResponse\x12+\n" +
@@ -2927,41 +3019,43 @@ var file_lactate_v1_lactate_proto_depIdxs = []int32{
 	20, // 22: lactate.v1.ListLactateTestSharesResponse.shares:type_name -> lactate.v1.LactateTestShare
 	33, // 23: lactate.v1.CreateLactateTestRecordingResponse.expire_time:type_name -> google.protobuf.Timestamp
 	1,  // 24: lactate.v1.CreateLactateTestRecordingResponse.test:type_name -> lactate.v1.LactateTest
-	33, // 25: lactate.v1.GetLactateTestRecordingResponse.expire_time:type_name -> google.protobuf.Timestamp
-	1,  // 26: lactate.v1.GetLactateTestRecordingResponse.test:type_name -> lactate.v1.LactateTest
-	1,  // 27: lactate.v1.RecordLactateTestRequest.test:type_name -> lactate.v1.LactateTest
-	1,  // 28: lactate.v1.RecordLactateTestResponse.test:type_name -> lactate.v1.LactateTest
-	4,  // 29: lactate.v1.LactateTestService.CreateLactateTest:input_type -> lactate.v1.CreateLactateTestRequest
-	6,  // 30: lactate.v1.LactateTestService.GetLactateTest:input_type -> lactate.v1.GetLactateTestRequest
-	8,  // 31: lactate.v1.LactateTestService.ListLactateTests:input_type -> lactate.v1.ListLactateTestsRequest
-	10, // 32: lactate.v1.LactateTestService.UpdateLactateTest:input_type -> lactate.v1.UpdateLactateTestRequest
-	12, // 33: lactate.v1.LactateTestService.DeleteLactateTest:input_type -> lactate.v1.DeleteLactateTestRequest
-	16, // 34: lactate.v1.LactateTestService.GetLactateProfile:input_type -> lactate.v1.GetLactateProfileRequest
-	18, // 35: lactate.v1.LactateTestService.SetLactateProfile:input_type -> lactate.v1.SetLactateProfileRequest
-	21, // 36: lactate.v1.LactateTestService.CreateLactateTestShare:input_type -> lactate.v1.CreateLactateTestShareRequest
-	23, // 37: lactate.v1.LactateTestService.ListLactateTestShares:input_type -> lactate.v1.ListLactateTestSharesRequest
-	25, // 38: lactate.v1.LactateTestService.DeleteLactateTestShare:input_type -> lactate.v1.DeleteLactateTestShareRequest
-	27, // 39: lactate.v1.LactateTestService.CreateLactateTestRecording:input_type -> lactate.v1.CreateLactateTestRecordingRequest
-	29, // 40: lactate.v1.LactateTestService.GetLactateTestRecording:input_type -> lactate.v1.GetLactateTestRecordingRequest
-	31, // 41: lactate.v1.LactateTestService.RecordLactateTest:input_type -> lactate.v1.RecordLactateTestRequest
-	5,  // 42: lactate.v1.LactateTestService.CreateLactateTest:output_type -> lactate.v1.CreateLactateTestResponse
-	7,  // 43: lactate.v1.LactateTestService.GetLactateTest:output_type -> lactate.v1.GetLactateTestResponse
-	9,  // 44: lactate.v1.LactateTestService.ListLactateTests:output_type -> lactate.v1.ListLactateTestsResponse
-	11, // 45: lactate.v1.LactateTestService.UpdateLactateTest:output_type -> lactate.v1.UpdateLactateTestResponse
-	13, // 46: lactate.v1.LactateTestService.DeleteLactateTest:output_type -> lactate.v1.DeleteLactateTestResponse
-	17, // 47: lactate.v1.LactateTestService.GetLactateProfile:output_type -> lactate.v1.GetLactateProfileResponse
-	19, // 48: lactate.v1.LactateTestService.SetLactateProfile:output_type -> lactate.v1.SetLactateProfileResponse
-	22, // 49: lactate.v1.LactateTestService.CreateLactateTestShare:output_type -> lactate.v1.CreateLactateTestShareResponse
-	24, // 50: lactate.v1.LactateTestService.ListLactateTestShares:output_type -> lactate.v1.ListLactateTestSharesResponse
-	26, // 51: lactate.v1.LactateTestService.DeleteLactateTestShare:output_type -> lactate.v1.DeleteLactateTestShareResponse
-	28, // 52: lactate.v1.LactateTestService.CreateLactateTestRecording:output_type -> lactate.v1.CreateLactateTestRecordingResponse
-	30, // 53: lactate.v1.LactateTestService.GetLactateTestRecording:output_type -> lactate.v1.GetLactateTestRecordingResponse
-	32, // 54: lactate.v1.LactateTestService.RecordLactateTest:output_type -> lactate.v1.RecordLactateTestResponse
-	42, // [42:55] is the sub-list for method output_type
-	29, // [29:42] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	1,  // 25: lactate.v1.CreateLactateTestRecordingResponse.previous_test:type_name -> lactate.v1.LactateTest
+	33, // 26: lactate.v1.GetLactateTestRecordingResponse.expire_time:type_name -> google.protobuf.Timestamp
+	1,  // 27: lactate.v1.GetLactateTestRecordingResponse.test:type_name -> lactate.v1.LactateTest
+	1,  // 28: lactate.v1.GetLactateTestRecordingResponse.previous_test:type_name -> lactate.v1.LactateTest
+	1,  // 29: lactate.v1.RecordLactateTestRequest.test:type_name -> lactate.v1.LactateTest
+	1,  // 30: lactate.v1.RecordLactateTestResponse.test:type_name -> lactate.v1.LactateTest
+	4,  // 31: lactate.v1.LactateTestService.CreateLactateTest:input_type -> lactate.v1.CreateLactateTestRequest
+	6,  // 32: lactate.v1.LactateTestService.GetLactateTest:input_type -> lactate.v1.GetLactateTestRequest
+	8,  // 33: lactate.v1.LactateTestService.ListLactateTests:input_type -> lactate.v1.ListLactateTestsRequest
+	10, // 34: lactate.v1.LactateTestService.UpdateLactateTest:input_type -> lactate.v1.UpdateLactateTestRequest
+	12, // 35: lactate.v1.LactateTestService.DeleteLactateTest:input_type -> lactate.v1.DeleteLactateTestRequest
+	16, // 36: lactate.v1.LactateTestService.GetLactateProfile:input_type -> lactate.v1.GetLactateProfileRequest
+	18, // 37: lactate.v1.LactateTestService.SetLactateProfile:input_type -> lactate.v1.SetLactateProfileRequest
+	21, // 38: lactate.v1.LactateTestService.CreateLactateTestShare:input_type -> lactate.v1.CreateLactateTestShareRequest
+	23, // 39: lactate.v1.LactateTestService.ListLactateTestShares:input_type -> lactate.v1.ListLactateTestSharesRequest
+	25, // 40: lactate.v1.LactateTestService.DeleteLactateTestShare:input_type -> lactate.v1.DeleteLactateTestShareRequest
+	27, // 41: lactate.v1.LactateTestService.CreateLactateTestRecording:input_type -> lactate.v1.CreateLactateTestRecordingRequest
+	29, // 42: lactate.v1.LactateTestService.GetLactateTestRecording:input_type -> lactate.v1.GetLactateTestRecordingRequest
+	31, // 43: lactate.v1.LactateTestService.RecordLactateTest:input_type -> lactate.v1.RecordLactateTestRequest
+	5,  // 44: lactate.v1.LactateTestService.CreateLactateTest:output_type -> lactate.v1.CreateLactateTestResponse
+	7,  // 45: lactate.v1.LactateTestService.GetLactateTest:output_type -> lactate.v1.GetLactateTestResponse
+	9,  // 46: lactate.v1.LactateTestService.ListLactateTests:output_type -> lactate.v1.ListLactateTestsResponse
+	11, // 47: lactate.v1.LactateTestService.UpdateLactateTest:output_type -> lactate.v1.UpdateLactateTestResponse
+	13, // 48: lactate.v1.LactateTestService.DeleteLactateTest:output_type -> lactate.v1.DeleteLactateTestResponse
+	17, // 49: lactate.v1.LactateTestService.GetLactateProfile:output_type -> lactate.v1.GetLactateProfileResponse
+	19, // 50: lactate.v1.LactateTestService.SetLactateProfile:output_type -> lactate.v1.SetLactateProfileResponse
+	22, // 51: lactate.v1.LactateTestService.CreateLactateTestShare:output_type -> lactate.v1.CreateLactateTestShareResponse
+	24, // 52: lactate.v1.LactateTestService.ListLactateTestShares:output_type -> lactate.v1.ListLactateTestSharesResponse
+	26, // 53: lactate.v1.LactateTestService.DeleteLactateTestShare:output_type -> lactate.v1.DeleteLactateTestShareResponse
+	28, // 54: lactate.v1.LactateTestService.CreateLactateTestRecording:output_type -> lactate.v1.CreateLactateTestRecordingResponse
+	30, // 55: lactate.v1.LactateTestService.GetLactateTestRecording:output_type -> lactate.v1.GetLactateTestRecordingResponse
+	32, // 56: lactate.v1.LactateTestService.RecordLactateTest:output_type -> lactate.v1.RecordLactateTestResponse
+	44, // [44:57] is the sub-list for method output_type
+	31, // [31:44] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_lactate_v1_lactate_proto_init() }

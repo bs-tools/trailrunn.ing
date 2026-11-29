@@ -338,6 +338,13 @@ message CreateLactateTestRecordingResponse {
   // The test recorded so far, if this browser opened the link before.
   // Unset until the first save.
   LactateTest test = 3;
+  // Where the user's profile expects their aerobic threshold, which the
+  // test's stages are closer together around, as when they set up a test
+  // themselves. 0 if nowhere: the stages are evenly spaced.
+  int32 expected_threshold_heart_rate_bpm = 4;
+  // The user's latest earlier test with stages, for the recorder's setup to
+  // start where it did and suggest its baseline. Unset if there's none.
+  LactateTest previous_test = 5;
 }
 
 message GetLactateTestRecordingRequest {}
@@ -349,6 +356,13 @@ message GetLactateTestRecordingResponse {
   google.protobuf.Timestamp expire_time = 2;
   // The test recorded so far. Unset until the first save.
   LactateTest test = 3;
+  // Where the user's profile expects their aerobic threshold, which the
+  // test's stages are closer together around, as when they set up a test
+  // themselves. 0 if nowhere: the stages are evenly spaced.
+  int32 expected_threshold_heart_rate_bpm = 4;
+  // The user's latest earlier test with stages, for the recorder's setup to
+  // start where it did and suggest its baseline. Unset if there's none.
+  LactateTest previous_test = 5;
 }
 
 message RecordLactateTestRequest {
