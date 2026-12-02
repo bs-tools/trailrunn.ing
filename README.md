@@ -513,17 +513,6 @@ aren't stored in the Terraform state:
   $ pbpaste | gcloud secrets versions add database-url --data-file=- --project trail-tools-444904
   ```
 
-- `admin-bootstrap-token`: works as an invitation to create the first
-  administrator at `/invite#<token>`, until there is one.
-
-  ```sh
-  $ openssl rand -hex 24 | gcloud secrets versions add admin-bootstrap-token --data-file=- --project trail-tools-444904
-  $ gcloud secrets versions access latest --secret admin-bootstrap-token --project trail-tools-444904
-  ```
-
-  Passkeys are bound to the domain, so create the administrator on the
-  domain you'll use.
-
 - `strava-client-secret`: the Strava API application's client secret. Also
   set `strava_client_id` in [`terraform.tfvars`](infra/terraform.tfvars),
   which enables Strava and an hourly Cloud Scheduler job that syncs
@@ -554,6 +543,25 @@ aren't stored in the Terraform state:
   $ openssl rand -hex 24 | gcloud secrets versions add garmin-webhook-secret --data-file=- --project trail-tools-444904
   $ gcloud secrets versions access latest --secret garmin-webhook-secret --project trail-tools-444904
   ```
+
+### The first administrator
+
+The first administrator signs up with the server's `-admin-bootstrap-token`,
+which works as an invitation at `/invite#<token>` while there are no
+administrators. Without it, as in production once set up, bootstrapping is
+off. It's only needed once, so it isn't kept in Terraform: set it on the
+service with a one-off update, then sign up on the domain you'll use, as
+passkeys are bound to it.
+
+```sh
+$ token=$(openssl rand -hex 24) && echo "https://<domain>/invite#$token"
+$ gcloud run services update trail-tools --region us-west1 --update-env-vars TRAIL_TOOLS_ADMIN_BOOTSTRAP_TOKEN=$token --project trail-tools-444904
+```
+
+The next Terraform apply replaces the revision with one without it. If an
+apply might come before you sign up, add an `admin-bootstrap-token` secret
+to the Cloud Run service's secret environment variables in Terraform for
+the time being instead, and remove it afterwards.
 
 ### Photos
 

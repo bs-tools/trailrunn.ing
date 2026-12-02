@@ -149,6 +149,19 @@ func NewServer(log *slog.Logger, report *errreport.Reporter, services ...Service
 	}, &mcp.ServerOptions{
 		Instructions: strings.Join(instructions, "\n\n"),
 		Logger:       log,
+		// The tool list is fixed for the server's lifetime. Advertising
+		// listChanged, which the SDK does by default once a tool is added,
+		// makes clients hold a subscriptions/listen stream open, which keeps
+		// the Cloud Run instance busy and billed for as long as a client is
+		// connected. Setting the capabilities drops the SDK's default
+		// logging capability, so it's kept explicitly.
+		Capabilities: &mcp.ServerCapabilities{
+			Tools: &mcp.ToolCapabilities{},
+			// Clients may set the log level, as logging has always been
+			// advertised; the capability stays during its deprecation.
+			//lint:ignore SA1019 kept until clients stop relying on it
+			Logging: &mcp.LoggingCapabilities{},
+		},
 	})
 	s := &Server{server: server}
 	for _, t := range tools {

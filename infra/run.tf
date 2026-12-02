@@ -78,8 +78,7 @@ resource "google_cloud_run_v2_service" "app" {
       dynamic "env" {
         for_each = merge(
           {
-            TRAIL_TOOLS_DATABASE_URL          = "database-url"
-            TRAIL_TOOLS_ADMIN_BOOTSTRAP_TOKEN = "admin-bootstrap-token"
+            TRAIL_TOOLS_DATABASE_URL = "database-url"
           },
           local.strava ? {
             TRAIL_TOOLS_STRAVA_CLIENT_SECRET        = "strava-client-secret"

@@ -75,7 +75,7 @@ resource "google_service_account" "run" {
 # the map data page, so it gets its own account with only what imports need:
 # the database, the elevation tile cache, and reporting errors and traces. A
 # flaw in parsing an extract can't reach the service's other secrets, like
-# Strava's client secret and the admin bootstrap token, or the trip photos.
+# Strava's and Garmin's client secrets, or the trip photos.
 resource "google_service_account" "import" {
   account_id   = "trail-tools-import"
   display_name = "Trail Tools OpenStreetMap import job"
@@ -89,7 +89,7 @@ resource "google_service_account" "scheduler" {
 # Secrets are created here, but their values are added by hand so they
 # aren't stored in the Terraform state. See the README.
 resource "google_secret_manager_secret" "secrets" {
-  for_each  = toset(["database-url", "admin-bootstrap-token", "strava-client-secret", "strava-webhook-verify-token", "garmin-client-secret", "garmin-webhook-secret"])
+  for_each  = toset(["database-url", "strava-client-secret", "strava-webhook-verify-token", "garmin-client-secret", "garmin-webhook-secret"])
   secret_id = each.value
   replication {
     auto {}
