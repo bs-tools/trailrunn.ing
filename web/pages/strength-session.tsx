@@ -485,7 +485,7 @@ const Session: React.FC<SessionProps> = ({
               type="button"
               className="flex h-13 items-center justify-center gap-1 rounded-lg bg-white px-4 font-medium text-gray-800 ring-1 ring-gray-300 ring-inset"
               onClick={() => {
-                goTo(step - 1);
+                goTo(previousStep(strength, draft, step));
               }}
             >
               <ChevronLeftIcon className="size-5" />
@@ -650,6 +650,28 @@ const roundBlockOf = (
     last += 1;
   }
   return { first, group, last };
+};
+
+/**
+ * PreviousStep is the step before one: in a superset or circuit past its
+ * first round, from its first exercise, the last exercise of the round
+ * before.
+ */
+const previousStep = (
+  strength: StrengthWorkout,
+  draft: Draft,
+  step: number
+): number => {
+  const block = roundBlockOf(strength, step);
+  if (
+    block !== undefined &&
+    step === block.first &&
+    block.last > block.first &&
+    doneSets(draft.exercises[block.first]) > 0
+  ) {
+    return block.last;
+  }
+  return step - 1;
 };
 
 // WithNextSetDone returns the draft with an exercise's next set ticked off.
