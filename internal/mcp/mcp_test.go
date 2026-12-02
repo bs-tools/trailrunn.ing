@@ -305,6 +305,12 @@ func TestInstructions(t *testing.T) {
 	if initRes.ServerInfo.Name != "trail-tools" {
 		t.Errorf("server name = %q, want trail-tools", initRes.ServerInfo.Name)
 	}
+	// The tool list never changes, and advertising that it can makes
+	// clients hold a stream open that keeps Cloud Run billed.
+	//lint:ignore SA1019 the deprecated logging capability is kept on purpose
+	if caps := initRes.Capabilities; caps == nil || caps.Tools == nil || caps.Tools.ListChanged || caps.Logging == nil {
+		t.Errorf("got capabilities %+v, want tools without listChanged, and logging", caps)
+	}
 	for _, want := range []string{
 		"## routes.v1.RouteService\n\nRouteService creates and edits running routes.",
 		"## plans.v1.TrainingPlanService\n\n",
