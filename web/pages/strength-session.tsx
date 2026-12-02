@@ -393,15 +393,30 @@ const Session: React.FC<SessionProps> = ({
   const next = nextStep(strength, draft, step);
   const block = roundBlockOf(strength, step);
   /*
-   * Straight sets are done set after set on the same exercise, so moving on
-   * before they're all ticked off is skipping the rest: the button says so,
-   * and stays quiet until they're done. A superset or circuit moves on after
-   * each set, so its Next is always the way on.
+   * Moving on before an exercise's sets are ticked off is skipping them:
+   * the button says so, and stays quiet, so Done is the button to press. A
+   * superset or circuit's Done moves on to the next exercise by itself.
    */
-  const setsLeft =
-    block === undefined &&
-    currentDraft !== undefined &&
-    !finished(currentDraft);
+  const setsLeft = currentDraft !== undefined && !finished(currentDraft);
+  /*
+   * A superset or circuit's Done goes on to the step after its next set,
+   * worked out when it's pressed, before the set is ticked off.
+   */
+  const advance =
+    block === undefined || currentDraft === undefined
+      ? undefined
+      : (): Advance => {
+          const target = nextStep(strength, withNextSetDone(draft, step), step);
+          return {
+            go: () => {
+              goTo(target.step);
+            },
+            label:
+              target.step < finishStep
+                ? `${planned[target.step]?.exerciseName ?? "the next exercise"}${target.round > 0 ? `, round ${target.round}` : ""}`
+                : "the debrief",
+          };
+        };
   let nextLabel = setsLeft ? "Skip to the debrief" : "Finish";
   if (next.step < finishStep) {
     const round = next.round > 0 ? ` · round ${next.round}` : "";
@@ -428,6 +443,7 @@ const Session: React.FC<SessionProps> = ({
             onChange={(change) => {
               updateExercise(step, change);
             }}
+            advance={advance}
           />
         ) : (
           <FinishStep
@@ -590,6 +606,18 @@ interface ExerciseStepProps {
   exercise: Exercise | undefined;
   draft: DraftExercise;
   onChange: (change: Partial<DraftExercise>) => void;
+  /*
+   * In a superset or circuit, what follows a round's set once its rest is
+   * over: the next exercise, which Done goes on to.
+   */
+  advance?: (() => Advance) | undefined;
+}
+
+// Advance is where a superset or circuit's Done goes, and its name.
+interface Advance {
+  // A name for it, e.g. "Single-leg hip raise, round 2".
+  label: string;
+  go: () => void;
 }
 
 /**
@@ -624,6 +652,23 @@ const roundBlockOf = (
   return { first, group, last };
 };
 
+// WithNextSetDone returns the draft with an exercise's next set ticked off.
+const withNextSetDone = (draft: Draft, step: number): Draft => ({
+  ...draft,
+  exercises: draft.exercises.map((exercise, index) => {
+    if (index !== step) {
+      return exercise;
+    }
+    const next = exercise.sets.findIndex((set) => !set.done);
+    return {
+      ...exercise,
+      sets: exercise.sets.map((set, position) =>
+        position === next ? { ...set, done: true } : set
+      ),
+    };
+  }),
+});
+
 // DoneSets counts the sets of an exercise ticked off.
 const doneSets = (exercise: DraftExercise | undefined): number =>
   exercise?.sets.filter((set) => set.done).length ?? 0;
@@ -654,10 +699,34 @@ const nextStep = (
   }
   const rounds = block.group.rounds ?? 1;
   const done = doneSets(draft.exercises[block.last]);
-  if (done < rounds) {
-    return { round: done + 1, step: block.first };
+  // Once the first exercise has done every round, there's none to go back to.
+  if (done < rounds && doneSets(draft.exercises[block.first]) < rounds) {
+    // The first exercise is on the round after its last done one.
+    return {
+      round: Math.min(doneSets(draft.exercises[block.first]) + 1, rounds),
+      step: block.first,
+    };
   }
   return { round: 0, step: block.last + 1 };
+};
+
+/**
+ * RoundsRest is the rest after an exercise's set in a superset or circuit:
+ * its own rest before the next exercise, or after the round's last
+ * exercise, the rest between rounds, but none after the last round.
+ */
+const roundsRest = (
+  planned: PlannedExercise,
+  block: RoundBlock,
+  lastOfBlock: boolean,
+  round: number
+): number => {
+  if (!lastOfBlock) {
+    return planned.restSeconds;
+  }
+  return round >= (block.group.rounds ?? 1)
+    ? 0
+    : (block.group.restSeconds ?? 0);
 };
 
 /**
@@ -700,6 +769,11 @@ interface CurrentSetProps {
   // What follows the set, e.g. "Then rest 30 s.", empty if nothing.
   hint: string;
   onSet: (index: number, change: Partial<DraftSet>) => void;
+  /*
+   * In a superset or circuit, where Done goes once a set is done and its
+   * rest is over, so Done is the only button to press.
+   */
+  advance?: (() => Advance) | undefined;
 }
 
 /**
@@ -714,8 +788,11 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
   restSeconds,
   hint,
   onSet,
+  advance,
 }) => {
   const noun = inRounds ? "Round" : "Set";
+  // Where Done goes after the rest, in a superset or circuit.
+  const [pending, setPending] = useState<Advance>();
   const current = sets.findIndex((set) => !set.done);
   // When the rest after the latest set ends, undefined if not resting.
   const [restUntil, setRestUntil] = useState<number>();
@@ -731,13 +808,16 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
         setRestUntil(undefined);
         // A buzz says the rest is over, on phones that can.
         globalThis.navigator.vibrate?.([200, 100, 200]);
+        pending?.go();
       }
     }, 250);
     return () => {
       globalThis.clearInterval(timer);
     };
-  }, [restUntil]);
-  const resting = restUntil !== undefined && current !== -1;
+  }, [restUntil, pending]);
+  // A superset or circuit rests before moving on, even after its last set.
+  const resting =
+    restUntil !== undefined && (current !== -1 || pending !== undefined);
   const set = sets[current];
   return (
     <div className="flex flex-col gap-3">
@@ -759,6 +839,7 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
               onClick={() => {
                 onSet(index, { done: !each.done });
                 setRestUntil(undefined);
+                setPending(undefined);
               }}
             >
               {each.done && <CheckIcon className="size-3.5" />}
@@ -780,13 +861,16 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
                 {formatClock(Math.max(0, Math.ceil((restUntil - now) / 1000)))}
               </p>
               <p className="text-sm text-gray-600">
-                Then {noun.toLowerCase()} {current + 1} of {sets.length}
+                {pending === undefined
+                  ? `Then ${noun.toLowerCase()} ${current + 1} of ${sets.length}`
+                  : `Then ${pending.label}`}
               </p>
               <button
                 type="button"
                 className="flex h-12 w-full items-center justify-center rounded-lg bg-white font-medium text-gray-800 ring-1 ring-gray-300 ring-inset"
                 onClick={() => {
                   setRestUntil(undefined);
+                  pending?.go();
                 }}
               >
                 Skip the rest
@@ -811,7 +895,20 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
                 type="button"
                 className="flex h-14 w-full items-center justify-center gap-1.5 rounded-lg bg-violet-600 text-lg font-semibold text-white"
                 onClick={() => {
+                  // In a superset or circuit, rest, then the next exercise.
+                  const target = advance?.();
                   onSet(current, { done: true });
+                  if (target !== undefined) {
+                    if (restSeconds > 0) {
+                      const time = Date.now();
+                      setNow(time);
+                      setPending(target);
+                      setRestUntil(time + restSeconds * 1000);
+                    } else {
+                      target.go();
+                    }
+                    return;
+                  }
                   // The last set needs no rest after it.
                   if (restSeconds > 0 && current < sets.length - 1) {
                     const time = Date.now();
@@ -868,6 +965,7 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
   exercise,
   draft,
   onChange,
+  advance,
 }) => {
   const [adjusting, setAdjusting] = useState(false);
   const eachSide = exercise?.eachSide ?? false;
@@ -1048,10 +1146,19 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
         <CurrentSet
           sets={draft.sets}
           inRounds={block !== undefined}
-          // Straight sets rest between sets; a superset or circuit moves on.
-          restSeconds={block === undefined ? planned.restSeconds : 0}
+          /*
+           * Straight sets rest between sets. A superset or circuit rests
+           * before the next exercise, or after the round's last one, but not
+           * after the last round.
+           */
+          restSeconds={
+            block === undefined
+              ? planned.restSeconds
+              : roundsRest(planned, block, lastOfBlock, round)
+          }
           hint={allDone ? "" : tapHint(planned, block, lastOfBlock, round)}
           onSet={setSet}
+          advance={block === undefined ? undefined : advance}
         />
         <div className="flex justify-end">
           <button
