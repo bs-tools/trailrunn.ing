@@ -123,7 +123,8 @@ func (r *Repository) appendTrack(ctx context.Context, tracks []Track, activityID
 		r.report.Report(ctx, "Skipping undecodable track", err, slog.String("activity_id", store.UUIDToString(activityID)))
 		return tracks
 	}
-	return append(tracks, Track{ActivityID: activityID, Points: points})
+	// Tracks stored before positions at (0, 0) were left out of them.
+	return append(tracks, Track{ActivityID: activityID, Points: geo.WithoutNullIsland(points)})
 }
 
 // trackFromStreams returns the track of streams, simplified to

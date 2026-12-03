@@ -6,6 +6,7 @@ import (
 	"math"
 
 	activitiesv1 "github.com/bs-tools/trailrunn.ing/internal/gen/activities/v1"
+	"github.com/bs-tools/trailrunn.ing/internal/geo"
 	"google.golang.org/protobuf/encoding/protowire"
 )
 
@@ -186,7 +187,41 @@ func decodeStreams(data []byte) (*activitiesv1.ActivityStreams, error) {
 			data = data[n:]
 		}
 	}
+	// Streams stored before StreamsFromFIT and the Strava sync filled them.
+	FillMissingPositions(b.Lat, b.Lng)
 	return b.Build(), nil
+}
+
+// FillMissingPositions gives positions at exactly latitude and longitude
+// 0, where devices and services put positions they don't have, the previous
+// position, or the first one for those before it. Watches record before the
+// GPS has a fix, and Strava keeps those records in its streams, so tracks
+// would otherwise start with a line across the world from (0, 0). Positions
+// are kept on a track near (0, 0) anyway, which may really pass through it.
+func FillMissingPositions(lats, lngs []float64) {
+	n := min(len(lats), len(lngs))
+	first := -1
+	far := false
+	for i := range n {
+		if lats[i] == 0 && lngs[i] == 0 {
+			continue
+		}
+		if first < 0 {
+			first = i
+		}
+		far = far || geo.FarFromNullIsland(lats[i], lngs[i])
+	}
+	if first < 0 || !far {
+		return
+	}
+	lat, lng := lats[first], lngs[first]
+	for i := range n {
+		if lats[i] == 0 && lngs[i] == 0 {
+			lats[i], lngs[i] = lat, lng
+		} else {
+			lat, lng = lats[i], lngs[i]
+		}
+	}
 }
 
 // decodeSeries decodes the differences of a series back into its values.

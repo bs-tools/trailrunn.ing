@@ -265,6 +265,13 @@ func upsertActivityParams(userID pgtype.UUID, a *ActivitySummary) *gen.UpsertAct
 	}
 	if a.SummaryPolyline != "" {
 		if points, err := geo.DecodePolyline(a.SummaryPolyline); err == nil {
+			// Strava keeps positions at (0, 0) that watches record before the
+			// GPS has a fix. Encoding the rest again loses nothing, as both
+			// have 5 digits.
+			if kept := geo.WithoutNullIsland(points); len(kept) < len(points) {
+				points = kept
+				params.SummaryPolyline = geo.EncodePolyline(points)
+			}
 			if b, ok := geo.BoundsOf(points); ok {
 				params.MinLat, params.MinLng = pgtype.Float8{Float64: b.MinLat, Valid: true}, pgtype.Float8{Float64: b.MinLng, Valid: true}
 				params.MaxLat, params.MaxLng = pgtype.Float8{Float64: b.MaxLat, Valid: true}, pgtype.Float8{Float64: b.MaxLng, Valid: true}

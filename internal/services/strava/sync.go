@@ -1167,7 +1167,12 @@ func streamsFromStrava(streams *strava.Streams, footSport bool) (*activitiesv1.A
 		points = make([]geo.Point, len(streams.LatLng))
 		for i, ll := range streams.LatLng {
 			msg.Lat[i], msg.Lng[i] = ll[0], ll[1]
-			points[i] = geo.Point{Lat: ll[0], Lng: ll[1]}
+		}
+		// Strava keeps the positions at (0, 0) that watches record before
+		// the GPS has a fix; they'd start the track, and its bounds, there.
+		activities.FillMissingPositions(msg.Lat, msg.Lng)
+		for i := range points {
+			points[i] = geo.Point{Lat: msg.Lat[i], Lng: msg.Lng[i]}
 		}
 	}
 	bounds, ok := geo.BoundsOf(points)
