@@ -113,3 +113,29 @@ func TestStreamsErrors(t *testing.T) {
 		t.Error("decoding version 2 succeeded, want an error")
 	}
 }
+
+// Streams stored before the syncs filled positions without a GPS fix have
+// them at (0, 0); they read as the first position, or the previous one.
+func TestStreamsMissingPositions(t *testing.T) {
+	stored := activitiesv1.ActivityStreams_builder{
+		TimeSeconds: []int32{0, 1, 2, 3, 4, 5},
+		Lat:         []float64{0, 0, 49.7016, 49.70161, 0, 49.70162},
+		Lng:         []float64{0, 0, -123.1558, -123.15581, 0, -123.15582},
+	}.Build()
+	data, err := encodeStreams(stored)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := decodeStreams(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := activitiesv1.ActivityStreams_builder{
+		TimeSeconds: []int32{0, 1, 2, 3, 4, 5},
+		Lat:         []float64{49.7016, 49.7016, 49.7016, 49.70161, 49.70161, 49.70162},
+		Lng:         []float64{-123.1558, -123.1558, -123.1558, -123.15581, -123.15581, -123.15582},
+	}.Build()
+	if !proto.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}

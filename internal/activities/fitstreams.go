@@ -1,6 +1,7 @@
 package activities
 
 import (
+	"slices"
 	"time"
 
 	"github.com/bs-tools/trailrunn.ing/internal/fit"
@@ -11,8 +12,12 @@ import (
 // StreamsFromFIT returns an activity's samples from its FIT file, and the
 // bounds of its track, if it has one. footSport doubles the cadence, as
 // files record strides for running and walking. Files in other formats,
-// like GPX, can be read into a fit.Activity's records to use this too. Streams are as long as the records;
-// a value a record lacks is the previous record's, so streams stay aligned.
+// like GPX, can be read into a fit.Activity's records to use this too.
+// Streams are as long as the records, so they stay aligned: a value a record
+// lacks is the previous record's, or before the first record with one, the
+// first value. Watches record before the GPS has a fix, and zeros for those
+// records would start the track at latitude and longitude 0, in the Gulf of
+// Guinea, drawing a line across the world to it on maps and heatmaps.
 func StreamsFromFIT(a *fit.Activity, footSport bool) (*activitiesv1.ActivityStreams, *geo.Bounds) {
 	if len(a.Records) == 0 {
 		return nil, nil
@@ -42,7 +47,35 @@ func StreamsFromFIT(a *fit.Activity, footSport bool) (*activitiesv1.ActivityStre
 	msg.VelocityMps = stream(has.speed)
 	msg.Lat, msg.Lng = stream(has.position), stream(has.position)
 	var points []geo.Point
-	var last fit.Record
+	// Records before a stream's first value take it, except for the distance,
+	// which is zero until then.
+	var first fit.Record
+	firstWith := func(has func(fit.Record) bool) (fit.Record, bool) {
+		i := slices.IndexFunc(a.Records, has)
+		if i < 0 {
+			return fit.Record{}, false
+		}
+		return a.Records[i], true
+	}
+	if r, ok := firstWith(func(r fit.Record) bool { return r.HasPosition }); ok {
+		first.Lat, first.Lng = r.Lat, r.Lng
+	}
+	if r, ok := firstWith(func(r fit.Record) bool { return r.HasAltitude }); ok {
+		first.AltitudeMeters = r.AltitudeMeters
+	}
+	if r, ok := firstWith(func(r fit.Record) bool { return r.HasHeartRate }); ok {
+		first.HeartRateBPM = r.HeartRateBPM
+	}
+	if r, ok := firstWith(func(r fit.Record) bool { return r.HasCadence }); ok {
+		first.Cadence = r.Cadence
+		if footSport {
+			first.Cadence *= 2
+		}
+	}
+	if r, ok := firstWith(func(r fit.Record) bool { return r.HasSpeed }); ok {
+		first.SpeedMPS = r.SpeedMPS
+	}
+	last := first
 	for i, r := range a.Records {
 		msg.TimeSeconds[i] = int32(r.Time.Sub(start) / time.Second)
 		if r.HasPosition {
