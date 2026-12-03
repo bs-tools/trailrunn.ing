@@ -228,8 +228,8 @@ func TestSchemaFieldKinds(t *testing.T) {
 	if got := in.Properties["doubleValue"].Type; got != "number" {
 		t.Errorf("double input type = %q, want number", got)
 	}
-	if got := out.Properties["doubleValue"].AnyOf; len(got) != 2 {
-		t.Errorf("double output anyOf = %v, want number or non-finite string", got)
+	if got := out.Properties["doubleValue"].Types; !slices.Equal(got, []string{"number", "string"}) {
+		t.Errorf("double output types = %v, want number, or string for non-finite values", got)
 	}
 	if got := in.Properties["stringValue"]; got.Type != "string" || got.ContentEncoding != "base64" {
 		t.Errorf("bytes = %+v, want base64 string", got)

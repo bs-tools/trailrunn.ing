@@ -45,21 +45,48 @@ type schemaBuilder struct {
 	// case output only fields are hidden. Otherwise, the schema describes the
 	// output of protojson.Marshal.
 	input bool
+	// documented, if set, collects what schemas describe, and output schemas
+	// leave out what it already has.
+	documented *documented
 	// visiting holds the messages currently being generated, to guard
 	// against infinite recursion in recursive messages.
 	visiting map[protoreflect.FullName]bool
 }
 
-// newInputSchema returns the schema of a tool input message.
-func newInputSchema(md protoreflect.MessageDescriptor) *jsonschema.Schema {
+// documented is what the tools' schemas have described so far: the fields,
+// and the values of the enums. Agents see the whole tool list, so each is
+// described once: in every input schema with it, as agents write calls from
+// those, and otherwise in the first output schema with it. Without this,
+// descriptions repeated in output schemas were most of the list's size, as a
+// message like a workout is in the output of every tool that gets, lists,
+// creates or updates one, with every field and enum value described.
+type documented struct {
+	fields map[protoreflect.FullName]bool
+	enums  map[protoreflect.FullName]bool
+}
+
+func newDocumented() *documented {
+	return &documented{fields: map[protoreflect.FullName]bool{}, enums: map[protoreflect.FullName]bool{}}
+}
+
+// newInputSchema returns the schema of a tool input message, adding what
+// it describes to docs, if set.
+func newInputSchema(md protoreflect.MessageDescriptor, docs ...*documented) *jsonschema.Schema {
 	b := &schemaBuilder{input: true, visiting: map[protoreflect.FullName]bool{}}
+	if len(docs) > 0 {
+		b.documented = docs[0]
+	}
 	return b.message(md)
 }
 
 // newOutputSchema returns the schema of a tool output message, as encoded by
-// protojson.Marshal.
-func newOutputSchema(md protoreflect.MessageDescriptor) *jsonschema.Schema {
+// protojson.Marshal. With docs, it leaves out the descriptions docs has, and
+// adds those it has.
+func newOutputSchema(md protoreflect.MessageDescriptor, docs ...*documented) *jsonschema.Schema {
 	b := &schemaBuilder{input: false, visiting: map[protoreflect.FullName]bool{}}
+	if len(docs) > 0 {
+		b.documented = docs[0]
+	}
 	s := b.message(md)
 	// Top-level images are returned as image content, not in the JSON.
 	fields := md.Fields()
@@ -136,7 +163,14 @@ func (b *schemaBuilder) field(fd protoreflect.FieldDescriptor) *jsonschema.Schem
 		notes = append(notes, note)
 	}
 
+	if b.leftOut(fd) {
+		s.Description = ""
+		return s
+	}
 	description := apidesc.Comment(fd)
+	if b.documented != nil && description != "" {
+		b.documented.fields[fd.FullName()] = true
+	}
 	if description == "" && !fd.IsList() && !fd.IsMap() {
 		// Fall back to the description of the field's message, if any.
 		description = s.Description
@@ -155,6 +189,12 @@ func (b *schemaBuilder) field(fd protoreflect.FieldDescriptor) *jsonschema.Schem
 	}
 	s.Description = description
 	return s
+}
+
+// leftOut reports whether an output schema leaves out a field's
+// description, as another schema has it.
+func (b *schemaBuilder) leftOut(fd protoreflect.FieldDescriptor) bool {
+	return !b.input && b.documented != nil && b.documented.fields[fd.FullName()]
 }
 
 // oneofNote describes the members of a oneof that a field belongs to.
@@ -233,13 +273,10 @@ func (b *schemaBuilder) float() *jsonschema.Schema {
 	if b.input {
 		return &jsonschema.Schema{Type: typeNumber}
 	}
-	// protojson encodes non-finite values as strings.
-	return &jsonschema.Schema{
-		AnyOf: []*jsonschema.Schema{
-			{Type: typeNumber},
-			{Type: typeString, Enum: []any{"NaN", "Infinity", "-Infinity"}},
-		},
-	}
+	// protojson encodes non-finite values as strings: "NaN", "Infinity" or
+	// "-Infinity". Listing them for every number took a tenth of the output
+	// schemas, for values that are rare.
+	return &jsonschema.Schema{Types: []string{typeNumber, typeString}}
 }
 
 // enum returns the schema of an enum, which protojson encodes as the value
@@ -249,6 +286,11 @@ func (b *schemaBuilder) enum(ed protoreflect.EnumDescriptor) (*jsonschema.Schema
 		return &jsonschema.Schema{Type: typeNull}, ""
 	}
 	s := &jsonschema.Schema{Type: typeString}
+	// Output schemas list the values without describing them again.
+	describe := b.input || b.documented == nil || !b.documented.enums[ed.FullName()]
+	if b.documented != nil {
+		b.documented.enums[ed.FullName()] = true
+	}
 	var lines []string
 	values := ed.Values()
 	for i := range values.Len() {
@@ -263,7 +305,7 @@ func (b *schemaBuilder) enum(ed protoreflect.EnumDescriptor) (*jsonschema.Schema
 			continue
 		}
 		s.Enum = append(s.Enum, string(v.Name()))
-		if comment := apidesc.Comment(v); comment != "" && v.Number() != 0 {
+		if comment := apidesc.Comment(v); describe && comment != "" && v.Number() != 0 {
 			lines = append(lines, fmt.Sprintf("- %s: %s", v.Name(), comment))
 		}
 	}

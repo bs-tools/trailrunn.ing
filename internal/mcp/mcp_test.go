@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"connectrpc.com/connect/v2"
+	"github.com/bs-tools/trailrunn.ing/internal/apidesc"
 	"github.com/bs-tools/trailrunn.ing/internal/errreport"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/activities/v1/activitiesv1connect"
 	geov1 "github.com/bs-tools/trailrunn.ing/internal/gen/geo/v1"
@@ -36,6 +37,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -711,5 +713,59 @@ func TestToolListVersion(t *testing.T) {
 	c, _ := toolListVersion([]*mcp.Tool{tool("Get a route by ID.")}, identity)
 	if a != b || a == c || len(a) != 12 {
 		t.Errorf("got versions %q, %q and %q; want the same tools to have the same 12 character version, and a changed one another", a, b, c)
+	}
+}
+
+// Each field and enum value is described once in the tool list: in the
+// input schemas that have it, or else the first output schema.
+func TestToolListDescribesOnce(t *testing.T) {
+	srv, err := NewServer(discardLogger(), errreport.NewLocal(discardLogger()), allServices()...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var inputs, outputs strings.Builder
+	for _, tool := range srv.Tools() {
+		in, err := json.Marshal(tool.InputSchema)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out, err := json.Marshal(tool.OutputSchema)
+		if err != nil {
+			t.Fatal(err)
+		}
+		inputs.Write(in)
+		outputs.Write(out)
+	}
+	workout := findMessage(t, "plans.v1.Workout").Fields()
+	described := func(schemas string, fd protoreflect.FieldDescriptor) int {
+		comment, err := json.Marshal(apidesc.Comment(fd))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Count(schemas, strings.Trim(string(comment), `"`))
+	}
+	// A workout's title is set when creating and updating workouts.
+	title := workout.ByName("title")
+	if got := described(inputs.String(), title); got < 2 {
+		t.Errorf("title is described in %d input schemas, want both of creating and updating", got)
+	}
+	if got := described(outputs.String(), title); got != 0 {
+		t.Errorf("title is described in %d output schemas, want none", got)
+	}
+	// Its type is only returned, by getting, listing, creating and updating.
+	typ := workout.ByName("type")
+	if got := described(outputs.String(), typ); got != 1 {
+		t.Errorf("type is described in %d output schemas, want 1", got)
+	}
+	// Its enum's values are described in the input schemas that have it,
+	// or else in one output schema.
+	value, err := json.Marshal("- WORKOUT_TYPE_BASE: " + apidesc.Comment(typ.Enum().Values().ByName("WORKOUT_TYPE_BASE")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	inValue := strings.Count(inputs.String(), strings.Trim(string(value), `"`))
+	outValue := strings.Count(outputs.String(), strings.Trim(string(value), `"`))
+	if (inValue > 0 && outValue != 0) || (inValue == 0 && outValue != 1) {
+		t.Errorf("WORKOUT_TYPE_BASE is described in %d input and %d output schemas", inValue, outValue)
 	}
 }
