@@ -24,6 +24,7 @@ import (
 	"github.com/bs-tools/trailrunn.ing/internal/apidesc"
 	"github.com/bs-tools/trailrunn.ing/internal/errreport"
 	mcpv1 "github.com/bs-tools/trailrunn.ing/internal/gen/mcp/v1"
+	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -44,7 +45,7 @@ const instructionsPreamble = `Tools for planning trail running: routes, training
 // instructions mention, without knowing why.
 const toolListInstructions = `## Tool list
 
-This server's tool list is version %s. If a response has fields your tool's schema doesn't list, or a tool or field the descriptions mention is missing, your client's tool list is out of date: reconnecting the server refreshes it.`
+This server's tool list is version %s. Each field and enum value is described once, to keep the list small: output schemas leave out descriptions that an input schema or another tool's output schema has, so look for a field in the tools that take or return its message. If a response has fields your tool's schema doesn't list, or a tool or field the descriptions mention is missing, your client's tool list is out of date: reconnecting the server refreshes it.`
 
 // toolListVersion returns a short hash of the tools' names, descriptions
 // and schemas, which changes whenever any of them does.
@@ -95,6 +96,7 @@ type Server struct {
 // unexpected signature, or two services have a method with the same name.
 func NewServer(log *slog.Logger, report *errreport.Reporter, services ...Service) (*Server, error) {
 	type tool struct {
+		method  protoreflect.MethodDescriptor
 		tool    *mcp.Tool
 		handler mcp.ToolHandler
 	}
@@ -128,12 +130,23 @@ func NewServer(log *slog.Logger, report *errreport.Reporter, services ...Service
 			if err != nil {
 				return nil, fmt.Errorf("creating tool handler for %s: %w", md.FullName(), err)
 			}
-			tools = append(tools, tool{tool: newTool(md), handler: handler})
+			tools = append(tools, tool{method: md, handler: handler})
 			exposed++
 		}
 		if comment := apidesc.Comment(sd); exposed > 0 && comment != "" {
 			instructions = append(instructions, fmt.Sprintf("## %s\n\n%s", sd.FullName(), comment))
 		}
+	}
+
+	// Output schemas leave out what any input schema describes, so those
+	// are all made first.
+	docs := newDocumented()
+	inputs := make([]*jsonschema.Schema, len(tools))
+	for i, t := range tools {
+		inputs[i] = newInputSchema(t.method.Input(), docs)
+	}
+	for i := range tools {
+		tools[i].tool = newTool(tools[i].method, inputs[i], docs)
 	}
 
 	version, err := toolListVersion(tools, func(t tool) *mcp.Tool { return t.tool })
@@ -193,16 +206,17 @@ func (s *Server) Tools() []*mcp.Tool {
 	return s.tools
 }
 
-// newTool returns the tool definition for a method.
-func newTool(md protoreflect.MethodDescriptor) *mcp.Tool {
+// newTool returns the tool definition for a method, with its input schema,
+// and an output schema leaving out what docs has.
+func newTool(md protoreflect.MethodDescriptor, input *jsonschema.Schema, docs *documented) *mcp.Tool {
 	name := string(md.Name())
 	readOnly := hasPrefix(name, readOnlyPrefixes...)
 	return &mcp.Tool{
 		Name:         name,
 		Title:        title(name),
 		Description:  apidesc.Comment(md),
-		InputSchema:  newInputSchema(md.Input()),
-		OutputSchema: newOutputSchema(md.Output()),
+		InputSchema:  input,
+		OutputSchema: newOutputSchema(md.Output(), docs),
 		Annotations: &mcp.ToolAnnotations{
 			Title:           title(name),
 			ReadOnlyHint:    readOnly,
