@@ -429,6 +429,7 @@ const Session: React.FC<SessionProps> = ({
         title={title}
         step={step}
         exercises={draft.exercises}
+        groups={planned.map((item) => item.group)}
         onStep={goTo}
       />
       <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pt-4">
@@ -440,6 +441,22 @@ const Session: React.FC<SessionProps> = ({
             easy={isEasyGroup(strength.groups, current.group)}
             exercise={library.get(current.exerciseId)}
             draft={currentDraft}
+            step={step}
+            roundExercises={
+              block === undefined
+                ? []
+                : planned
+                    .slice(block.first, block.last + 1)
+                    .map((item, index) => ({
+                      done: doneSets(draft.exercises[block.first + index]),
+                      name: item.exerciseName,
+                    }))
+            }
+            after={
+              block === undefined
+                ? ""
+                : (planned[block.last + 1]?.exerciseName ?? "")
+            }
             onChange={(change) => {
               updateExercise(step, change);
             }}
@@ -533,6 +550,8 @@ interface SessionHeaderProps {
   title: string;
   step: number;
   exercises: DraftExercise[];
+  // The group of each exercise, to space the groups apart.
+  groups: string[];
   onStep: (step: number) => void;
 }
 
@@ -542,6 +561,7 @@ const SessionHeader: React.FC<SessionHeaderProps> = ({
   title,
   step,
   exercises,
+  groups,
   onStep,
 }) => (
   <header className="sticky top-0 z-10 border-b border-gray-200 bg-white px-2 pt-2 pb-2.5">
@@ -580,7 +600,13 @@ const SessionHeader: React.FC<SessionHeaderProps> = ({
               type="button"
               aria-label={`Go to exercise ${index + 1}`}
               title={`Exercise ${index + 1}`}
-              className="flex h-4 grow items-center"
+              /*
+               * A gap between groups shows where a superset or circuit
+               * starts and ends.
+               */
+              className={`flex h-4 grow items-center ${
+                index > 0 && groups[index] !== groups[index - 1] ? "ml-2" : ""
+              }`}
               onClick={() => {
                 onStep(index);
               }}
@@ -605,12 +631,25 @@ interface ExerciseStepProps {
   // The exercise in the library, undefined if it's missing.
   exercise: Exercise | undefined;
   draft: DraftExercise;
+  // The exercise's index in the workout.
+  step: number;
+  // In a superset or circuit, its exercises, empty otherwise.
+  roundExercises: RoundItem[];
+  // The exercise after the superset or circuit, empty for the debrief.
+  after: string;
   onChange: (change: Partial<DraftExercise>) => void;
   /*
    * In a superset or circuit, what follows a round's set once its rest is
    * over: the next exercise, which Done goes on to.
    */
   advance?: (() => Advance) | undefined;
+}
+
+// RoundItem is an exercise of a superset or circuit, in its overview.
+interface RoundItem {
+  name: string;
+  // How many rounds of it are done.
+  done: number;
 }
 
 // Advance is where a superset or circuit's Done goes, and its name.
@@ -782,10 +821,95 @@ const tapHint = (
   return `Then ${rest > 0 ? `rest ${formatSeconds(rest)} and ` : ""}${then}.`;
 };
 
+interface RoundOverviewProps {
+  kind: "superset" | "circuit";
+  items: RoundItem[];
+  // The index of the exercise being done among the items.
+  current: number;
+  // The round being done, from 1.
+  round: number;
+  rounds: number;
+  // The exercise after the superset or circuit, empty for the debrief.
+  after: string;
+}
+
+/**
+ * RoundOverview lists the exercises of a superset or circuit, ticking off
+ * those done this round and marking the one being done, and says what
+ * follows once all its rounds are done: Done only ever goes on to the next
+ * exercise in it until then, so it's clear what's part of it and what's
+ * after it.
+ */
+const RoundOverview: React.FC<RoundOverviewProps> = ({
+  kind,
+  items,
+  current,
+  round,
+  rounds,
+  after,
+}) => {
+  const allDone = items.every((item) => item.done >= rounds);
+  return (
+    <section
+      aria-label={`This ${kind}`}
+      className="flex flex-col gap-2 rounded-lg border border-violet-200 bg-violet-50 p-3"
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="text-sm font-semibold text-violet-900">This {kind}</h2>
+        <span className="text-sm font-medium text-violet-900 tabular-nums">
+          {allDone ? "All rounds done" : `Round ${round} of ${rounds}`}
+        </span>
+      </div>
+      <ol className="flex flex-col gap-1">
+        {items.map((item, index) => {
+          const isCurrent = index === current;
+          const doneThisRound = item.done >= round;
+          let marker: React.ReactNode = index + 1;
+          if (doneThisRound) {
+            marker = <CheckIcon className="size-3.5" aria-label="Done" />;
+          }
+          return (
+            <li
+              // Exercises keep their order during the workout.
+              // oxlint-disable-next-line no-array-index-key
+              key={index}
+              aria-current={isCurrent ? "step" : undefined}
+              className={`flex items-center gap-2 rounded-md px-2 py-1 text-sm ${
+                isCurrent
+                  ? "bg-white font-semibold text-gray-900 ring-1 ring-violet-300"
+                  : "text-gray-700"
+              }`}
+            >
+              <span
+                className={`flex size-5 shrink-0 items-center justify-center rounded-full text-xs ${
+                  doneThisRound
+                    ? "bg-violet-600 text-white"
+                    : "bg-white text-violet-800 ring-1 ring-violet-300"
+                }`}
+              >
+                {marker}
+              </span>
+              <span className="min-w-0 truncate">{item.name}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="text-xs text-violet-900">
+        {rounds > 1 && !allDone
+          ? `Each round goes through these in order. After round ${rounds}: `
+          : "Then: "}
+        {after === "" ? "the debrief" : after}.
+      </p>
+    </section>
+  );
+};
+
 interface CurrentSetProps {
   sets: DraftSet[];
   // Whether the sets are rounds of a superset or circuit.
   inRounds: boolean;
+  // Whether the exercise is a warm-up or cool-down, rated by stiffness.
+  easy: boolean;
   // How long to rest after a set, 0 for no rest timer.
   restSeconds: number;
   // What follows the set, e.g. "Then rest 30 s.", empty if nothing.
@@ -800,13 +924,15 @@ interface CurrentSetProps {
 
 /**
  * CurrentSet shows one set at a time: the next to do, big, with a button to
- * tick it off, then the rest before the one after, counting down. The sets
- * are listed small above it, to see how far along the exercise is, and to
- * untick one done by mistake.
+ * tick it off, then the rest before the one after, counting down. How the
+ * set felt is asked right above the button, as in a superset or circuit
+ * Done goes on to the next exercise. The sets are listed small above it,
+ * to see how far along the exercise is, and to untick one done by mistake.
  */
 const CurrentSet: React.FC<CurrentSetProps> = ({
   sets,
   inRounds,
+  easy,
   restSeconds,
   hint,
   onSet,
@@ -913,6 +1039,18 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
                 )}
                 {set.weight.value > 0 && ` · ${formatWeight(set.weight)}`}
               </p>
+              <div className="flex w-full flex-col gap-1.5">
+                <span className="text-sm text-gray-600">
+                  {easy ? "How does it feel?" : "How hard was it?"}
+                </span>
+                <SetRating
+                  set={set}
+                  easy={easy}
+                  onRate={(change) => {
+                    onSet(current, change);
+                  }}
+                />
+              </div>
               <button
                 type="button"
                 className="flex h-14 w-full items-center justify-center gap-1.5 rounded-lg bg-violet-600 text-lg font-semibold text-white"
@@ -986,6 +1124,9 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
   easy,
   exercise,
   draft,
+  step,
+  roundExercises,
+  after,
   onChange,
   advance,
 }) => {
@@ -1067,17 +1208,29 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
       <div className="flex flex-col gap-1">
         {planned.group !== "" && (
           <span className="text-xs font-semibold tracking-wide text-violet-700 uppercase">
+            {/* A superset or circuit's round is in its overview below. */}
             {planned.group}
-            {block !== undefined &&
-              (allDone
-                ? " · all rounds done"
-                : ` · round ${round} of ${block.group.rounds ?? 1}`)}
           </span>
         )}
         <h1 className="text-[1.75rem] leading-tight font-semibold text-balance">
           {planned.exerciseName}
         </h1>
       </div>
+
+      {block !== undefined && (
+        <RoundOverview
+          kind={
+            block.group.kind === ExerciseGroupKind.CIRCUIT
+              ? "circuit"
+              : "superset"
+          }
+          items={roundExercises}
+          current={step - block.first}
+          round={round}
+          rounds={block.group.rounds ?? 1}
+          after={after}
+        />
+      )}
 
       {exercise !== undefined && exercise.animations.length > 0 && (
         <AnimationPlayer animations={exercise.animations} />
@@ -1115,8 +1268,8 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
         <div className="flex flex-col gap-3">
           {exercise !== undefined && exercise.instructions.length > 0 && (
             <ol className="flex list-decimal flex-col gap-2 pl-5 text-sm leading-relaxed text-gray-700">
-              {exercise.instructions.map((step) => (
-                <li key={step}>{step}</li>
+              {exercise.instructions.map((instruction) => (
+                <li key={instruction}>{instruction}</li>
               ))}
             </ol>
           )}
@@ -1168,6 +1321,7 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
         <CurrentSet
           sets={draft.sets}
           inRounds={block !== undefined}
+          easy={easy}
           /*
            * Straight sets rest between sets. A superset or circuit rests
            * before the next exercise, or after the round's last one, but not
@@ -1430,6 +1584,46 @@ const Chips = <Value,>({
   </div>
 );
 
+interface SetRatingProps {
+  set: DraftSet;
+  // Whether the exercise is a warm-up or cool-down, rated by stiffness.
+  easy: boolean;
+  onRate: (change: Partial<DraftSet>) => void;
+}
+
+/**
+ * SetRating asks how a set felt: how hard it was, or for a warm-up or
+ * cool-down, how stiff the body felt.
+ */
+const SetRating: React.FC<SetRatingProps> = ({ set, easy, onRate }) =>
+  easy ? (
+    <Chips
+      layout="grid grid-cols-2"
+      options={STIFFNESSES.map((entry) => ({
+        label: entry.style.label,
+        value: entry.stiffness,
+      }))}
+      value={set.stiffness ?? Stiffness.UNSPECIFIED}
+      none={Stiffness.UNSPECIFIED}
+      onChange={(stiffness) => {
+        onRate({ stiffness });
+      }}
+    />
+  ) : (
+    <Chips
+      layout="grid grid-cols-3"
+      options={EXERCISE_EFFORTS.map((entry) => ({
+        label: entry.style.label,
+        value: entry.effort,
+      }))}
+      value={set.effort ?? ExerciseEffort.UNSPECIFIED}
+      none={ExerciseEffort.UNSPECIFIED}
+      onChange={(effort) => {
+        onRate({ effort });
+      }}
+    />
+  );
+
 interface DebriefProps {
   draft: DraftExercise;
   // Whether the exercise is a warm-up or cool-down, rated by stiffness.
@@ -1475,33 +1669,13 @@ const Debrief: React.FC<DebriefProps> = ({
                 : `${inRounds ? "Round" : "Set"} ${index + 1}`}
             </span>
           )}
-          {easy ? (
-            <Chips
-              layout="grid grid-cols-2"
-              options={STIFFNESSES.map((entry) => ({
-                label: entry.style.label,
-                value: entry.stiffness,
-              }))}
-              value={set.stiffness ?? Stiffness.UNSPECIFIED}
-              none={Stiffness.UNSPECIFIED}
-              onChange={(stiffness) => {
-                rate(index, { stiffness });
-              }}
-            />
-          ) : (
-            <Chips
-              layout="grid grid-cols-3"
-              options={EXERCISE_EFFORTS.map((entry) => ({
-                label: entry.style.label,
-                value: entry.effort,
-              }))}
-              value={set.effort ?? ExerciseEffort.UNSPECIFIED}
-              none={ExerciseEffort.UNSPECIFIED}
-              onChange={(effort) => {
-                rate(index, { effort });
-              }}
-            />
-          )}
+          <SetRating
+            set={set}
+            easy={easy}
+            onRate={(change) => {
+              rate(index, change);
+            }}
+          />
         </div>
       ))}
       {!easy && (
