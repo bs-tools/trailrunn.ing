@@ -1498,36 +1498,38 @@ type RaceReportSegment struct {
 }
 
 type Route struct {
-	ID          pgtype.UUID
-	UserID      pgtype.UUID
-	Name        string
-	Description string
-	Profile     RoutingProfile
-	Source      RouteSource
-	Waypoints   json.RawMessage
-	Legs        json.RawMessage
-	Stats       json.RawMessage
-	CreateTime  pgtype.Timestamptz
-	UpdateTime  pgtype.Timestamptz
+	ID                      pgtype.UUID
+	UserID                  pgtype.UUID
+	Name                    string
+	Description             string
+	Profile                 RoutingProfile
+	Source                  RouteSource
+	Waypoints               json.RawMessage
+	Legs                    json.RawMessage
+	Stats                   json.RawMessage
+	CreateTime              pgtype.Timestamptz
+	UpdateTime              pgtype.Timestamptz
+	AvoidMajorRoadCrossings bool
 }
 
 type RoutingEdge struct {
-	ID            int64
-	RegionID      int16
-	Source        int64
-	Target        int64
-	Geom          interface{}
-	Elevations    []int16
-	LengthMeters  float32
-	ClimbMeters   float32
-	DescentMeters float32
-	Highway       string
-	SacScale      string
-	Terrain       string
-	WayID         pgtype.Int8
-	Name          string
-	Surface       string
-	Forest        bool
+	ID                 int64
+	RegionID           int16
+	Source             int64
+	Target             int64
+	Geom               interface{}
+	Elevations         []int16
+	LengthMeters       float32
+	ClimbMeters        float32
+	DescentMeters      float32
+	Highway            string
+	SacScale           string
+	Terrain            string
+	WayID              pgtype.Int8
+	Name               string
+	Surface            string
+	Forest             bool
+	MajorRoadCrossings float32
 }
 
 type RoutingImport struct {

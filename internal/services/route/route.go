@@ -47,9 +47,10 @@ func (s *Service) PreviewRoute(ctx context.Context, req *routesv1.PreviewRouteRe
 		return nil, connect.NewError(connect.CodeUnauthenticated, "")
 	}
 	route := &routes.Route{
-		Profile:   profileFromProto(req.GetProfile()),
-		Source:    routes.SourceWaypoints,
-		Waypoints: waypointsFromProto(req.GetWaypoints()),
+		Profile:                 profileFromProto(req.GetProfile()),
+		AvoidMajorRoadCrossings: req.GetAvoidMajorRoadCrossings(),
+		Source:                  routes.SourceWaypoints,
+		Waypoints:               waypointsFromProto(req.GetWaypoints()),
 	}
 	profiles, err := legProfilesFromProto(route.Profile, req.GetLegProfiles(), len(route.Waypoints))
 	if err != nil {
@@ -63,7 +64,7 @@ func (s *Service) PreviewRoute(ctx context.Context, req *routesv1.PreviewRouteRe
 		}
 		existing = saved.Legs
 	}
-	legs, err := s.buildLegs(ctx, userID, route.Waypoints, profiles, existing)
+	legs, err := s.buildLegs(ctx, userID, route.Waypoints, profiles, route.AvoidMajorRoadCrossings, existing)
 	if err != nil {
 		return nil, s.toConnectError(ctx, err, "failed to compute route")
 	}
@@ -91,11 +92,12 @@ func (s *Service) CreateRoute(ctx context.Context, req *routesv1.CreateRouteRequ
 		route.Source = routes.SourceWaypoints
 		route.Profile = profileFromProto(req.GetWaypoints().GetProfile())
 		route.Waypoints = waypointsFromProto(req.GetWaypoints().GetWaypoints())
+		route.AvoidMajorRoadCrossings = req.GetWaypoints().GetAvoidMajorRoadCrossings()
 		profiles, err := legProfilesFromProto(route.Profile, req.GetWaypoints().GetLegProfiles(), len(route.Waypoints))
 		if err != nil {
 			return nil, s.toConnectError(ctx, err, "failed to compute route")
 		}
-		legs, err := s.buildLegs(ctx, userID, route.Waypoints, profiles, nil)
+		legs, err := s.buildLegs(ctx, userID, route.Waypoints, profiles, route.AvoidMajorRoadCrossings, nil)
 		if err != nil {
 			return nil, s.toConnectError(ctx, err, "failed to compute route")
 		}
@@ -192,11 +194,12 @@ func (s *Service) UpdateRoute(ctx context.Context, req *routesv1.UpdateRouteRequ
 		if err != nil {
 			return nil, s.toConnectError(ctx, err, "failed to compute route")
 		}
-		legs, err := s.buildLegs(ctx, route.UserID, waypoints, profiles, route.Legs)
+		avoidCrossings := req.GetWaypoints().GetAvoidMajorRoadCrossings()
+		legs, err := s.buildLegs(ctx, route.UserID, waypoints, profiles, avoidCrossings, route.Legs)
 		if err != nil {
 			return nil, s.toConnectError(ctx, err, "failed to compute route")
 		}
-		route.Waypoints, route.Profile, route.Legs = waypoints, profile, legs
+		route.Waypoints, route.Profile, route.AvoidMajorRoadCrossings, route.Legs = waypoints, profile, avoidCrossings, legs
 		computeStats(route)
 	}
 	updated, err := s.routes.UpdateRoute(ctx, route)

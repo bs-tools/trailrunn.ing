@@ -198,10 +198,14 @@ message Route {
   // When the route was last updated.
   google.protobuf.Timestamp update_time = 10 [(mcp.v1.field).output_only = true];
   // What to check about the route: sections that retrace ground it already
-  // covered, and waypoints off any mapped path, which the route reaches in
-  // a straight line. They may be intended, like an out-and-back, but often
-  // mean a waypoint is in the wrong place. Not set by ListRoutes.
+  // covered, waypoints off any mapped path, which the route reaches in a
+  // straight line, and legs that take a long detour between waypoints close
+  // together. They may be intended, like an out-and-back, but often mean a
+  // waypoint is in the wrong place. Not set by ListRoutes.
   repeated RouteWarning warnings = 12 [(mcp.v1.field).output_only = true];
+  // Whether routed legs avoid crossing major roads at grade, see
+  // Waypoints.avoid_major_road_crossings.
+  bool avoid_major_road_crossings = 13 [(mcp.v1.field).output_only = true];
 }
 
 // Something to check about a route.
@@ -216,7 +220,8 @@ message RouteWarning {
   double start_distance_meters = 3;
   double end_distance_meters = 4;
   // The index in waypoints of the waypoint an OFF_MAP_WAYPOINT warning is
-  // about.
+  // about, or of the first waypoint of the leg a LONG_DETOUR warning is
+  // about: the leg from waypoints[i] to waypoints[i+1].
   optional int32 waypoint_index = 5;
   // For REPEATED_SECTION, where the ground the section retraces was first
   // covered, in meters from the start. The start is after the end when the
@@ -235,6 +240,12 @@ enum RouteWarningKind {
   // the route goes straight to it off the trail. Move it onto the trail, or
   // make its legs STRAIGHT if that's intended.
   ROUTE_WARNING_KIND_OFF_MAP_WAYPOINT = 2;
+  // A routed leg is at least 4 times, and at least 1 km, longer than the
+  // straight line between its waypoints, e.g. 2.3 km between waypoints
+  // 245 m apart: the paths they're on don't connect nearby, as across a
+  // river without a bridge. Move a waypoint onto a path that connects, or
+  // make the leg STRAIGHT if there's a way through.
+  ROUTE_WARNING_KIND_LONG_DETOUR = 3;
 }
 
 message PreviewRouteRequest {
@@ -258,6 +269,9 @@ message PreviewRouteRequest {
   // with the same endpoints and profile are reused instead of being routed
   // again, as in UpdateRoute. The saved route is not changed.
   string route_id = 5;
+  // Route legs avoiding crossing major roads at grade, as in
+  // Waypoints.avoid_major_road_crossings.
+  bool avoid_major_road_crossings = 6;
 }
 
 message PreviewRouteResponse {
@@ -281,6 +295,14 @@ message Waypoints {
   // one entry per leg (one fewer than waypoints). UNSPECIFIED entries use
   // profile.
   repeated RoutingProfile leg_profiles = 3;
+  // Route legs avoiding crossing major roads at grade: motorways, trunk,
+  // primary and secondary roads, and their links. A crossing costs like a
+  // 2 km detour, so routes take an underpass, a bridge or a quieter road
+  // where there's one, but still cross where there's no way around.
+  // Straight legs aren't affected. Crossings are only known in regions
+  // whose map data was imported since this option was added; elsewhere,
+  // routes don't change until the map data is imported again.
+  bool avoid_major_road_crossings = 4;
 }
 
 message CreateRouteRequest {

@@ -28,7 +28,7 @@ func TestFinder(t *testing.T) {
 	elevations := make([]float64, len(nodes.IDs))
 	// Overlapping regions both have the trails and points of interest.
 	for _, region := range []string{"test", "overlap"} {
-		edges := routing.BuildEdges(ways, nodes, elevations, bounds)
+		edges := routing.BuildEdges(ways, nodes, elevations, nil, bounds)
 		if _, err := routing.SaveRegion(ctx, db, region, bounds, edges, testFeatures(), nil); err != nil {
 			t.Fatalf("SaveRegion: %v", err)
 		}
@@ -119,7 +119,7 @@ func TestFamiliarWays(t *testing.T) {
 	db := storetest.New(t)
 	ctx := context.Background()
 	ways, nodes, bounds := testGraph()
-	edges := routing.BuildEdges(ways, nodes, make([]float64, len(nodes.IDs)), bounds)
+	edges := routing.BuildEdges(ways, nodes, make([]float64, len(nodes.IDs)), nil, bounds)
 	if _, err := routing.SaveRegion(ctx, db, "test", bounds, edges, nil, nil); err != nil {
 		t.Fatalf("SaveRegion: %v", err)
 	}

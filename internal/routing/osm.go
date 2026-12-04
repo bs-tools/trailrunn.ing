@@ -25,6 +25,14 @@ var footHighways = map[string]bool{
 	"primary": true, "primary_link": true,
 }
 
+// majorHighways are the roads that are dangerous to cross at grade: those
+// that carry fast or heavy traffic. Motorways and trunk roads aren't in the
+// graph, but paths can still cross trunk roads at grade, sharing a node.
+var majorHighways = map[string]bool{
+	"motorway": true, "motorway_link": true, "trunk": true, "trunk_link": true,
+	"primary": true, "primary_link": true, "secondary": true, "secondary_link": true,
+}
+
 // isFootWay reports whether a way can be run on, from its tags. Sidewalks,
 // crossings, driveways and parking aisles are left out to keep the graph
 // small, as the roads they belong to can be run on.
@@ -112,6 +120,10 @@ type OSM struct {
 	Ways     []Way
 	Nodes    *Nodes
 	Features []Feature
+	// The IDs of the nodes of major roads, see majorHighways, sorted: where
+	// a path shares one, it crosses or joins the road at grade. Not written
+	// by WriteOSM, as the demo region has none.
+	MajorRoadNodes []int64
 	// Not written by WriteOSM, as the demo region doesn't need them.
 	Forests []Forest
 }
@@ -192,6 +204,7 @@ func readOSM(bounds geo.Bounds, scan func(handle func(any)) error) (*OSM, error)
 	// which are kept whether or not they enter the bounds, as the others of
 	// their relation may.
 	var forestWays []Way
+	var majorRoadNodes []int64
 	memberNodes := make(map[int64][]int64)
 	err = scan(func(v any) {
 		w, ok := v.(*osmpbf.Way)
@@ -213,6 +226,9 @@ func readOSM(bounds geo.Bounds, scan func(handle func(any)) error) (*OSM, error)
 		}
 		if isFootWay(w.Tags) {
 			ways = append(ways, wayFromOSM(w))
+		}
+		if majorHighways[w.Tags["highway"]] {
+			majorRoadNodes = append(majorRoadNodes, w.NodeIDs...)
 		}
 		if f, ok := featureFromTags(w.ID, true, w.Tags); ok {
 			featureWays = append(featureWays, Way{ID: w.ID, Nodes: w.NodeIDs})
@@ -292,7 +308,9 @@ func readOSM(bounds geo.Bounds, scan func(handle func(any)) error) (*OSM, error)
 			forests = append(forests, Forest{ID: r.id, Relation: true, Ring: ring})
 		}
 	}
-	return &OSM{Ways: ways, Nodes: nodes, Features: features, Forests: forests}, nil
+	slices.Sort(majorRoadNodes)
+	majorRoadNodes = slices.Compact(majorRoadNodes)
+	return &OSM{Ways: ways, Nodes: nodes, Features: features, Forests: forests, MajorRoadNodes: majorRoadNodes}, nil
 }
 
 // newNodes returns the nodes used by ways, without coordinates.
@@ -410,7 +428,10 @@ func MergeExtracts(data, more *OSM) *OSM {
 			j++
 		}
 	}
-	return &OSM{Ways: ways, Nodes: merged, Features: features, Forests: forests}
+	majorRoadNodes := slices.Concat(data.MajorRoadNodes, more.MajorRoadNodes)
+	slices.Sort(majorRoadNodes)
+	majorRoadNodes = slices.Compact(majorRoadNodes)
+	return &OSM{Ways: ways, Nodes: merged, Features: features, Forests: forests, MajorRoadNodes: majorRoadNodes}
 }
 
 func scanPBF(ctx context.Context, path string, handle func(any)) error {
@@ -448,6 +469,12 @@ type Edge struct {
 	// The way the edge is a section of, and its tags.
 	WayID         int64
 	Name, Surface string
+	// How many times the edge crosses a major road at grade, see
+	// majorHighways: a node it shares with one counts once in its middle,
+	// and half at either end, as the edges on both sides of a junction
+	// count it. Always 0 for the edges of major roads themselves, which
+	// can be run along.
+	MajorRoadCrossings float64
 }
 
 // simplifyMeters is the tolerance edge geometries are simplified with, to
@@ -458,14 +485,22 @@ const simplifyMeters = 1
 // yields them one at a time to limit memory use. Ways without any node
 // inside bounds are left out, and so are nodes missing from the extract.
 // Points get their elevation from elevations, which has one entry per node,
-// NaN if unknown.
-func BuildEdges(ways []Way, nodes *Nodes, elevations []float64, bounds geo.Bounds) iter.Seq[Edge] {
+// NaN if unknown. majorRoadNodes are the sorted IDs of the nodes of major
+// roads, for counting where edges cross them.
+func BuildEdges(ways []Way, nodes *Nodes, elevations []float64, majorRoadNodes []int64, bounds geo.Bounds) iter.Seq[Edge] {
 	return func(yield func(Edge) bool) {
-		buildEdges(ways, nodes, elevations, bounds, yield)
+		buildEdges(ways, nodes, elevations, majorRoadNodes, bounds, yield)
 	}
 }
 
-func buildEdges(ways []Way, nodes *Nodes, elevations []float64, bounds geo.Bounds, yield func(Edge) bool) {
+func buildEdges(ways []Way, nodes *Nodes, elevations []float64, majorRoadNodes []int64, bounds geo.Bounds, yield func(Edge) bool) {
+	// Whether each node is on a major road, by its index in nodes.
+	onMajorRoad := make([]bool, len(nodes.IDs))
+	for _, id := range majorRoadNodes {
+		if i := nodes.find(id); i >= 0 {
+			onMajorRoad[i] = true
+		}
+	}
 	// Junctions are nodes used more than once, by different ways or twice by
 	// the same way, as in a loop.
 	uses := make([]uint8, len(nodes.IDs))
@@ -508,8 +543,15 @@ func buildEdges(ways []Way, nodes *Nodes, elevations []float64, bounds geo.Bound
 				Name:     w.Name,
 				Surface:  w.Surface,
 			}
-			for _, i := range idxs[start : k+1] {
+			for n, i := range idxs[start : k+1] {
 				edge.Points = append(edge.Points, geo.Point{Lat: nodes.Lats[i], Lng: nodes.Lngs[i], Ele: elevations[i]})
+				if onMajorRoad[i] && !majorHighways[w.Highway] {
+					if n == 0 || n == k-start {
+						edge.MajorRoadCrossings += 0.5
+					} else {
+						edge.MajorRoadCrossings++
+					}
+				}
 			}
 			edge.Points = simplify(edge.Points, simplifyMeters)
 			if !yield(edge) {

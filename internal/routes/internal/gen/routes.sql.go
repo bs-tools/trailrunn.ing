@@ -18,25 +18,27 @@ insert into routes (
   name,
   description,
   profile,
+  avoid_major_road_crossings,
   source,
   waypoints,
   legs,
   stats
 ) values (
-  $1, $2, $3, $4, $5, $6, $7, $8
+  $1, $2, $3, $4, $5, $6, $7, $8, $9
 )
-returning id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time
+returning id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time, avoid_major_road_crossings
 `
 
 type CreateRouteParams struct {
-	UserID      pgtype.UUID
-	Name        string
-	Description string
-	Profile     RoutingProfile
-	Source      RouteSource
-	Waypoints   json.RawMessage
-	Legs        json.RawMessage
-	Stats       json.RawMessage
+	UserID                  pgtype.UUID
+	Name                    string
+	Description             string
+	Profile                 RoutingProfile
+	AvoidMajorRoadCrossings bool
+	Source                  RouteSource
+	Waypoints               json.RawMessage
+	Legs                    json.RawMessage
+	Stats                   json.RawMessage
 }
 
 func (q *Queries) CreateRoute(ctx context.Context, arg *CreateRouteParams) (*Route, error) {
@@ -45,6 +47,7 @@ func (q *Queries) CreateRoute(ctx context.Context, arg *CreateRouteParams) (*Rou
 		arg.Name,
 		arg.Description,
 		arg.Profile,
+		arg.AvoidMajorRoadCrossings,
 		arg.Source,
 		arg.Waypoints,
 		arg.Legs,
@@ -63,6 +66,7 @@ func (q *Queries) CreateRoute(ctx context.Context, arg *CreateRouteParams) (*Rou
 		&i.Stats,
 		&i.CreateTime,
 		&i.UpdateTime,
+		&i.AvoidMajorRoadCrossings,
 	)
 	return &i, err
 }
@@ -86,7 +90,7 @@ func (q *Queries) DeleteRoute(ctx context.Context, arg *DeleteRouteParams) (int6
 }
 
 const getRoute = `-- name: GetRoute :one
-select id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time from routes
+select id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time, avoid_major_road_crossings from routes
 where id = $1 and user_id = $2
 `
 
@@ -110,28 +114,30 @@ func (q *Queries) GetRoute(ctx context.Context, arg *GetRouteParams) (*Route, er
 		&i.Stats,
 		&i.CreateTime,
 		&i.UpdateTime,
+		&i.AvoidMajorRoadCrossings,
 	)
 	return &i, err
 }
 
 const listRoutes = `-- name: ListRoutes :many
-select id, user_id, name, description, profile, source, waypoints, stats, create_time, update_time
+select id, user_id, name, description, profile, avoid_major_road_crossings, source, waypoints, stats, create_time, update_time
 from routes
 where user_id = $1
 order by update_time desc
 `
 
 type ListRoutesRow struct {
-	ID          pgtype.UUID
-	UserID      pgtype.UUID
-	Name        string
-	Description string
-	Profile     RoutingProfile
-	Source      RouteSource
-	Waypoints   json.RawMessage
-	Stats       json.RawMessage
-	CreateTime  pgtype.Timestamptz
-	UpdateTime  pgtype.Timestamptz
+	ID                      pgtype.UUID
+	UserID                  pgtype.UUID
+	Name                    string
+	Description             string
+	Profile                 RoutingProfile
+	AvoidMajorRoadCrossings bool
+	Source                  RouteSource
+	Waypoints               json.RawMessage
+	Stats                   json.RawMessage
+	CreateTime              pgtype.Timestamptz
+	UpdateTime              pgtype.Timestamptz
 }
 
 func (q *Queries) ListRoutes(ctx context.Context, userID pgtype.UUID) ([]*ListRoutesRow, error) {
@@ -149,6 +155,7 @@ func (q *Queries) ListRoutes(ctx context.Context, userID pgtype.UUID) ([]*ListRo
 			&i.Name,
 			&i.Description,
 			&i.Profile,
+			&i.AvoidMajorRoadCrossings,
 			&i.Source,
 			&i.Waypoints,
 			&i.Stats,
@@ -170,23 +177,25 @@ update routes set
   name = $3,
   description = $4,
   profile = $5,
-  waypoints = $6,
-  legs = $7,
-  stats = $8,
+  avoid_major_road_crossings = $6,
+  waypoints = $7,
+  legs = $8,
+  stats = $9,
   update_time = now()
 where id = $1 and user_id = $2
-returning id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time
+returning id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time, avoid_major_road_crossings
 `
 
 type UpdateRouteParams struct {
-	ID          pgtype.UUID
-	UserID      pgtype.UUID
-	Name        string
-	Description string
-	Profile     RoutingProfile
-	Waypoints   json.RawMessage
-	Legs        json.RawMessage
-	Stats       json.RawMessage
+	ID                      pgtype.UUID
+	UserID                  pgtype.UUID
+	Name                    string
+	Description             string
+	Profile                 RoutingProfile
+	AvoidMajorRoadCrossings bool
+	Waypoints               json.RawMessage
+	Legs                    json.RawMessage
+	Stats                   json.RawMessage
 }
 
 func (q *Queries) UpdateRoute(ctx context.Context, arg *UpdateRouteParams) (*Route, error) {
@@ -196,6 +205,7 @@ func (q *Queries) UpdateRoute(ctx context.Context, arg *UpdateRouteParams) (*Rou
 		arg.Name,
 		arg.Description,
 		arg.Profile,
+		arg.AvoidMajorRoadCrossings,
 		arg.Waypoints,
 		arg.Legs,
 		arg.Stats,
@@ -213,6 +223,7 @@ func (q *Queries) UpdateRoute(ctx context.Context, arg *UpdateRouteParams) (*Rou
 		&i.Stats,
 		&i.CreateTime,
 		&i.UpdateTime,
+		&i.AvoidMajorRoadCrossings,
 	)
 	return &i, err
 }

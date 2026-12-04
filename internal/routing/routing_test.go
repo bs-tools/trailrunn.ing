@@ -37,7 +37,7 @@ func TestBuildEdges(t *testing.T) {
 	t.Parallel()
 	ways, nodes, bounds := testGraph()
 	elevations := make([]float64, len(nodes.IDs))
-	edges := slices.Collect(routing.BuildEdges(ways, nodes, elevations, bounds))
+	edges := slices.Collect(routing.BuildEdges(ways, nodes, elevations, nil, bounds))
 	// The road is split at the spur, and the far way is left out.
 	if len(edges) != 5 {
 		t.Fatalf("got %d edges, want 5", len(edges))
@@ -93,7 +93,7 @@ func TestMergeExtracts(t *testing.T) {
 
 	// The merged graph has each way once.
 	bounds := geo.Bounds{MinLat: -1, MinLng: -1, MaxLat: 4, MaxLng: 4}
-	edges := slices.Collect(routing.BuildEdges(ways, nodes, make([]float64, len(nodes.IDs)), bounds))
+	edges := slices.Collect(routing.BuildEdges(ways, nodes, make([]float64, len(nodes.IDs)), nil, bounds))
 	if len(edges) != 3 {
 		t.Errorf("got %d edges, want 3", len(edges))
 	}
@@ -110,7 +110,7 @@ func newRouter(t *testing.T) *routing.Router {
 	db := storetest.New(t)
 	ways, nodes, bounds := testGraph()
 	elevations := make([]float64, len(nodes.IDs))
-	edges := routing.BuildEdges(ways, nodes, elevations, bounds)
+	edges := routing.BuildEdges(ways, nodes, elevations, nil, bounds)
 	ctx := context.Background()
 	if _, err := routing.SaveRegion(ctx, db, "test", bounds, edges, nil, nil); err != nil {
 		t.Fatalf("SaveRegion: %v", err)
@@ -207,7 +207,7 @@ func loopRouter(t *testing.T) *routing.Router {
 		{ID: 21, Nodes: []int64{5, 21, 22, 23, 5}, Highway: "path", Terrain: geo.TerrainTrail, Name: "Loop Trail"},
 	}
 	bounds := geo.Bounds{MinLat: -0.01, MinLng: -0.01, MaxLat: 0.02, MaxLng: 0.02}
-	edges := routing.BuildEdges(ways, nodes, make([]float64, len(nodes.IDs)), bounds)
+	edges := routing.BuildEdges(ways, nodes, make([]float64, len(nodes.IDs)), nil, bounds)
 	if count, err := routing.SaveRegion(context.Background(), db, "loop", bounds, edges, nil, nil); err != nil || count != 2 {
 		t.Fatalf("SaveRegion: %d edges, %v", count, err)
 	}
@@ -314,5 +314,79 @@ func TestSplitPath(t *testing.T) {
 	}
 	if got := routing.SplitPath(path[:2], 300); len(got) != 1 || len(got[0]) != 2 {
 		t.Errorf("got %v for a short path, want it whole", got)
+	}
+}
+
+func TestAvoidMajorRoadCrossings(t *testing.T) {
+	t.Parallel()
+	// Two paths north from A (0, 0) to B (0.01, 0): one straight across a
+	// trunk road at grade at X (0.005, 0), about 1.1 km, and one bowing
+	// east to an underpass at U (0.005, 0.003), about 1.3 km. The trunk road
+	// isn't in the graph, but shares X with the path.
+	nodes := &routing.Nodes{
+		IDs:  []int64{1, 2, 3, 4},
+		Lats: []float64{0, 0.01, 0.005, 0.005},
+		Lngs: []float64{0, 0, 0, 0.003},
+	}
+	ways := []routing.Way{
+		{ID: 10, Nodes: []int64{1, 3, 2}, Highway: "path", Terrain: geo.TerrainTrail},
+		{ID: 11, Nodes: []int64{1, 4, 2}, Highway: "path", Terrain: geo.TerrainTrail},
+	}
+	bounds := geo.Bounds{MinLat: -0.01, MinLng: -0.01, MaxLat: 0.02, MaxLng: 0.02}
+	// The trunk road's nodes: X and others the paths don't use.
+	majorRoadNodes := []int64{3, 100, 101}
+	edges := slices.Collect(routing.BuildEdges(ways, nodes, make([]float64, len(nodes.IDs)), majorRoadNodes, bounds))
+	if len(edges) != 2 || edges[0].MajorRoadCrossings != 1 || edges[1].MajorRoadCrossings != 0 {
+		t.Fatalf("got edges %+v, want the straight path crossing once and the other not at all", edges)
+	}
+	db := storetest.New(t)
+	ctx := context.Background()
+	if _, err := routing.SaveRegion(ctx, db, "test", bounds, slices.Values(edges), nil, nil); err != nil {
+		t.Fatalf("SaveRegion: %v", err)
+	}
+	router := routing.NewRouter(db)
+	from, to := geo.Point{Lat: 0.0001}, geo.Point{Lat: 0.0099}
+
+	// Without avoiding crossings, the path crosses the road.
+	direct, err := router.Route(ctx, routing.Request{From: from, To: to, Profile: routing.ProfileTrail})
+	if err != nil {
+		t.Fatalf("Route: %v", err)
+	}
+	if _, east := lngRange(direct); east > 0.0001 {
+		t.Errorf("got a path reaching longitude %v, want the straight path across the road", east)
+	}
+	// Avoiding them, it takes the underpass, with either profile.
+	for _, profile := range []routing.Profile{routing.ProfileTrail, routing.ProfileShortest} {
+		avoiding, err := router.Route(ctx, routing.Request{From: from, To: to, Profile: profile, AvoidMajorRoadCrossings: true})
+		if err != nil {
+			t.Fatalf("Route: %v", err)
+		}
+		if _, east := lngRange(avoiding); math.Abs(east-0.003) > 0.0001 {
+			t.Errorf("profile %v: got a path reaching longitude %v, want the underpass at 0.003", profile, east)
+		}
+	}
+}
+
+func TestMajorRoadCrossingsAtJunctions(t *testing.T) {
+	t.Parallel()
+	// A path north across a primary road in the graph, which splits it at
+	// the crossing: each half counts half the crossing, and the road
+	// itself none.
+	nodes := &routing.Nodes{
+		IDs:  []int64{1, 2, 3, 4, 5},
+		Lats: []float64{0, 0.01, 0.005, 0.005, 0.005},
+		Lngs: []float64{0, 0, 0, -0.005, 0.005},
+	}
+	ways := []routing.Way{
+		{ID: 10, Nodes: []int64{1, 3, 2}, Highway: "path"},
+		{ID: 11, Nodes: []int64{4, 3, 5}, Highway: "primary"},
+	}
+	bounds := geo.Bounds{MinLat: -0.01, MinLng: -0.01, MaxLat: 0.02, MaxLng: 0.02}
+	var got []float64
+	for e := range routing.BuildEdges(ways, nodes, make([]float64, len(nodes.IDs)), []int64{3, 4, 5}, bounds) {
+		got = append(got, e.MajorRoadCrossings)
+	}
+	if want := []float64{0.5, 0.5, 0, 0}; !slices.Equal(got, want) {
+		t.Errorf("got crossings %v, want %v", got, want)
 	}
 }

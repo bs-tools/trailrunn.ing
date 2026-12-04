@@ -14,7 +14,7 @@ import RoutePath from "@components/map/route-path";
 import { SLOPE_OVERLAY_ID } from "@components/map/tile-layers";
 import WaypointMarkers from "@components/map/waypoint-markers";
 import Card from "@components/ui/card";
-import { TextAreaField, TextField } from "@components/ui/fields";
+import { CheckboxField, TextAreaField, TextField } from "@components/ui/fields";
 import { ErrorText } from "@components/ui/query-error";
 import {
   iconButton,
@@ -72,7 +72,12 @@ export interface RouteDraft {
   legProfiles: RoutingProfile[];
   // The routing mode last used, saved as the route's default profile.
   profile: RoutingProfile;
-  // Whether the waypoints or leg profiles changed from the initial values.
+  // Whether routed legs avoid crossing major roads at grade.
+  avoidMajorRoadCrossings: boolean;
+  /**
+   * Whether the waypoints, leg profiles or crossing setting changed from
+   * the initial values.
+   */
   geometryChanged: boolean;
 }
 
@@ -168,6 +173,8 @@ const EMPTY_POINTS: RoutePoint[] = [];
 // PreviewResult is the outcome of the latest preview of a shape.
 interface PreviewResult {
   shape: RouteShape;
+  // Whether the preview avoided crossing major roads.
+  avoidCrossings: boolean;
   route: Route | undefined;
   error: string;
 }
@@ -212,8 +219,11 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
     newHistory(initialShape)
   );
   const [mode, setMode] = useState<RoutingProfile>(initialProfile);
+  const initialAvoidCrossings = route?.avoidMajorRoadCrossings ?? false;
+  const [avoidCrossings, setAvoidCrossings] = useState(initialAvoidCrossings);
   const [selected, setSelected] = useState<number | null>(null);
   const [result, setResult] = useState<PreviewResult>(() => ({
+    avoidCrossings: initialAvoidCrossings,
     error: "",
     route,
     shape: initialShape,
@@ -238,12 +248,16 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
     }
     requestRef.current += 1;
     const requestId = requestRef.current;
-    if (shape === initialShape || shape.waypoints.length < 2) {
+    if (
+      (shape === initialShape && avoidCrossings === initialAvoidCrossings) ||
+      shape.waypoints.length < 2
+    ) {
       return undefined;
     }
     const timer = globalThis.setTimeout(() => {
       client
         .previewRoute({
+          avoidMajorRoadCrossings: avoidCrossings,
           includePoints: true,
           legProfiles: shape.legProfiles,
           routeId: route?.id ?? "",
@@ -251,13 +265,19 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
         })
         .then((response) => {
           if (requestRef.current === requestId) {
-            setResult({ error: "", route: response.route, shape });
+            setResult({
+              avoidCrossings,
+              error: "",
+              route: response.route,
+              shape,
+            });
           }
         })
         .catch((error_: unknown) => {
           if (requestRef.current === requestId) {
             const message = ConnectError.from(error_).rawMessage;
             setResult((previous) => ({
+              avoidCrossings,
               error: message,
               route: previous.route,
               shape,
@@ -268,7 +288,15 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
     return () => {
       globalThis.clearTimeout(timer);
     };
-  }, [client, shape, geometryEditable, initialShape, route?.id]);
+  }, [
+    client,
+    shape,
+    avoidCrossings,
+    initialAvoidCrossings,
+    geometryEditable,
+    initialShape,
+    route?.id,
+  ]);
 
   const edit = (change: (current: RouteShape) => RouteShape) => {
     setHistory((current) => push(current, change(current.present)));
@@ -330,11 +358,14 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
 
   // Without two waypoints there is no route, whatever the last preview was.
   const hasRoute = !geometryEditable || shape.waypoints.length >= 2;
-  const preview = shape === initialShape ? route : result.route;
+  const unchanged =
+    shape === initialShape && avoidCrossings === initialAvoidCrossings;
+  const resultCurrent =
+    result.shape === shape && result.avoidCrossings === avoidCrossings;
+  const preview = unchanged ? route : result.route;
   const shownPreview = hasRoute ? preview : undefined;
-  const previewing =
-    hasRoute && shape !== initialShape && result.shape !== shape;
-  const previewError = result.shape === shape ? result.error : "";
+  const previewing = hasRoute && !unchanged && !resultCurrent;
+  const previewError = resultCurrent ? result.error : "";
   const points = shownPreview?.points ?? EMPTY_POINTS;
   const previewWaypoints = shownPreview?.waypoints;
   const waypointIndexes = useMemo(
@@ -386,8 +417,10 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
     }
     setValidation("");
     onSave({
+      avoidMajorRoadCrossings: avoidCrossings,
       description,
-      geometryChanged: shape !== initialShape,
+      geometryChanged:
+        shape !== initialShape || avoidCrossings !== initialAvoidCrossings,
       legProfiles: shape.legProfiles,
       name: name.trim(),
       profile: mode,
@@ -570,6 +603,20 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
               onChange={setDescription}
               placeholder="Purpose, highlights, navigation notes"
             />
+            {geometryEditable && (
+              <div className="flex flex-col gap-1">
+                <CheckboxField
+                  label="Avoid crossing major roads"
+                  checked={avoidCrossings}
+                  onChange={setAvoidCrossings}
+                />
+                <p className="text-xs text-gray-500">
+                  Takes underpasses, bridges and quieter roads across highways
+                  and main roads where there&apos;s a way around within about 2
+                  km.
+                </p>
+              </div>
+            )}
             {validation !== "" && (
               <p className="text-sm text-red-700">{validation}</p>
             )}

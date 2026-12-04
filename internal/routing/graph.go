@@ -47,22 +47,22 @@ func SaveRegion(ctx context.Context, db *store.DB, region string, bounds geo.Bou
 	if _, err := tx.Exec(ctx, `create temporary table staged_edges (
 		source bigint, target bigint, wkt text, elevations smallint[], length_meters real,
 		climb_meters real, descent_meters real, highway text, sac_scale text, terrain text,
-		way_id bigint, name text, surface text
+		way_id bigint, name text, surface text, major_road_crossings real
 	) on commit drop`); err != nil {
 		return 0, fmt.Errorf("failed to create the staging table: %w", err)
 	}
 	next, stop := iter.Pull(edges)
 	defer stop()
 	source := &edgeSource{next: next}
-	columns := []string{"source", "target", "wkt", "elevations", "length_meters", "climb_meters", "descent_meters", "highway", "sac_scale", "terrain", "way_id", "name", "surface"}
+	columns := []string{"source", "target", "wkt", "elevations", "length_meters", "climb_meters", "descent_meters", "highway", "sac_scale", "terrain", "way_id", "name", "surface", "major_road_crossings"}
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"staged_edges"}, columns, source); err != nil {
 		return 0, fmt.Errorf("failed to copy edges: %w", err)
 	}
 	if _, err := tx.Exec(ctx, `insert into routing_edges (
 		region_id, source, target, geom, elevations, length_meters, climb_meters,
-		descent_meters, highway, sac_scale, terrain, way_id, name, surface, forest
+		descent_meters, highway, sac_scale, terrain, way_id, name, surface, major_road_crossings, forest
 	) select $1, source, target, edge.geom, elevations, length_meters,
-		climb_meters, descent_meters, highway, sac_scale, terrain, way_id, name, surface,
+		climb_meters, descent_meters, highway, sac_scale, terrain, way_id, name, surface, major_road_crossings,
 		exists (select 1 from staged_forests f where ST_Intersects(f.geom, ST_LineInterpolatePoint(edge.geom, 0.5)))
 	from staged_edges, ST_GeomFromText(wkt, 4326) as edge (geom)`, regionID); err != nil {
 		return 0, fmt.Errorf("failed to insert edges: %w", err)
@@ -154,6 +154,7 @@ func (s *edgeSource) Next() bool {
 	s.row = []any{
 		e.Source, e.Target, lineWKT(e.Points), rounded, float32(pathLength(e.Points)),
 		climb, descent, e.Highway, e.SacScale, string(e.Terrain), e.WayID, e.Name, e.Surface,
+		float32(e.MajorRoadCrossings),
 	}
 	s.count++
 	return true

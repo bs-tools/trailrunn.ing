@@ -42,7 +42,7 @@ func ImportOSM(ctx context.Context, log *slog.Logger, db *store.DB, region strin
 			}
 		}
 	}
-	count, err := SaveRegion(ctx, db, region, bounds, BuildEdges(ways, nodes, elevations, bounds), features, data.Forests)
+	count, err := SaveRegion(ctx, db, region, bounds, BuildEdges(ways, nodes, elevations, data.MajorRoadNodes, bounds), features, data.Forests)
 	if err != nil {
 		return 0, err
 	}

@@ -166,15 +166,16 @@ func routeToProto(route *routes.Route, includePoints bool) *routesv1.Route {
 		legProfiles[i] = profileToProto(leg.Profile)
 	}
 	b := routesv1.Route_builder{
-		Id:          store.UUIDToString(route.ID),
-		Name:        route.Name,
-		Description: route.Description,
-		Profile:     profileToProto(route.Profile),
-		Waypoints:   waypoints,
-		LegProfiles: legProfiles,
-		Stats:       StatsToProto(route.Stats),
-		Source:      sourceToProto(route.Source),
-		Warnings:    routeWarnings(route),
+		Id:                      store.UUIDToString(route.ID),
+		Name:                    route.Name,
+		Description:             route.Description,
+		Profile:                 profileToProto(route.Profile),
+		Waypoints:               waypoints,
+		LegProfiles:             legProfiles,
+		Stats:                   StatsToProto(route.Stats),
+		Source:                  sourceToProto(route.Source),
+		Warnings:                routeWarnings(route),
+		AvoidMajorRoadCrossings: route.AvoidMajorRoadCrossings,
 	}
 	if !route.CreateTime.IsZero() {
 		b.CreateTime = timestamppb.New(route.CreateTime)
