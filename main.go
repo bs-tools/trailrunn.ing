@@ -70,6 +70,7 @@ import (
 	stravasvc "github.com/bs-tools/trailrunn.ing/internal/services/strava"
 	"github.com/bs-tools/trailrunn.ing/internal/services/trip"
 	"github.com/bs-tools/trailrunn.ing/internal/services/user"
+	"github.com/bs-tools/trailrunn.ing/internal/stations"
 	"github.com/bs-tools/trailrunn.ing/internal/store"
 	"github.com/bs-tools/trailrunn.ing/internal/strava"
 	"github.com/bs-tools/trailrunn.ing/internal/telemetry"
@@ -719,6 +720,7 @@ func run(
 	}
 	geoService := geosvc.NewService(log, report, mapData, routing.NewFinder(db), activityRepo)
 	geoService.SetAvalanches(avalanches)
+	geoService.SetConditions(stations.NewSnower(stations.SnowerURL, telemetry.NewClient(avalancheTimeout)), avalanches)
 	planService := plan.NewService(log, report, planRepo, routeRepo, activityRepo, mapData)
 	planService.SetSharing(planRepo, baseURL)
 	planService.SetCalendars(planRepo)
@@ -961,6 +963,9 @@ func run(
 	mux.Handle(user.AvatarPath, userService.AvatarHandler())
 	// Slope angle map tiles, rendered from the elevation model.
 	mux.Handle(geosvc.SlopeTilePath, authenticate(geoService.SlopeTileHandler()))
+	mux.Handle(geosvc.AspectTilePath, authenticate(geoService.AspectTileHandler()))
+	mux.Handle(geosvc.BelowTilePath, authenticate(geoService.BelowTileHandler()))
+	mux.Handle(geosvc.ExposureTilePath, authenticate(geoService.ExposureTileHandler()))
 	// The guided lactate test as a Garmin workout. It holds no user data.
 	mux.Handle(lactatesvc.WorkoutPath, lactateService.WorkoutHandler())
 	mux.Handle(trip.ProfilePath, authenticate(raceReportService.PageHandler(serveDir != "", tripService.PageHandler(serveDir != ""))))

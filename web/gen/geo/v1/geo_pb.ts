@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file geo/v1/geo.proto.
  */
 export const file_geo_v1_geo: GenFile = /*@__PURE__*/
-  fileDesc("ChBnZW8vdjEvZ2VvLnByb3RvEgZnZW8udjEiIgoGTGF0TG5nEgsKA2xhdBgBIAEoARILCgNsbmcYAiABKAEiRwoLQm91bmRpbmdCb3gSDQoFc291dGgYASABKAESDAoEd2VzdBgCIAEoARINCgVub3J0aBgDIAEoARIMCgRlYXN0GAQgASgBIjMKE1NlYXJjaFBsYWNlc1JlcXVlc3QSDQoFcXVlcnkYASABKAkSDQoFbGltaXQYAiABKAUifAoFUGxhY2USDAoEbmFtZRgBIAEoCRIgCghsb2NhdGlvbhgCIAEoCzIOLmdlby52MS5MYXRMbmcSEAoIY2F0ZWdvcnkYAyABKAkSDAoEdHlwZRgEIAEoCRIjCgZib3VuZHMYBSABKAsyEy5nZW8udjEuQm91bmRpbmdCb3giNQoUU2VhcmNoUGxhY2VzUmVzcG9uc2USHQoGcGxhY2VzGAEgAygLMg0uZ2VvLnYxLlBsYWNlIpYBChFGaW5kVHJhaWxzUmVxdWVzdBIeCgZjZW50ZXIYASABKAsyDi5nZW8udjEuTGF0TG5nEhUKDXJhZGl1c19tZXRlcnMYAiABKAESDQoFbGltaXQYAyABKAUSGAoQaW5jbHVkZV9nZW9tZXRyeRgEIAEoCBIhChlnZW9tZXRyeV90b2xlcmFuY2VfbWV0ZXJzGAUgASgBIr0CCgVUcmFpbBIOCgZvc21faWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdoaWdod2F5GAMgASgJEg8KB3N1cmZhY2UYBCABKAkSEQoJc2FjX3NjYWxlGAUgASgJEiAKB3RlcnJhaW4YBiABKA4yDy5nZW8udjEuVGVycmFpbhIVCg1sZW5ndGhfbWV0ZXJzGAcgASgBEh0KBXN0YXJ0GAggASgLMg4uZ2VvLnYxLkxhdExuZxIbCgNlbmQYCSABKAsyDi5nZW8udjEuTGF0TG5nEiUKDW5lYXJlc3RfcG9pbnQYCiABKAsyDi5nZW8udjEuTGF0TG5nEiMKG2Rpc3RhbmNlX2Zyb21fY2VudGVyX21ldGVycxgLIAEoARIgCghnZW9tZXRyeRgMIAMoCzIOLmdlby52MS5MYXRMbmciMwoSRmluZFRyYWlsc1Jlc3BvbnNlEh0KBnRyYWlscxgBIAMoCzINLmdlby52MS5UcmFpbCKPAQobRmluZFBvaW50c09mSW50ZXJlc3RSZXF1ZXN0Eh4KBmNlbnRlchgBIAEoCzIOLmdlby52MS5MYXRMbmcSFQoNcmFkaXVzX21ldGVycxgCIAEoARIqCgVraW5kcxgDIAMoDjIbLmdlby52MS5Qb2ludE9mSW50ZXJlc3RLaW5kEg0KBWxpbWl0GAQgASgFIrsBCg9Qb2ludE9mSW50ZXJlc3QSDgoGb3NtX2lkGAEgASgJEikKBGtpbmQYAiABKA4yGy5nZW8udjEuUG9pbnRPZkludGVyZXN0S2luZBIMCgRuYW1lGAMgASgJEiAKCGxvY2F0aW9uGAQgASgLMg4uZ2VvLnYxLkxhdExuZxIYChBlbGV2YXRpb25fbWV0ZXJzGAUgASgBEiMKG2Rpc3RhbmNlX2Zyb21fY2VudGVyX21ldGVycxgGIAEoASJHChxGaW5kUG9pbnRzT2ZJbnRlcmVzdFJlc3BvbnNlEicKBnBvaW50cxgBIAMoCzIXLmdlby52MS5Qb2ludE9mSW50ZXJlc3QiNQoTR2V0RWxldmF0aW9uUmVxdWVzdBIeCgZwb2ludHMYASADKAsyDi5nZW8udjEuTGF0TG5nIjEKFEdldEVsZXZhdGlvblJlc3BvbnNlEhkKEWVsZXZhdGlvbnNfbWV0ZXJzGAEgAygBIo8BChlHZXRQZXJzb25hbEhlYXRtYXBSZXF1ZXN0EiMKBmJvdW5kcxgBIAEoCzITLmdlby52MS5Cb3VuZGluZ0JveBIYChBjZWxsX3NpemVfbWV0ZXJzGAIgASgBEhIKCnN0YXJ0X2RhdGUYAyABKAkSEAoIZW5kX2RhdGUYBCABKAkSDQoFbGltaXQYBSABKAUiRQoLSGVhdG1hcENlbGwSHgoGY2VudGVyGAEgASgLMg4uZ2VvLnYxLkxhdExuZxIWCg5hY3Rpdml0eV9jb3VudBgCIAEoBSJ1ChlMaXN0RmFtaWxpYXJUcmFpbHNSZXF1ZXN0EiMKBmJvdW5kcxgBIAEoCzITLmdlby52MS5Cb3VuZGluZ0JveBISCgpzdGFydF9kYXRlGAIgASgJEhAKCGVuZF9kYXRlGAMgASgJEg0KBWxpbWl0GAQgASgFImAKDUZhbWlsaWFyVHJhaWwSHAoFdHJhaWwYASABKAsyDS5nZW8udjEuVHJhaWwSFgoOYWN0aXZpdHlfY291bnQYAiABKAUSGQoRcnVuX2xlbmd0aF9tZXRlcnMYAyABKAEiVgoaTGlzdEZhbWlsaWFyVHJhaWxzUmVzcG9uc2USJQoGdHJhaWxzGAEgAygLMhUuZ2VvLnYxLkZhbWlsaWFyVHJhaWwSEQoJdHJ1bmNhdGVkGAIgASgIIlkKGExpc3RIZWF0bWFwVHJhY2tzUmVxdWVzdBIjCgZib3VuZHMYASABKAsyEy5nZW8udjEuQm91bmRpbmdCb3gSGAoQdG9sZXJhbmNlX21ldGVycxgCIAEoASJBChlMaXN0SGVhdG1hcFRyYWNrc1Jlc3BvbnNlEhEKCXBvbHlsaW5lcxgBIAMoCRIRCgl0cnVuY2F0ZWQYAiABKAgihQEKGkdldFBlcnNvbmFsSGVhdG1hcFJlc3BvbnNlEiIKBWNlbGxzGAEgAygLMhMuZ2VvLnYxLkhlYXRtYXBDZWxsEhgKEGNlbGxfc2l6ZV9tZXRlcnMYAiABKAESFgoOYWN0aXZpdHlfY291bnQYAyABKAUSEQoJdHJ1bmNhdGVkGAQgASgIIj8KG0dldEF2YWxhbmNoZUZvcmVjYXN0UmVxdWVzdBIgCghsb2NhdGlvbhgBIAEoCzIOLmdlby52MS5MYXRMbmciSwocR2V0QXZhbGFuY2hlRm9yZWNhc3RSZXNwb25zZRIrCghmb3JlY2FzdBgBIAEoCzIZLmdlby52MS5BdmFsYW5jaGVGb3JlY2FzdCJVChVBdmFsYW5jaGVEYW5nZXJSYXRpbmcSJwoGZGFuZ2VyGAEgASgOMhcuZ2VvLnYxLkF2YWxhbmNoZURhbmdlchITCgtkZXNjcmlwdGlvbhgCIAEoCSK5AQoSQXZhbGFuY2hlRGFuZ2VyRGF5EgwKBGRhdGUYASABKAkSLQoGYWxwaW5lGAIgASgLMh0uZ2VvLnYxLkF2YWxhbmNoZURhbmdlclJhdGluZxIvCgh0cmVlbGluZRgDIAEoCzIdLmdlby52MS5BdmFsYW5jaGVEYW5nZXJSYXRpbmcSNQoOYmVsb3dfdHJlZWxpbmUYBCABKAsyHS5nZW8udjEuQXZhbGFuY2hlRGFuZ2VyUmF0aW5nIpwBChBBdmFsYW5jaGVQcm9ibGVtEgwKBHR5cGUYASABKAkSDAoEbmFtZRgCIAEoCRISCgplbGV2YXRpb25zGAMgAygJEg8KB2FzcGVjdHMYBCADKAkSEgoKbGlrZWxpaG9vZBgFIAEoCRIQCghtaW5fc2l6ZRgGIAEoARIQCghtYXhfc2l6ZRgHIAEoARIPCgdjb21tZW50GAggASgJIr4CChFBdmFsYW5jaGVGb3JlY2FzdBINCgV0aXRsZRgBIAEoCRISCgpmb3JlY2FzdGVyGAIgASgJEgsKA3VybBgDIAEoCRIuCgppc3N1ZV90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI0ChB2YWxpZF91bnRpbF90aW1lGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpoaWdobGlnaHRzGAYgASgJEhIKCmNvbmZpZGVuY2UYByABKAkSKAoEZGF5cxgIIAMoCzIaLmdlby52MS5BdmFsYW5jaGVEYW5nZXJEYXkSKgoIcHJvYmxlbXMYCSADKAsyGC5nZW8udjEuQXZhbGFuY2hlUHJvYmxlbRIVCg10cmF2ZWxfYWR2aWNlGAogAygJIksKDFRvdXJpbmdDaGVjaxIqCgVsZXZlbBgBIAEoDjIbLmdlby52MS5Ub3VyaW5nVmVyZGljdExldmVsEg8KB21lc3NhZ2UYAiABKAkiYgoOVG91cmluZ1ZlcmRpY3QSKgoFbGV2ZWwYASABKA4yGy5nZW8udjEuVG91cmluZ1ZlcmRpY3RMZXZlbBIkCgZjaGVja3MYAiADKAsyFC5nZW8udjEuVG91cmluZ0NoZWNrKnMKB1RlcnJhaW4SFwoTVEVSUkFJTl9VTlNQRUNJRklFRBAAEhEKDVRFUlJBSU5fUEFWRUQQARISCg5URVJSQUlOX0dSQVZFTBACEhEKDVRFUlJBSU5fVFJBSUwQAxIVChFURVJSQUlOX1RFQ0hOSUNBTBAEKtsCChNQb2ludE9mSW50ZXJlc3RLaW5kEiYKIlBPSU5UX09GX0lOVEVSRVNUX0tJTkRfVU5TUEVDSUZJRUQQABIfChtQT0lOVF9PRl9JTlRFUkVTVF9LSU5EX1BFQUsQARIgChxQT0lOVF9PRl9JTlRFUkVTVF9LSU5EX1dBVEVSEAISIgoeUE9JTlRfT0ZfSU5URVJFU1RfS0lORF9QQVJLSU5HEAMSJAogUE9JTlRfT0ZfSU5URVJFU1RfS0lORF9WSUVXUE9JTlQQBBIiCh5QT0lOVF9PRl9JTlRFUkVTVF9LSU5EX1NIRUxURVIQBRIiCh5QT0lOVF9PRl9JTlRFUkVTVF9LSU5EX1RPSUxFVFMQBhIhCh1QT0lOVF9PRl9JTlRFUkVTVF9LSU5EX1NBRERMRRAHEiQKIFBPSU5UX09GX0lOVEVSRVNUX0tJTkRfVFJBSUxIRUFEEAgqyAEKD0F2YWxhbmNoZURhbmdlchIgChxBVkFMQU5DSEVfREFOR0VSX1VOU1BFQ0lGSUVEEAASGAoUQVZBTEFOQ0hFX0RBTkdFUl9MT1cQARIdChlBVkFMQU5DSEVfREFOR0VSX01PREVSQVRFEAISIQodQVZBTEFOQ0hFX0RBTkdFUl9DT05TSURFUkFCTEUQAxIZChVBVkFMQU5DSEVfREFOR0VSX0hJR0gQBBIcChhBVkFMQU5DSEVfREFOR0VSX0VYVFJFTUUQBSqeAQoTVG91cmluZ1ZlcmRpY3RMZXZlbBIlCiFUT1VSSU5HX1ZFUkRJQ1RfTEVWRUxfVU5TUEVDSUZJRUQQABIcChhUT1VSSU5HX1ZFUkRJQ1RfTEVWRUxfR08QARIhCh1UT1VSSU5HX1ZFUkRJQ1RfTEVWRUxfQ0FVVElPThACEh8KG1RPVVJJTkdfVkVSRElDVF9MRVZFTF9OT19HTxADMskFCgpHZW9TZXJ2aWNlEkkKDFNlYXJjaFBsYWNlcxIbLmdlby52MS5TZWFyY2hQbGFjZXNSZXF1ZXN0GhwuZ2VvLnYxLlNlYXJjaFBsYWNlc1Jlc3BvbnNlEkMKCkZpbmRUcmFpbHMSGS5nZW8udjEuRmluZFRyYWlsc1JlcXVlc3QaGi5nZW8udjEuRmluZFRyYWlsc1Jlc3BvbnNlEmEKFEZpbmRQb2ludHNPZkludGVyZXN0EiMuZ2VvLnYxLkZpbmRQb2ludHNPZkludGVyZXN0UmVxdWVzdBokLmdlby52MS5GaW5kUG9pbnRzT2ZJbnRlcmVzdFJlc3BvbnNlEkkKDEdldEVsZXZhdGlvbhIbLmdlby52MS5HZXRFbGV2YXRpb25SZXF1ZXN0GhwuZ2VvLnYxLkdldEVsZXZhdGlvblJlc3BvbnNlElsKEkdldFBlcnNvbmFsSGVhdG1hcBIhLmdlby52MS5HZXRQZXJzb25hbEhlYXRtYXBSZXF1ZXN0GiIuZ2VvLnYxLkdldFBlcnNvbmFsSGVhdG1hcFJlc3BvbnNlElsKEkxpc3RGYW1pbGlhclRyYWlscxIhLmdlby52MS5MaXN0RmFtaWxpYXJUcmFpbHNSZXF1ZXN0GiIuZ2VvLnYxLkxpc3RGYW1pbGlhclRyYWlsc1Jlc3BvbnNlEmEKFEdldEF2YWxhbmNoZUZvcmVjYXN0EiMuZ2VvLnYxLkdldEF2YWxhbmNoZUZvcmVjYXN0UmVxdWVzdBokLmdlby52MS5HZXRBdmFsYW5jaGVGb3JlY2FzdFJlc3BvbnNlEmAKEUxpc3RIZWF0bWFwVHJhY2tzEiAuZ2VvLnYxLkxpc3RIZWF0bWFwVHJhY2tzUmVxdWVzdBohLmdlby52MS5MaXN0SGVhdG1hcFRyYWNrc1Jlc3BvbnNlIgainxkCCAFCjAEKCmNvbS5nZW8udjFCCEdlb1Byb3RvUAFaO2dpdGh1Yi5jb20vYnMtdG9vbHMvdHJhaWxydW5uLmluZy9pbnRlcm5hbC9nZW4vZ2VvL3YxO2dlb3YxogIDR1hYqgIGR2VvLlYxygIGR2VvXFYx4gISR2VvXFYxXEdQQk1ldGFkYXRh6gIHR2VvOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp, file_mcp_v1_options]);
+  fileDesc("ChBnZW8vdjEvZ2VvLnByb3RvEgZnZW8udjEiIgoGTGF0TG5nEgsKA2xhdBgBIAEoARILCgNsbmcYAiABKAEiRwoLQm91bmRpbmdCb3gSDQoFc291dGgYASABKAESDAoEd2VzdBgCIAEoARINCgVub3J0aBgDIAEoARIMCgRlYXN0GAQgASgBIjMKE1NlYXJjaFBsYWNlc1JlcXVlc3QSDQoFcXVlcnkYASABKAkSDQoFbGltaXQYAiABKAUifAoFUGxhY2USDAoEbmFtZRgBIAEoCRIgCghsb2NhdGlvbhgCIAEoCzIOLmdlby52MS5MYXRMbmcSEAoIY2F0ZWdvcnkYAyABKAkSDAoEdHlwZRgEIAEoCRIjCgZib3VuZHMYBSABKAsyEy5nZW8udjEuQm91bmRpbmdCb3giNQoUU2VhcmNoUGxhY2VzUmVzcG9uc2USHQoGcGxhY2VzGAEgAygLMg0uZ2VvLnYxLlBsYWNlIpYBChFGaW5kVHJhaWxzUmVxdWVzdBIeCgZjZW50ZXIYASABKAsyDi5nZW8udjEuTGF0TG5nEhUKDXJhZGl1c19tZXRlcnMYAiABKAESDQoFbGltaXQYAyABKAUSGAoQaW5jbHVkZV9nZW9tZXRyeRgEIAEoCBIhChlnZW9tZXRyeV90b2xlcmFuY2VfbWV0ZXJzGAUgASgBIr0CCgVUcmFpbBIOCgZvc21faWQYASABKAkSDAoEbmFtZRgCIAEoCRIPCgdoaWdod2F5GAMgASgJEg8KB3N1cmZhY2UYBCABKAkSEQoJc2FjX3NjYWxlGAUgASgJEiAKB3RlcnJhaW4YBiABKA4yDy5nZW8udjEuVGVycmFpbhIVCg1sZW5ndGhfbWV0ZXJzGAcgASgBEh0KBXN0YXJ0GAggASgLMg4uZ2VvLnYxLkxhdExuZxIbCgNlbmQYCSABKAsyDi5nZW8udjEuTGF0TG5nEiUKDW5lYXJlc3RfcG9pbnQYCiABKAsyDi5nZW8udjEuTGF0TG5nEiMKG2Rpc3RhbmNlX2Zyb21fY2VudGVyX21ldGVycxgLIAEoARIgCghnZW9tZXRyeRgMIAMoCzIOLmdlby52MS5MYXRMbmciMwoSRmluZFRyYWlsc1Jlc3BvbnNlEh0KBnRyYWlscxgBIAMoCzINLmdlby52MS5UcmFpbCKPAQobRmluZFBvaW50c09mSW50ZXJlc3RSZXF1ZXN0Eh4KBmNlbnRlchgBIAEoCzIOLmdlby52MS5MYXRMbmcSFQoNcmFkaXVzX21ldGVycxgCIAEoARIqCgVraW5kcxgDIAMoDjIbLmdlby52MS5Qb2ludE9mSW50ZXJlc3RLaW5kEg0KBWxpbWl0GAQgASgFIrsBCg9Qb2ludE9mSW50ZXJlc3QSDgoGb3NtX2lkGAEgASgJEikKBGtpbmQYAiABKA4yGy5nZW8udjEuUG9pbnRPZkludGVyZXN0S2luZBIMCgRuYW1lGAMgASgJEiAKCGxvY2F0aW9uGAQgASgLMg4uZ2VvLnYxLkxhdExuZxIYChBlbGV2YXRpb25fbWV0ZXJzGAUgASgBEiMKG2Rpc3RhbmNlX2Zyb21fY2VudGVyX21ldGVycxgGIAEoASJHChxGaW5kUG9pbnRzT2ZJbnRlcmVzdFJlc3BvbnNlEicKBnBvaW50cxgBIAMoCzIXLmdlby52MS5Qb2ludE9mSW50ZXJlc3QiNQoTR2V0RWxldmF0aW9uUmVxdWVzdBIeCgZwb2ludHMYASADKAsyDi5nZW8udjEuTGF0TG5nIjEKFEdldEVsZXZhdGlvblJlc3BvbnNlEhkKEWVsZXZhdGlvbnNfbWV0ZXJzGAEgAygBIo8BChlHZXRQZXJzb25hbEhlYXRtYXBSZXF1ZXN0EiMKBmJvdW5kcxgBIAEoCzITLmdlby52MS5Cb3VuZGluZ0JveBIYChBjZWxsX3NpemVfbWV0ZXJzGAIgASgBEhIKCnN0YXJ0X2RhdGUYAyABKAkSEAoIZW5kX2RhdGUYBCABKAkSDQoFbGltaXQYBSABKAUiRQoLSGVhdG1hcENlbGwSHgoGY2VudGVyGAEgASgLMg4uZ2VvLnYxLkxhdExuZxIWCg5hY3Rpdml0eV9jb3VudBgCIAEoBSJ1ChlMaXN0RmFtaWxpYXJUcmFpbHNSZXF1ZXN0EiMKBmJvdW5kcxgBIAEoCzITLmdlby52MS5Cb3VuZGluZ0JveBISCgpzdGFydF9kYXRlGAIgASgJEhAKCGVuZF9kYXRlGAMgASgJEg0KBWxpbWl0GAQgASgFImAKDUZhbWlsaWFyVHJhaWwSHAoFdHJhaWwYASABKAsyDS5nZW8udjEuVHJhaWwSFgoOYWN0aXZpdHlfY291bnQYAiABKAUSGQoRcnVuX2xlbmd0aF9tZXRlcnMYAyABKAEiVgoaTGlzdEZhbWlsaWFyVHJhaWxzUmVzcG9uc2USJQoGdHJhaWxzGAEgAygLMhUuZ2VvLnYxLkZhbWlsaWFyVHJhaWwSEQoJdHJ1bmNhdGVkGAIgASgIIlkKGExpc3RIZWF0bWFwVHJhY2tzUmVxdWVzdBIjCgZib3VuZHMYASABKAsyEy5nZW8udjEuQm91bmRpbmdCb3gSGAoQdG9sZXJhbmNlX21ldGVycxgCIAEoASJBChlMaXN0SGVhdG1hcFRyYWNrc1Jlc3BvbnNlEhEKCXBvbHlsaW5lcxgBIAMoCRIRCgl0cnVuY2F0ZWQYAiABKAgihQEKGkdldFBlcnNvbmFsSGVhdG1hcFJlc3BvbnNlEiIKBWNlbGxzGAEgAygLMhMuZ2VvLnYxLkhlYXRtYXBDZWxsEhgKEGNlbGxfc2l6ZV9tZXRlcnMYAiABKAESFgoOYWN0aXZpdHlfY291bnQYAyABKAUSEQoJdHJ1bmNhdGVkGAQgASgIIj8KG0dldEF2YWxhbmNoZUZvcmVjYXN0UmVxdWVzdBIgCghsb2NhdGlvbhgBIAEoCzIOLmdlby52MS5MYXRMbmciSwocR2V0QXZhbGFuY2hlRm9yZWNhc3RSZXNwb25zZRIrCghmb3JlY2FzdBgBIAEoCzIZLmdlby52MS5BdmFsYW5jaGVGb3JlY2FzdCJVChVBdmFsYW5jaGVEYW5nZXJSYXRpbmcSJwoGZGFuZ2VyGAEgASgOMhcuZ2VvLnYxLkF2YWxhbmNoZURhbmdlchITCgtkZXNjcmlwdGlvbhgCIAEoCSK5AQoSQXZhbGFuY2hlRGFuZ2VyRGF5EgwKBGRhdGUYASABKAkSLQoGYWxwaW5lGAIgASgLMh0uZ2VvLnYxLkF2YWxhbmNoZURhbmdlclJhdGluZxIvCgh0cmVlbGluZRgDIAEoCzIdLmdlby52MS5BdmFsYW5jaGVEYW5nZXJSYXRpbmcSNQoOYmVsb3dfdHJlZWxpbmUYBCABKAsyHS5nZW8udjEuQXZhbGFuY2hlRGFuZ2VyUmF0aW5nIpwBChBBdmFsYW5jaGVQcm9ibGVtEgwKBHR5cGUYASABKAkSDAoEbmFtZRgCIAEoCRISCgplbGV2YXRpb25zGAMgAygJEg8KB2FzcGVjdHMYBCADKAkSEgoKbGlrZWxpaG9vZBgFIAEoCRIQCghtaW5fc2l6ZRgGIAEoARIQCghtYXhfc2l6ZRgHIAEoARIPCgdjb21tZW50GAggASgJIr4CChFBdmFsYW5jaGVGb3JlY2FzdBINCgV0aXRsZRgBIAEoCRISCgpmb3JlY2FzdGVyGAIgASgJEgsKA3VybBgDIAEoCRIuCgppc3N1ZV90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI0ChB2YWxpZF91bnRpbF90aW1lGAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgpoaWdobGlnaHRzGAYgASgJEhIKCmNvbmZpZGVuY2UYByABKAkSKAoEZGF5cxgIIAMoCzIaLmdlby52MS5BdmFsYW5jaGVEYW5nZXJEYXkSKgoIcHJvYmxlbXMYCSADKAsyGC5nZW8udjEuQXZhbGFuY2hlUHJvYmxlbRIVCg10cmF2ZWxfYWR2aWNlGAogAygJIksKDFRvdXJpbmdDaGVjaxIqCgVsZXZlbBgBIAEoDjIbLmdlby52MS5Ub3VyaW5nVmVyZGljdExldmVsEg8KB21lc3NhZ2UYAiABKAkiYgoOVG91cmluZ1ZlcmRpY3QSKgoFbGV2ZWwYASABKA4yGy5nZW8udjEuVG91cmluZ1ZlcmRpY3RMZXZlbBIkCgZjaGVja3MYAiADKAsyFC5nZW8udjEuVG91cmluZ0NoZWNrIlUKGkxpc3RXZWF0aGVyU3RhdGlvbnNSZXF1ZXN0EiAKCGxvY2F0aW9uGAEgASgLMg4uZ2VvLnYxLkxhdExuZxIVCg1yYWRpdXNfbWV0ZXJzGAIgASgBImgKG0xpc3RXZWF0aGVyU3RhdGlvbnNSZXNwb25zZRIoCghzdGF0aW9ucxgBIAMoCzIWLmdlby52MS5XZWF0aGVyU3RhdGlvbhIfCgd3ZWJjYW1zGAIgAygLMg4uZ2VvLnYxLldlYmNhbSLsBAoOV2VhdGhlclN0YXRpb24SDAoEbmFtZRgBIAEoCRIOCgZzb3VyY2UYAiABKAkSCwoDdXJsGAMgASgJEiAKCGxvY2F0aW9uGAQgASgLMg4uZ2VvLnYxLkxhdExuZxIYChBlbGV2YXRpb25fbWV0ZXJzGAUgASgBEhcKD2Rpc3RhbmNlX21ldGVycxgGIAEoARIwCgxvYnNlcnZlX3RpbWUYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhoKDXNub3dfZGVwdGhfY20YCCABKAFIAIgBARIkChdzbm93X2NoYW5nZV8yNF9ob3Vyc19jbRgJIAEoAUgBiAEBEiIKFXNub3dfY2hhbmdlXzdfZGF5c19jbRgKIAEoAUgCiAEBEiQKF2Fpcl90ZW1wZXJhdHVyZV9jZWxzaXVzGAsgASgBSAOIAQESKAobc3VyZmFjZV90ZW1wZXJhdHVyZV9jZWxzaXVzGAwgASgBSASIAQESGwoOd2luZF9zcGVlZF9rbWgYDSABKAFIBYgBARIjChZ3aW5kX2RpcmVjdGlvbl9kZWdyZWVzGA4gASgFSAaIAQFCEAoOX3Nub3dfZGVwdGhfY21CGgoYX3Nub3dfY2hhbmdlXzI0X2hvdXJzX2NtQhgKFl9zbm93X2NoYW5nZV83X2RheXNfY21CGgoYX2Fpcl90ZW1wZXJhdHVyZV9jZWxzaXVzQh4KHF9zdXJmYWNlX3RlbXBlcmF0dXJlX2NlbHNpdXNCEQoPX3dpbmRfc3BlZWRfa21oQhkKF193aW5kX2RpcmVjdGlvbl9kZWdyZWVzIq4BCgZXZWJjYW0SDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRILCgN1cmwYAyABKAkSDgoGc291cmNlGAQgASgJEiAKCGxvY2F0aW9uGAUgASgLMg4uZ2VvLnYxLkxhdExuZxIYChBlbGV2YXRpb25fbWV0ZXJzGAYgASgBEhcKD2Rpc3RhbmNlX21ldGVycxgHIAEoARIPCgdzdGF0aW9uGAggASgIImMKGkxpc3RNb3VudGFpblJlcG9ydHNSZXF1ZXN0EiAKCGxvY2F0aW9uGAEgASgLMg4uZ2VvLnYxLkxhdExuZxIVCg1yYWRpdXNfbWV0ZXJzGAIgASgBEgwKBGRheXMYAyABKAUiRgobTGlzdE1vdW50YWluUmVwb3J0c1Jlc3BvbnNlEicKB3JlcG9ydHMYASADKAsyFi5nZW8udjEuTW91bnRhaW5SZXBvcnQisgIKDk1vdW50YWluUmVwb3J0EgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEg4KBmF1dGhvchgDIAEoCRIwCgxvYnNlcnZlX3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiAKCGxvY2F0aW9uGAUgASgLMg4uZ2VvLnYxLkxhdExuZxIXCg9kaXN0YW5jZV9tZXRlcnMYBiABKAESDgoGcmVnaW9uGAcgASgJEhkKEW9ic2VydmF0aW9uX2tpbmRzGAggAygJEg8KB2NvbW1lbnQYCSABKAkSFwoPc25vd19jb25kaXRpb25zGAogAygJEgsKA3VybBgLIAEoCRITCgtwaG90b19jb3VudBgMIAEoBRIRCglwaG90b191cmwYDSABKAkqcwoHVGVycmFpbhIXChNURVJSQUlOX1VOU1BFQ0lGSUVEEAASEQoNVEVSUkFJTl9QQVZFRBABEhIKDlRFUlJBSU5fR1JBVkVMEAISEQoNVEVSUkFJTl9UUkFJTBADEhUKEVRFUlJBSU5fVEVDSE5JQ0FMEAQq2wIKE1BvaW50T2ZJbnRlcmVzdEtpbmQSJgoiUE9JTlRfT0ZfSU5URVJFU1RfS0lORF9VTlNQRUNJRklFRBAAEh8KG1BPSU5UX09GX0lOVEVSRVNUX0tJTkRfUEVBSxABEiAKHFBPSU5UX09GX0lOVEVSRVNUX0tJTkRfV0FURVIQAhIiCh5QT0lOVF9PRl9JTlRFUkVTVF9LSU5EX1BBUktJTkcQAxIkCiBQT0lOVF9PRl9JTlRFUkVTVF9LSU5EX1ZJRVdQT0lOVBAEEiIKHlBPSU5UX09GX0lOVEVSRVNUX0tJTkRfU0hFTFRFUhAFEiIKHlBPSU5UX09GX0lOVEVSRVNUX0tJTkRfVE9JTEVUUxAGEiEKHVBPSU5UX09GX0lOVEVSRVNUX0tJTkRfU0FERExFEAcSJAogUE9JTlRfT0ZfSU5URVJFU1RfS0lORF9UUkFJTEhFQUQQCCrIAQoPQXZhbGFuY2hlRGFuZ2VyEiAKHEFWQUxBTkNIRV9EQU5HRVJfVU5TUEVDSUZJRUQQABIYChRBVkFMQU5DSEVfREFOR0VSX0xPVxABEh0KGUFWQUxBTkNIRV9EQU5HRVJfTU9ERVJBVEUQAhIhCh1BVkFMQU5DSEVfREFOR0VSX0NPTlNJREVSQUJMRRADEhkKFUFWQUxBTkNIRV9EQU5HRVJfSElHSBAEEhwKGEFWQUxBTkNIRV9EQU5HRVJfRVhUUkVNRRAFKp4BChNUb3VyaW5nVmVyZGljdExldmVsEiUKIVRPVVJJTkdfVkVSRElDVF9MRVZFTF9VTlNQRUNJRklFRBAAEhwKGFRPVVJJTkdfVkVSRElDVF9MRVZFTF9HTxABEiEKHVRPVVJJTkdfVkVSRElDVF9MRVZFTF9DQVVUSU9OEAISHwobVE9VUklOR19WRVJESUNUX0xFVkVMX05PX0dPEAMyiQcKCkdlb1NlcnZpY2USSQoMU2VhcmNoUGxhY2VzEhsuZ2VvLnYxLlNlYXJjaFBsYWNlc1JlcXVlc3QaHC5nZW8udjEuU2VhcmNoUGxhY2VzUmVzcG9uc2USQwoKRmluZFRyYWlscxIZLmdlby52MS5GaW5kVHJhaWxzUmVxdWVzdBoaLmdlby52MS5GaW5kVHJhaWxzUmVzcG9uc2USYQoURmluZFBvaW50c09mSW50ZXJlc3QSIy5nZW8udjEuRmluZFBvaW50c09mSW50ZXJlc3RSZXF1ZXN0GiQuZ2VvLnYxLkZpbmRQb2ludHNPZkludGVyZXN0UmVzcG9uc2USSQoMR2V0RWxldmF0aW9uEhsuZ2VvLnYxLkdldEVsZXZhdGlvblJlcXVlc3QaHC5nZW8udjEuR2V0RWxldmF0aW9uUmVzcG9uc2USWwoSR2V0UGVyc29uYWxIZWF0bWFwEiEuZ2VvLnYxLkdldFBlcnNvbmFsSGVhdG1hcFJlcXVlc3QaIi5nZW8udjEuR2V0UGVyc29uYWxIZWF0bWFwUmVzcG9uc2USWwoSTGlzdEZhbWlsaWFyVHJhaWxzEiEuZ2VvLnYxLkxpc3RGYW1pbGlhclRyYWlsc1JlcXVlc3QaIi5nZW8udjEuTGlzdEZhbWlsaWFyVHJhaWxzUmVzcG9uc2USYQoUR2V0QXZhbGFuY2hlRm9yZWNhc3QSIy5nZW8udjEuR2V0QXZhbGFuY2hlRm9yZWNhc3RSZXF1ZXN0GiQuZ2VvLnYxLkdldEF2YWxhbmNoZUZvcmVjYXN0UmVzcG9uc2USXgoTTGlzdFdlYXRoZXJTdGF0aW9ucxIiLmdlby52MS5MaXN0V2VhdGhlclN0YXRpb25zUmVxdWVzdBojLmdlby52MS5MaXN0V2VhdGhlclN0YXRpb25zUmVzcG9uc2USXgoTTGlzdE1vdW50YWluUmVwb3J0cxIiLmdlby52MS5MaXN0TW91bnRhaW5SZXBvcnRzUmVxdWVzdBojLmdlby52MS5MaXN0TW91bnRhaW5SZXBvcnRzUmVzcG9uc2USYAoRTGlzdEhlYXRtYXBUcmFja3MSIC5nZW8udjEuTGlzdEhlYXRtYXBUcmFja3NSZXF1ZXN0GiEuZ2VvLnYxLkxpc3RIZWF0bWFwVHJhY2tzUmVzcG9uc2UiBqKfGQIIAUKMAQoKY29tLmdlby52MUIIR2VvUHJvdG9QAVo7Z2l0aHViLmNvbS9icy10b29scy90cmFpbHJ1bm4uaW5nL2ludGVybmFsL2dlbi9nZW8vdjE7Z2VvdjGiAgNHWFiqAgZHZW8uVjHKAgZHZW9cVjHiAhJHZW9cVjFcR1BCTWV0YWRhdGHqAgdHZW86OlYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_mcp_v1_options]);
 
 /**
  * A WGS84 coordinate.
@@ -1117,6 +1117,400 @@ export const TouringVerdictSchema: GenMessage<TouringVerdict> = /*@__PURE__*/
   messageDesc(file_geo_v1_geo, 28);
 
 /**
+ * @generated from message geo.v1.ListWeatherStationsRequest
+ */
+export type ListWeatherStationsRequest = Message<"geo.v1.ListWeatherStationsRequest"> & {
+  /**
+   * The point to find stations and webcams near.
+   *
+   * @generated from field: geo.v1.LatLng location = 1;
+   */
+  location?: LatLng | undefined;
+
+  /**
+   * How far from the point to look, in meters. 0 means 30 km; maximum
+   * 100 km.
+   *
+   * @generated from field: double radius_meters = 2;
+   */
+  radiusMeters: number;
+};
+
+/**
+ * Describes the message geo.v1.ListWeatherStationsRequest.
+ * Use `create(ListWeatherStationsRequestSchema)` to create a new message.
+ */
+export const ListWeatherStationsRequestSchema: GenMessage<ListWeatherStationsRequest> = /*@__PURE__*/
+  messageDesc(file_geo_v1_geo, 29);
+
+/**
+ * @generated from message geo.v1.ListWeatherStationsResponse
+ */
+export type ListWeatherStationsResponse = Message<"geo.v1.ListWeatherStationsResponse"> & {
+  /**
+   * The stations within the radius, the nearest first.
+   *
+   * @generated from field: repeated geo.v1.WeatherStation stations = 1;
+   */
+  stations: WeatherStation[];
+
+  /**
+   * The webcams and station pages within the radius, the nearest first.
+   *
+   * @generated from field: repeated geo.v1.Webcam webcams = 2;
+   */
+  webcams: Webcam[];
+};
+
+/**
+ * Describes the message geo.v1.ListWeatherStationsResponse.
+ * Use `create(ListWeatherStationsResponseSchema)` to create a new message.
+ */
+export const ListWeatherStationsResponseSchema: GenMessage<ListWeatherStationsResponse> = /*@__PURE__*/
+  messageDesc(file_geo_v1_geo, 30);
+
+/**
+ * A weather station's latest readings. A reading the station doesn't
+ * measure, or didn't send, is unset.
+ *
+ * @generated from message geo.v1.WeatherStation
+ */
+export type WeatherStation = Message<"geo.v1.WeatherStation"> & {
+  /**
+   * The station's name, e.g. "Paul Ridge".
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * Who runs or publishes the station, e.g. "Snower". Credit them when
+   * showing its readings.
+   *
+   * @generated from field: string source = 2;
+   */
+  source: string;
+
+  /**
+   * The station's page, to link to.
+   *
+   * @generated from field: string url = 3;
+   */
+  url: string;
+
+  /**
+   * Where the station is.
+   *
+   * @generated from field: geo.v1.LatLng location = 4;
+   */
+  location?: LatLng | undefined;
+
+  /**
+   * The ground elevation at the station in meters, from the elevation
+   * model.
+   *
+   * @generated from field: double elevation_meters = 5;
+   */
+  elevationMeters: number;
+
+  /**
+   * How far the station is from the point asked about, in meters.
+   *
+   * @generated from field: double distance_meters = 6;
+   */
+  distanceMeters: number;
+
+  /**
+   * When the readings were taken.
+   *
+   * @generated from field: google.protobuf.Timestamp observe_time = 7;
+   */
+  observeTime?: Timestamp | undefined;
+
+  /**
+   * The depth of the snow on the ground in centimeters.
+   *
+   * @generated from field: optional double snow_depth_cm = 8;
+   */
+  snowDepthCm?: number | undefined;
+
+  /**
+   * How much the snow depth changed in the last 24 hours and 7 days, in
+   * centimeters: new snow if positive, settling or melting if negative.
+   *
+   * @generated from field: optional double snow_change_24_hours_cm = 9;
+   */
+  snowChange24HoursCm?: number | undefined;
+
+  /**
+   * @generated from field: optional double snow_change_7_days_cm = 10;
+   */
+  snowChange7DaysCm?: number | undefined;
+
+  /**
+   * The air temperature, and the temperature of the snow's surface, in
+   * degrees Celsius.
+   *
+   * @generated from field: optional double air_temperature_celsius = 11;
+   */
+  airTemperatureCelsius?: number | undefined;
+
+  /**
+   * @generated from field: optional double surface_temperature_celsius = 12;
+   */
+  surfaceTemperatureCelsius?: number | undefined;
+
+  /**
+   * The wind speed in kilometers per hour, and where it comes from in
+   * degrees clockwise from north.
+   *
+   * @generated from field: optional double wind_speed_kmh = 13;
+   */
+  windSpeedKmh?: number | undefined;
+
+  /**
+   * @generated from field: optional int32 wind_direction_degrees = 14;
+   */
+  windDirectionDegrees?: number | undefined;
+};
+
+/**
+ * Describes the message geo.v1.WeatherStation.
+ * Use `create(WeatherStationSchema)` to create a new message.
+ */
+export const WeatherStationSchema: GenMessage<WeatherStation> = /*@__PURE__*/
+  messageDesc(file_geo_v1_geo, 31);
+
+/**
+ * A webcam, or the page of a station whose readings aren't available here.
+ *
+ * @generated from message geo.v1.Webcam
+ */
+export type Webcam = Message<"geo.v1.Webcam"> & {
+  /**
+   * The webcam's name, e.g. "Exit Gully".
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * What it shows or measures, e.g. "Looks north west from 1600 m near the
+   * Sea to Sky Gondola".
+   *
+   * @generated from field: string description = 2;
+   */
+  description: string;
+
+  /**
+   * Its page, to link to.
+   *
+   * @generated from field: string url = 3;
+   */
+  url: string;
+
+  /**
+   * Who runs it, e.g. "Zenith Mountain Guides". Credit them.
+   *
+   * @generated from field: string source = 4;
+   */
+  source: string;
+
+  /**
+   * Where it is.
+   *
+   * @generated from field: geo.v1.LatLng location = 5;
+   */
+  location?: LatLng | undefined;
+
+  /**
+   * Its elevation in meters.
+   *
+   * @generated from field: double elevation_meters = 6;
+   */
+  elevationMeters: number;
+
+  /**
+   * How far it is from the point asked about, in meters.
+   *
+   * @generated from field: double distance_meters = 7;
+   */
+  distanceMeters: number;
+
+  /**
+   * Whether it's the page of a weather station, rather than a webcam.
+   *
+   * @generated from field: bool station = 8;
+   */
+  station: boolean;
+};
+
+/**
+ * Describes the message geo.v1.Webcam.
+ * Use `create(WebcamSchema)` to create a new message.
+ */
+export const WebcamSchema: GenMessage<Webcam> = /*@__PURE__*/
+  messageDesc(file_geo_v1_geo, 32);
+
+/**
+ * @generated from message geo.v1.ListMountainReportsRequest
+ */
+export type ListMountainReportsRequest = Message<"geo.v1.ListMountainReportsRequest"> & {
+  /**
+   * The point to find reports near.
+   *
+   * @generated from field: geo.v1.LatLng location = 1;
+   */
+  location?: LatLng | undefined;
+
+  /**
+   * How far from the point to look, in meters. 0 means 30 km; maximum
+   * 100 km.
+   *
+   * @generated from field: double radius_meters = 2;
+   */
+  radiusMeters: number;
+
+  /**
+   * How many days back to look. 0 means 14; maximum 31.
+   *
+   * @generated from field: int32 days = 3;
+   */
+  days: number;
+};
+
+/**
+ * Describes the message geo.v1.ListMountainReportsRequest.
+ * Use `create(ListMountainReportsRequestSchema)` to create a new message.
+ */
+export const ListMountainReportsRequestSchema: GenMessage<ListMountainReportsRequest> = /*@__PURE__*/
+  messageDesc(file_geo_v1_geo, 33);
+
+/**
+ * @generated from message geo.v1.ListMountainReportsResponse
+ */
+export type ListMountainReportsResponse = Message<"geo.v1.ListMountainReportsResponse"> & {
+  /**
+   * The reports, the most recent first. At most 20.
+   *
+   * @generated from field: repeated geo.v1.MountainReport reports = 1;
+   */
+  reports: MountainReport[];
+};
+
+/**
+ * Describes the message geo.v1.ListMountainReportsResponse.
+ * Use `create(ListMountainReportsResponseSchema)` to create a new message.
+ */
+export const ListMountainReportsResponseSchema: GenMessage<ListMountainReportsResponse> = /*@__PURE__*/
+  messageDesc(file_geo_v1_geo, 34);
+
+/**
+ * A trip report of the Mountain Information Network.
+ *
+ * @generated from message geo.v1.MountainReport
+ */
+export type MountainReport = Message<"geo.v1.MountainReport"> & {
+  /**
+   * The report's ID.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Its title, e.g. "Aussie Couloir and Joffre Lakes zone".
+   *
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * The name of who reported it.
+   *
+   * @generated from field: string author = 3;
+   */
+  author: string;
+
+  /**
+   * When the observations were made.
+   *
+   * @generated from field: google.protobuf.Timestamp observe_time = 4;
+   */
+  observeTime?: Timestamp | undefined;
+
+  /**
+   * Where.
+   *
+   * @generated from field: geo.v1.LatLng location = 5;
+   */
+  location?: LatLng | undefined;
+
+  /**
+   * How far from the point asked about, in meters.
+   *
+   * @generated from field: double distance_meters = 6;
+   */
+  distanceMeters: number;
+
+  /**
+   * The forecast region it's in, e.g. "Southwest Coast".
+   *
+   * @generated from field: string region = 7;
+   */
+  region: string;
+
+  /**
+   * What it reports on: any of "quick", "avalanche", "snowpack", "weather"
+   * and "incident".
+   *
+   * @generated from field: repeated string observation_kinds = 8;
+   */
+  observationKinds: string[];
+
+  /**
+   * What the reporter wrote. Empty for reports beyond the most recent
+   * ten, which only have their titles.
+   *
+   * @generated from field: string comment = 9;
+   */
+  comment: string;
+
+  /**
+   * The snow conditions they ticked, e.g. "Crusty" or "Wind affected".
+   *
+   * @generated from field: repeated string snow_conditions = 10;
+   */
+  snowConditions: string[];
+
+  /**
+   * The report on avalanche.ca, to link to.
+   *
+   * @generated from field: string url = 11;
+   */
+  url: string;
+
+  /**
+   * How many photos it has, and the first one's URL, empty if none.
+   *
+   * @generated from field: int32 photo_count = 12;
+   */
+  photoCount: number;
+
+  /**
+   * @generated from field: string photo_url = 13;
+   */
+  photoUrl: string;
+};
+
+/**
+ * Describes the message geo.v1.MountainReport.
+ * Use `create(MountainReportSchema)` to create a new message.
+ */
+export const MountainReportSchema: GenMessage<MountainReport> = /*@__PURE__*/
+  messageDesc(file_geo_v1_geo, 35);
+
+/**
  * Terrain is a coarse classification of the surface underfoot.
  *
  * @generated from enum geo.v1.Terrain
@@ -1442,6 +1836,38 @@ export const GeoService: GenService<{
     methodKind: "unary";
     input: typeof GetAvalancheForecastRequestSchema;
     output: typeof GetAvalancheForecastResponseSchema;
+  },
+  /**
+   * List the weather stations near a point with their latest readings, and
+   * the webcams and station pages worth looking at, the nearest first.
+   * Stations are those of Snower (snower.fi), which measure snow depth in
+   * the mountains, like on Paul Ridge above Squamish; webcams and pages are
+   * a curated list for the Sea to Sky corridor. Use it when planning a ski
+   * tour or a winter route, to check the snow and wind before trusting the
+   * forecast's model, and link to the sources. Readings are a sensor's
+   * latest and can be noisy: say when, and credit the source.
+   *
+   * @generated from rpc geo.v1.GeoService.ListWeatherStations
+   */
+  listWeatherStations: {
+    methodKind: "unary";
+    input: typeof ListWeatherStationsRequestSchema;
+    output: typeof ListWeatherStationsResponseSchema;
+  },
+  /**
+   * List recent public trip reports near a point, from Avalanche Canada's
+   * Mountain Information Network (MIN), where backcountry users report the
+   * snow, avalanches and weather they saw: the most recent first. They
+   * only cover Canada, and are few early in the season. Use them when
+   * planning a ski tour, to learn what people found in the area: quote
+   * their comments, say how old they are, and link to each report.
+   *
+   * @generated from rpc geo.v1.GeoService.ListMountainReports
+   */
+  listMountainReports: {
+    methodKind: "unary";
+    input: typeof ListMountainReportsRequestSchema;
+    output: typeof ListMountainReportsResponseSchema;
   },
   /**
    * List the parts of the user's GPS tracks inside a bounding box, simplified,

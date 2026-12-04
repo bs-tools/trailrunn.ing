@@ -105,7 +105,7 @@ export const WarningIcon: React.FC<{ warnings: WeatherWarning[] }> = ({
  * WeatherWarnings shows the dangers in a workout's forecast, like high
  * winds in forest, ahead of the forecast itself.
  */
-const WeatherWarnings: React.FC<{ warnings: WeatherWarning[] }> = ({
+export const WeatherWarnings: React.FC<{ warnings: WeatherWarning[] }> = ({
   warnings,
 }) => (
   <ul className="flex flex-col gap-2">
@@ -145,7 +145,7 @@ const formatHour = (time: Timestamp | undefined): string =>
     : timestampDate(time).toLocaleTimeString(undefined, { hour: "numeric" });
 
 // FormatClock formats the time of day of a time, e.g. "07:30".
-const formatClock = (time: Timestamp | undefined): string =>
+export const formatClock = (time: Timestamp | undefined): string =>
   time === undefined
     ? ""
     : timestampDate(time).toLocaleTimeString(undefined, {
@@ -219,7 +219,10 @@ interface DayDetailsProps {
 }
 
 // DayDetails shows the weather of a day, or of a workout, in figures.
-const DayDetails: React.FC<DayDetailsProps> = ({ day, elevationMeters }) => (
+export const DayDetails: React.FC<DayDetailsProps> = ({
+  day,
+  elevationMeters,
+}) => (
   <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
     <div className="flex items-center gap-3">
       <span className="text-4xl" aria-hidden="true">
@@ -308,7 +311,7 @@ interface HourlyForecastProps {
 }
 
 // HourlyForecast shows the forecast of a day hour by hour.
-const HourlyForecast: React.FC<HourlyForecastProps> = ({
+export const HourlyForecast: React.FC<HourlyForecastProps> = ({
   hours,
   weather,
   label,

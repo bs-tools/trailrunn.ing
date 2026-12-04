@@ -211,6 +211,21 @@ message GearAdvice {
   // What to carry, besides the fluid and fuel of the fueling plan, see
   // WorkoutWeather.fueling.
   repeated GearItem carry = 3;
+  // For ski tours, what to have on in each phase of the day, from the
+  // gear worn and carried: the ascent, the transitions and stops on top,
+  // and the descents and laps. Empty for runs.
+  repeated GearPhase phases = 4;
+}
+
+// What to have on in a phase of a ski tour.
+message GearPhase {
+  // The phase, e.g. "Ascent", "Transitions" or "Descent".
+  string name = 1;
+  // The conditions it's dressed for, e.g. "Feels like −6 °C at 1600 m,
+  // warm from the climb".
+  string conditions = 2;
+  // The layers and gear to have on, from the skin out, each with why.
+  repeated GearItem layers = 3;
 }
 
 message GetGearProfileRequest {}

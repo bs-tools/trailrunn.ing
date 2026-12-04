@@ -56,6 +56,10 @@ type Service struct {
 	tracks  TrackRepository
 	// Gets avalanche forecasts, nil if there are none.
 	avalanches route.Avalanches
+	// Get weather stations' readings and trip reports, nil if there are
+	// none.
+	stations Stations
+	reports  MountainReports
 }
 
 // NewService creates a new Service.

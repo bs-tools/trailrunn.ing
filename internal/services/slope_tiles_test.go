@@ -37,3 +37,37 @@ func TestSlopeTiles(t *testing.T) {
 		}
 	}
 }
+
+func TestTerrainTiles(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	for _, path := range []string{
+		"/tiles/aspect/all/14/8192/8000.png",
+		"/tiles/aspect/N-NE-E/14/8192/8000.png",
+		"/tiles/below/1200/14/8192/8000.png",
+		"/tiles/exposure/14/8192/8000.png",
+	} {
+		resp, data := e.get(path, e.token)
+		if resp.StatusCode != http.StatusOK || resp.Header.Get("Content-Type") != "image/png" {
+			t.Errorf("%s: status %d", path, resp.StatusCode)
+			continue
+		}
+		if _, err := png.Decode(bytes.NewReader(data)); err != nil {
+			t.Errorf("%s: %v", path, err)
+		}
+	}
+	for _, path := range []string{
+		"/tiles/aspect/UP/14/8192/8000.png",
+		"/tiles/aspect/14/8192/8000.png",
+		"/tiles/below/-5/14/8192/8000.png",
+		"/tiles/below/high/14/8192/8000.png",
+		"/tiles/exposure/11/0/0.png",
+	} {
+		if resp, _ := e.get(path, e.token); resp.StatusCode != http.StatusNotFound {
+			t.Errorf("%s: status %d, want 404", path, resp.StatusCode)
+		}
+	}
+	if resp, _ := e.get("/tiles/exposure/14/8192/8000.png", ""); resp.StatusCode != http.StatusUnauthorized {
+		t.Errorf("anonymous: status %d, want 401", resp.StatusCode)
+	}
+}

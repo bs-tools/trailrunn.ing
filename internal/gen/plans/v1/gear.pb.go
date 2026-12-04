@@ -1144,12 +1144,13 @@ func (b0 GearItem_builder) Build() *GearItem {
 // layers for the climb, with warm layers, avalanche rescue gear and a
 // headlamp carried.
 type GearAdvice struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Basis string                 `protobuf:"bytes,1,opt,name=basis,proto3"`
-	xxx_hidden_Wear  *[]*GearItem           `protobuf:"bytes,2,rep,name=wear,proto3"`
-	xxx_hidden_Carry *[]*GearItem           `protobuf:"bytes,3,rep,name=carry,proto3"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Basis  string                 `protobuf:"bytes,1,opt,name=basis,proto3"`
+	xxx_hidden_Wear   *[]*GearItem           `protobuf:"bytes,2,rep,name=wear,proto3"`
+	xxx_hidden_Carry  *[]*GearItem           `protobuf:"bytes,3,rep,name=carry,proto3"`
+	xxx_hidden_Phases *[]*GearPhase          `protobuf:"bytes,4,rep,name=phases,proto3"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *GearAdvice) Reset() {
@@ -1202,6 +1203,15 @@ func (x *GearAdvice) GetCarry() []*GearItem {
 	return nil
 }
 
+func (x *GearAdvice) GetPhases() []*GearPhase {
+	if x != nil {
+		if x.xxx_hidden_Phases != nil {
+			return *x.xxx_hidden_Phases
+		}
+	}
+	return nil
+}
+
 func (x *GearAdvice) SetBasis(v string) {
 	x.xxx_hidden_Basis = v
 }
@@ -1212,6 +1222,10 @@ func (x *GearAdvice) SetWear(v []*GearItem) {
 
 func (x *GearAdvice) SetCarry(v []*GearItem) {
 	x.xxx_hidden_Carry = &v
+}
+
+func (x *GearAdvice) SetPhases(v []*GearPhase) {
+	x.xxx_hidden_Phases = &v
 }
 
 type GearAdvice_builder struct {
@@ -1227,6 +1241,10 @@ type GearAdvice_builder struct {
 	// What to carry, besides the fluid and fuel of the fueling plan, see
 	// WorkoutWeather.fueling.
 	Carry []*GearItem
+	// For ski tours, what to have on in each phase of the day, from the
+	// gear worn and carried: the ascent, the transitions and stops on top,
+	// and the descents and laps. Empty for runs.
+	Phases []*GearPhase
 }
 
 func (b0 GearAdvice_builder) Build() *GearAdvice {
@@ -1236,6 +1254,99 @@ func (b0 GearAdvice_builder) Build() *GearAdvice {
 	x.xxx_hidden_Basis = b.Basis
 	x.xxx_hidden_Wear = &b.Wear
 	x.xxx_hidden_Carry = &b.Carry
+	x.xxx_hidden_Phases = &b.Phases
+	return m0
+}
+
+// What to have on in a phase of a ski tour.
+type GearPhase struct {
+	state                 protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name       string                 `protobuf:"bytes,1,opt,name=name,proto3"`
+	xxx_hidden_Conditions string                 `protobuf:"bytes,2,opt,name=conditions,proto3"`
+	xxx_hidden_Layers     *[]*GearItem           `protobuf:"bytes,3,rep,name=layers,proto3"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *GearPhase) Reset() {
+	*x = GearPhase{}
+	mi := &file_plans_v1_gear_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GearPhase) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GearPhase) ProtoMessage() {}
+
+func (x *GearPhase) ProtoReflect() protoreflect.Message {
+	mi := &file_plans_v1_gear_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *GearPhase) GetName() string {
+	if x != nil {
+		return x.xxx_hidden_Name
+	}
+	return ""
+}
+
+func (x *GearPhase) GetConditions() string {
+	if x != nil {
+		return x.xxx_hidden_Conditions
+	}
+	return ""
+}
+
+func (x *GearPhase) GetLayers() []*GearItem {
+	if x != nil {
+		if x.xxx_hidden_Layers != nil {
+			return *x.xxx_hidden_Layers
+		}
+	}
+	return nil
+}
+
+func (x *GearPhase) SetName(v string) {
+	x.xxx_hidden_Name = v
+}
+
+func (x *GearPhase) SetConditions(v string) {
+	x.xxx_hidden_Conditions = v
+}
+
+func (x *GearPhase) SetLayers(v []*GearItem) {
+	x.xxx_hidden_Layers = &v
+}
+
+type GearPhase_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The phase, e.g. "Ascent", "Transitions" or "Descent".
+	Name string
+	// The conditions it's dressed for, e.g. "Feels like −6 °C at 1600 m,
+	// warm from the climb".
+	Conditions string
+	// The layers and gear to have on, from the skin out, each with why.
+	Layers []*GearItem
+}
+
+func (b0 GearPhase_builder) Build() *GearPhase {
+	m0 := &GearPhase{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Name = b.Name
+	x.xxx_hidden_Conditions = b.Conditions
+	x.xxx_hidden_Layers = &b.Layers
 	return m0
 }
 
@@ -1247,7 +1358,7 @@ type GetGearProfileRequest struct {
 
 func (x *GetGearProfileRequest) Reset() {
 	*x = GetGearProfileRequest{}
-	mi := &file_plans_v1_gear_proto_msgTypes[10]
+	mi := &file_plans_v1_gear_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1259,7 +1370,7 @@ func (x *GetGearProfileRequest) String() string {
 func (*GetGearProfileRequest) ProtoMessage() {}
 
 func (x *GetGearProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_gear_proto_msgTypes[10]
+	mi := &file_plans_v1_gear_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1291,7 +1402,7 @@ type GetGearProfileResponse struct {
 
 func (x *GetGearProfileResponse) Reset() {
 	*x = GetGearProfileResponse{}
-	mi := &file_plans_v1_gear_proto_msgTypes[11]
+	mi := &file_plans_v1_gear_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1303,7 +1414,7 @@ func (x *GetGearProfileResponse) String() string {
 func (*GetGearProfileResponse) ProtoMessage() {}
 
 func (x *GetGearProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_gear_proto_msgTypes[11]
+	mi := &file_plans_v1_gear_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1360,7 +1471,7 @@ type SetGearProfileRequest struct {
 
 func (x *SetGearProfileRequest) Reset() {
 	*x = SetGearProfileRequest{}
-	mi := &file_plans_v1_gear_proto_msgTypes[12]
+	mi := &file_plans_v1_gear_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1372,7 +1483,7 @@ func (x *SetGearProfileRequest) String() string {
 func (*SetGearProfileRequest) ProtoMessage() {}
 
 func (x *SetGearProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_gear_proto_msgTypes[12]
+	mi := &file_plans_v1_gear_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1429,7 +1540,7 @@ type SetGearProfileResponse struct {
 
 func (x *SetGearProfileResponse) Reset() {
 	*x = SetGearProfileResponse{}
-	mi := &file_plans_v1_gear_proto_msgTypes[13]
+	mi := &file_plans_v1_gear_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1441,7 +1552,7 @@ func (x *SetGearProfileResponse) String() string {
 func (*SetGearProfileResponse) ProtoMessage() {}
 
 func (x *SetGearProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_gear_proto_msgTypes[13]
+	mi := &file_plans_v1_gear_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1530,12 +1641,19 @@ const file_plans_v1_gear_proto_rawDesc = "" +
 	"\bGearItem\x12\"\n" +
 	"\x04gear\x18\x01 \x01(\x0e2\x0e.plans.v1.GearR\x04gear\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x18\n" +
-	"\amissing\x18\x03 \x01(\bR\amissing\"t\n" +
+	"\amissing\x18\x03 \x01(\bR\amissing\"\xa1\x01\n" +
 	"\n" +
 	"GearAdvice\x12\x14\n" +
 	"\x05basis\x18\x01 \x01(\tR\x05basis\x12&\n" +
 	"\x04wear\x18\x02 \x03(\v2\x12.plans.v1.GearItemR\x04wear\x12(\n" +
-	"\x05carry\x18\x03 \x03(\v2\x12.plans.v1.GearItemR\x05carry\"\x17\n" +
+	"\x05carry\x18\x03 \x03(\v2\x12.plans.v1.GearItemR\x05carry\x12+\n" +
+	"\x06phases\x18\x04 \x03(\v2\x13.plans.v1.GearPhaseR\x06phases\"k\n" +
+	"\tGearPhase\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1e\n" +
+	"\n" +
+	"conditions\x18\x02 \x01(\tR\n" +
+	"conditions\x12*\n" +
+	"\x06layers\x18\x03 \x03(\v2\x12.plans.v1.GearItemR\x06layers\"\x17\n" +
 	"\x15GetGearProfileRequest\"I\n" +
 	"\x16GetGearProfileResponse\x12/\n" +
 	"\aprofile\x18\x01 \x01(\v2\x15.plans.v1.GearProfileR\aprofile\"H\n" +
@@ -1599,7 +1717,7 @@ const file_plans_v1_gear_proto_rawDesc = "" +
 	"\fcom.plans.v1B\tGearProtoP\x01Z?github.com/bs-tools/trailrunn.ing/internal/gen/plans/v1;plansv1\xa2\x02\x03PXX\xaa\x02\bPlans.V1\xca\x02\bPlans\\V1\xe2\x02\x14Plans\\V1\\GPBMetadata\xea\x02\tPlans::V1b\x06proto3"
 
 var file_plans_v1_gear_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_plans_v1_gear_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_plans_v1_gear_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_plans_v1_gear_proto_goTypes = []any{
 	(Gear)(0),                       // 0: plans.v1.Gear
 	(GearArea)(0),                   // 1: plans.v1.GearArea
@@ -1614,20 +1732,21 @@ var file_plans_v1_gear_proto_goTypes = []any{
 	(*SetGearFeedbackResponse)(nil), // 10: plans.v1.SetGearFeedbackResponse
 	(*GearItem)(nil),                // 11: plans.v1.GearItem
 	(*GearAdvice)(nil),              // 12: plans.v1.GearAdvice
-	(*GetGearProfileRequest)(nil),   // 13: plans.v1.GetGearProfileRequest
-	(*GetGearProfileResponse)(nil),  // 14: plans.v1.GetGearProfileResponse
-	(*SetGearProfileRequest)(nil),   // 15: plans.v1.SetGearProfileRequest
-	(*SetGearProfileResponse)(nil),  // 16: plans.v1.SetGearProfileResponse
-	(*timestamppb.Timestamp)(nil),   // 17: google.protobuf.Timestamp
+	(*GearPhase)(nil),               // 13: plans.v1.GearPhase
+	(*GetGearProfileRequest)(nil),   // 14: plans.v1.GetGearProfileRequest
+	(*GetGearProfileResponse)(nil),  // 15: plans.v1.GetGearProfileResponse
+	(*SetGearProfileRequest)(nil),   // 16: plans.v1.SetGearProfileRequest
+	(*SetGearProfileResponse)(nil),  // 17: plans.v1.SetGearProfileResponse
+	(*timestamppb.Timestamp)(nil),   // 18: google.protobuf.Timestamp
 }
 var file_plans_v1_gear_proto_depIdxs = []int32{
 	0,  // 0: plans.v1.GearProfile.gear:type_name -> plans.v1.Gear
-	17, // 1: plans.v1.GearProfile.update_time:type_name -> google.protobuf.Timestamp
+	18, // 1: plans.v1.GearProfile.update_time:type_name -> google.protobuf.Timestamp
 	6,  // 2: plans.v1.GearProfile.comfort:type_name -> plans.v1.GearComfort
 	1,  // 3: plans.v1.GearAreaFeel.area:type_name -> plans.v1.GearArea
 	2,  // 4: plans.v1.GearAreaFeel.feel:type_name -> plans.v1.GearFeel
 	4,  // 5: plans.v1.GearFeedback.feels:type_name -> plans.v1.GearAreaFeel
-	17, // 6: plans.v1.GearFeedback.update_time:type_name -> google.protobuf.Timestamp
+	18, // 6: plans.v1.GearFeedback.update_time:type_name -> google.protobuf.Timestamp
 	1,  // 7: plans.v1.GearComfort.area:type_name -> plans.v1.GearArea
 	5,  // 8: plans.v1.GetGearFeedbackResponse.feedback:type_name -> plans.v1.GearFeedback
 	5,  // 9: plans.v1.SetGearFeedbackRequest.feedback:type_name -> plans.v1.GearFeedback
@@ -1636,14 +1755,16 @@ var file_plans_v1_gear_proto_depIdxs = []int32{
 	0,  // 12: plans.v1.GearItem.gear:type_name -> plans.v1.Gear
 	11, // 13: plans.v1.GearAdvice.wear:type_name -> plans.v1.GearItem
 	11, // 14: plans.v1.GearAdvice.carry:type_name -> plans.v1.GearItem
-	3,  // 15: plans.v1.GetGearProfileResponse.profile:type_name -> plans.v1.GearProfile
-	3,  // 16: plans.v1.SetGearProfileRequest.profile:type_name -> plans.v1.GearProfile
-	3,  // 17: plans.v1.SetGearProfileResponse.profile:type_name -> plans.v1.GearProfile
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	13, // 15: plans.v1.GearAdvice.phases:type_name -> plans.v1.GearPhase
+	11, // 16: plans.v1.GearPhase.layers:type_name -> plans.v1.GearItem
+	3,  // 17: plans.v1.GetGearProfileResponse.profile:type_name -> plans.v1.GearProfile
+	3,  // 18: plans.v1.SetGearProfileRequest.profile:type_name -> plans.v1.GearProfile
+	3,  // 19: plans.v1.SetGearProfileResponse.profile:type_name -> plans.v1.GearProfile
+	20, // [20:20] is the sub-list for method output_type
+	20, // [20:20] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_plans_v1_gear_proto_init() }
@@ -1658,7 +1779,7 @@ func file_plans_v1_gear_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_plans_v1_gear_proto_rawDesc), len(file_plans_v1_gear_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   14,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

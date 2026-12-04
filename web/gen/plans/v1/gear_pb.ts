@@ -13,7 +13,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file plans/v1/gear.proto.
  */
 export const file_plans_v1_gear: GenFile = /*@__PURE__*/
-  fileDesc("ChNwbGFucy92MS9nZWFyLnByb3RvEghwbGFucy52MSLeAQoLR2VhclByb2ZpbGUSHAoEZ2VhchgBIAMoDjIOLnBsYW5zLnYxLkdlYXISKAobc2hvcnRzX21pbl9hcHBhcmVudF9jZWxzaXVzGAIgASgBSACIAQESNwoLdXBkYXRlX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgaqnxkCCAESLgoHY29tZm9ydBgEIAMoCzIVLnBsYW5zLnYxLkdlYXJDb21mb3J0QgaqnxkCCAFCHgocX3Nob3J0c19taW5fYXBwYXJlbnRfY2Vsc2l1cyJSCgxHZWFyQXJlYUZlZWwSIAoEYXJlYRgBIAEoDjISLnBsYW5zLnYxLkdlYXJBcmVhEiAKBGZlZWwYAiABKA4yEi5wbGFucy52MS5HZWFyRmVlbCKKAQoMR2VhckZlZWRiYWNrEiUKBWZlZWxzGAEgAygLMhYucGxhbnMudjEuR2VhckFyZWFGZWVsEg0KBW5vdGVzGAIgASgJEjcKC3VwZGF0ZV90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIGqp8ZAggBEgsKA3dldBgEIAEoCCJlCgtHZWFyQ29tZm9ydBIgCgRhcmVhGAEgASgOMhIucGxhbnMudjEuR2VhckFyZWESFgoOb2Zmc2V0X2NlbHNpdXMYAiABKAESDwoHcmF0aW5ncxgDIAEoBRILCgN3ZXQYBCABKAgiLAoWR2V0R2VhckZlZWRiYWNrUmVxdWVzdBISCgp3b3Jrb3V0X2lkGAEgASgJIkMKF0dldEdlYXJGZWVkYmFja1Jlc3BvbnNlEigKCGZlZWRiYWNrGAEgASgLMhYucGxhbnMudjEuR2VhckZlZWRiYWNrIlYKFlNldEdlYXJGZWVkYmFja1JlcXVlc3QSEgoKd29ya291dF9pZBgBIAEoCRIoCghmZWVkYmFjaxgCIAEoCzIWLnBsYW5zLnYxLkdlYXJGZWVkYmFjayJrChdTZXRHZWFyRmVlZGJhY2tSZXNwb25zZRIoCghmZWVkYmFjaxgBIAEoCzIWLnBsYW5zLnYxLkdlYXJGZWVkYmFjaxImCgdjb21mb3J0GAIgAygLMhUucGxhbnMudjEuR2VhckNvbWZvcnQiSQoIR2Vhckl0ZW0SHAoEZ2VhchgBIAEoDjIOLnBsYW5zLnYxLkdlYXISDgoGcmVhc29uGAIgASgJEg8KB21pc3NpbmcYAyABKAgiYAoKR2VhckFkdmljZRINCgViYXNpcxgBIAEoCRIgCgR3ZWFyGAIgAygLMhIucGxhbnMudjEuR2Vhckl0ZW0SIQoFY2FycnkYAyADKAsyEi5wbGFucy52MS5HZWFySXRlbSIXChVHZXRHZWFyUHJvZmlsZVJlcXVlc3QiQAoWR2V0R2VhclByb2ZpbGVSZXNwb25zZRImCgdwcm9maWxlGAEgASgLMhUucGxhbnMudjEuR2VhclByb2ZpbGUiPwoVU2V0R2VhclByb2ZpbGVSZXF1ZXN0EiYKB3Byb2ZpbGUYASABKAsyFS5wbGFucy52MS5HZWFyUHJvZmlsZSJAChZTZXRHZWFyUHJvZmlsZVJlc3BvbnNlEiYKB3Byb2ZpbGUYASABKAsyFS5wbGFucy52MS5HZWFyUHJvZmlsZSqGBgoER2VhchIUChBHRUFSX1VOU1BFQ0lGSUVEEAASDwoLR0VBUl9TSE9SVFMQARIPCgtHRUFSX1RJR0hUUxACEhcKE0dFQVJfVEhFUk1BTF9USUdIVFMQAxITCg9HRUFSX1JBSU5fUEFOVFMQBBIQCgxHRUFSX1RfU0hJUlQQBRIUChBHRUFSX0xPTkdfU0xFRVZFEAYSEwoPR0VBUl9CQVNFX0xBWUVSEAcSDwoLR0VBUl9GTEVFQ0UQCBIUChBHRUFSX1dJTkRfSkFDS0VUEAkSFAoQR0VBUl9SQUlOX0pBQ0tFVBAKEhkKFUdFQVJfSU5TVUxBVEVEX0pBQ0tFVBALEgwKCEdFQVJfQ0FQEAwSDgoKR0VBUl9UT1FVRRANEg0KCUdFQVJfQlVGRhAOEhMKD0dFQVJfU1VOR0xBU1NFUxAPEhUKEUdFQVJfTElORVJfR0xPVkVTEBASDwoLR0VBUl9HTE9WRVMQERIVChFHRUFSX1RISUNLX0dMT1ZFUxASEhMKD0dFQVJfUk9BRF9TSE9FUxATEhQKEEdFQVJfVFJBSUxfU0hPRVMQFBIZChVHRUFSX1dBVEVSUFJPT0ZfU0hPRVMQFRIUChBHRUFSX01JQ1JPU1BJS0VTEBYSFQoRR0VBUl9SVU5OSU5HX1ZFU1QQFxIVChFHRUFSX1JVTk5JTkdfQkVMVBAYEhEKDUdFQVJfSEVBRExBTVAQGRIOCgpHRUFSX1BPTEVTEBoSGAoUR0VBUl9TT0ZUU0hFTExfUEFOVFMQGxIUChBHRUFSX1NIRUxMX1BBTlRTEBwSFQoRR0VBUl9TSEVMTF9KQUNLRVQQHRITCg9HRUFSX1NLSV9HTE9WRVMQHhIQCgxHRUFSX0dPR0dMRVMQHxIPCgtHRUFSX0hFTE1FVBAgEh4KGkdFQVJfQVZBTEFOQ0hFX1RSQU5TQ0VJVkVSECESDwoLR0VBUl9TSE9WRUwQIhIOCgpHRUFSX1BST0JFECMSFQoRR0VBUl9TS0lfQ1JBTVBPTlMQJCp2CghHZWFyQXJlYRIZChVHRUFSX0FSRUFfVU5TUEVDSUZJRUQQABISCg5HRUFSX0FSRUFfTEVHUxABEhIKDkdFQVJfQVJFQV9CT0RZEAISEwoPR0VBUl9BUkVBX0hBTkRTEAMSEgoOR0VBUl9BUkVBX0hFQUQQBCpvCghHZWFyRmVlbBIZChVHRUFSX0ZFRUxfVU5TUEVDSUZJRUQQABIWChJHRUFSX0ZFRUxfVE9PX0NPTEQQARIYChRHRUFSX0ZFRUxfSlVTVF9SSUdIVBACEhYKEkdFQVJfRkVFTF9UT09fV0FSTRADQpsBCgxjb20ucGxhbnMudjFCCUdlYXJQcm90b1ABWj9naXRodWIuY29tL2JzLXRvb2xzL3RyYWlscnVubi5pbmcvaW50ZXJuYWwvZ2VuL3BsYW5zL3YxO3BsYW5zdjGiAgNQWFiqAghQbGFucy5WMcoCCFBsYW5zXFYx4gIUUGxhbnNcVjFcR1BCTWV0YWRhdGHqAglQbGFuczo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_mcp_v1_options]);
+  fileDesc("ChNwbGFucy92MS9nZWFyLnByb3RvEghwbGFucy52MSLeAQoLR2VhclByb2ZpbGUSHAoEZ2VhchgBIAMoDjIOLnBsYW5zLnYxLkdlYXISKAobc2hvcnRzX21pbl9hcHBhcmVudF9jZWxzaXVzGAIgASgBSACIAQESNwoLdXBkYXRlX3RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQgaqnxkCCAESLgoHY29tZm9ydBgEIAMoCzIVLnBsYW5zLnYxLkdlYXJDb21mb3J0QgaqnxkCCAFCHgocX3Nob3J0c19taW5fYXBwYXJlbnRfY2Vsc2l1cyJSCgxHZWFyQXJlYUZlZWwSIAoEYXJlYRgBIAEoDjISLnBsYW5zLnYxLkdlYXJBcmVhEiAKBGZlZWwYAiABKA4yEi5wbGFucy52MS5HZWFyRmVlbCKKAQoMR2VhckZlZWRiYWNrEiUKBWZlZWxzGAEgAygLMhYucGxhbnMudjEuR2VhckFyZWFGZWVsEg0KBW5vdGVzGAIgASgJEjcKC3VwZGF0ZV90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIGqp8ZAggBEgsKA3dldBgEIAEoCCJlCgtHZWFyQ29tZm9ydBIgCgRhcmVhGAEgASgOMhIucGxhbnMudjEuR2VhckFyZWESFgoOb2Zmc2V0X2NlbHNpdXMYAiABKAESDwoHcmF0aW5ncxgDIAEoBRILCgN3ZXQYBCABKAgiLAoWR2V0R2VhckZlZWRiYWNrUmVxdWVzdBISCgp3b3Jrb3V0X2lkGAEgASgJIkMKF0dldEdlYXJGZWVkYmFja1Jlc3BvbnNlEigKCGZlZWRiYWNrGAEgASgLMhYucGxhbnMudjEuR2VhckZlZWRiYWNrIlYKFlNldEdlYXJGZWVkYmFja1JlcXVlc3QSEgoKd29ya291dF9pZBgBIAEoCRIoCghmZWVkYmFjaxgCIAEoCzIWLnBsYW5zLnYxLkdlYXJGZWVkYmFjayJrChdTZXRHZWFyRmVlZGJhY2tSZXNwb25zZRIoCghmZWVkYmFjaxgBIAEoCzIWLnBsYW5zLnYxLkdlYXJGZWVkYmFjaxImCgdjb21mb3J0GAIgAygLMhUucGxhbnMudjEuR2VhckNvbWZvcnQiSQoIR2Vhckl0ZW0SHAoEZ2VhchgBIAEoDjIOLnBsYW5zLnYxLkdlYXISDgoGcmVhc29uGAIgASgJEg8KB21pc3NpbmcYAyABKAgihQEKCkdlYXJBZHZpY2USDQoFYmFzaXMYASABKAkSIAoEd2VhchgCIAMoCzISLnBsYW5zLnYxLkdlYXJJdGVtEiEKBWNhcnJ5GAMgAygLMhIucGxhbnMudjEuR2Vhckl0ZW0SIwoGcGhhc2VzGAQgAygLMhMucGxhbnMudjEuR2VhclBoYXNlIlEKCUdlYXJQaGFzZRIMCgRuYW1lGAEgASgJEhIKCmNvbmRpdGlvbnMYAiABKAkSIgoGbGF5ZXJzGAMgAygLMhIucGxhbnMudjEuR2Vhckl0ZW0iFwoVR2V0R2VhclByb2ZpbGVSZXF1ZXN0IkAKFkdldEdlYXJQcm9maWxlUmVzcG9uc2USJgoHcHJvZmlsZRgBIAEoCzIVLnBsYW5zLnYxLkdlYXJQcm9maWxlIj8KFVNldEdlYXJQcm9maWxlUmVxdWVzdBImCgdwcm9maWxlGAEgASgLMhUucGxhbnMudjEuR2VhclByb2ZpbGUiQAoWU2V0R2VhclByb2ZpbGVSZXNwb25zZRImCgdwcm9maWxlGAEgASgLMhUucGxhbnMudjEuR2VhclByb2ZpbGUqhgYKBEdlYXISFAoQR0VBUl9VTlNQRUNJRklFRBAAEg8KC0dFQVJfU0hPUlRTEAESDwoLR0VBUl9USUdIVFMQAhIXChNHRUFSX1RIRVJNQUxfVElHSFRTEAMSEwoPR0VBUl9SQUlOX1BBTlRTEAQSEAoMR0VBUl9UX1NISVJUEAUSFAoQR0VBUl9MT05HX1NMRUVWRRAGEhMKD0dFQVJfQkFTRV9MQVlFUhAHEg8KC0dFQVJfRkxFRUNFEAgSFAoQR0VBUl9XSU5EX0pBQ0tFVBAJEhQKEEdFQVJfUkFJTl9KQUNLRVQQChIZChVHRUFSX0lOU1VMQVRFRF9KQUNLRVQQCxIMCghHRUFSX0NBUBAMEg4KCkdFQVJfVE9RVUUQDRINCglHRUFSX0JVRkYQDhITCg9HRUFSX1NVTkdMQVNTRVMQDxIVChFHRUFSX0xJTkVSX0dMT1ZFUxAQEg8KC0dFQVJfR0xPVkVTEBESFQoRR0VBUl9USElDS19HTE9WRVMQEhITCg9HRUFSX1JPQURfU0hPRVMQExIUChBHRUFSX1RSQUlMX1NIT0VTEBQSGQoVR0VBUl9XQVRFUlBST09GX1NIT0VTEBUSFAoQR0VBUl9NSUNST1NQSUtFUxAWEhUKEUdFQVJfUlVOTklOR19WRVNUEBcSFQoRR0VBUl9SVU5OSU5HX0JFTFQQGBIRCg1HRUFSX0hFQURMQU1QEBkSDgoKR0VBUl9QT0xFUxAaEhgKFEdFQVJfU09GVFNIRUxMX1BBTlRTEBsSFAoQR0VBUl9TSEVMTF9QQU5UUxAcEhUKEUdFQVJfU0hFTExfSkFDS0VUEB0SEwoPR0VBUl9TS0lfR0xPVkVTEB4SEAoMR0VBUl9HT0dHTEVTEB8SDwoLR0VBUl9IRUxNRVQQIBIeChpHRUFSX0FWQUxBTkNIRV9UUkFOU0NFSVZFUhAhEg8KC0dFQVJfU0hPVkVMECISDgoKR0VBUl9QUk9CRRAjEhUKEUdFQVJfU0tJX0NSQU1QT05TECQqdgoIR2VhckFyZWESGQoVR0VBUl9BUkVBX1VOU1BFQ0lGSUVEEAASEgoOR0VBUl9BUkVBX0xFR1MQARISCg5HRUFSX0FSRUFfQk9EWRACEhMKD0dFQVJfQVJFQV9IQU5EUxADEhIKDkdFQVJfQVJFQV9IRUFEEAQqbwoIR2VhckZlZWwSGQoVR0VBUl9GRUVMX1VOU1BFQ0lGSUVEEAASFgoSR0VBUl9GRUVMX1RPT19DT0xEEAESGAoUR0VBUl9GRUVMX0pVU1RfUklHSFQQAhIWChJHRUFSX0ZFRUxfVE9PX1dBUk0QA0KbAQoMY29tLnBsYW5zLnYxQglHZWFyUHJvdG9QAVo/Z2l0aHViLmNvbS9icy10b29scy90cmFpbHJ1bm4uaW5nL2ludGVybmFsL2dlbi9wbGFucy92MTtwbGFuc3YxogIDUFhYqgIIUGxhbnMuVjHKAghQbGFuc1xWMeICFFBsYW5zXFYxXEdQQk1ldGFkYXRh6gIJUGxhbnM6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_mcp_v1_options]);
 
 /**
  * The running and touring gear the user has, and how they like to dress,
@@ -345,6 +345,15 @@ export type GearAdvice = Message<"plans.v1.GearAdvice"> & {
    * @generated from field: repeated plans.v1.GearItem carry = 3;
    */
   carry: GearItem[];
+
+  /**
+   * For ski tours, what to have on in each phase of the day, from the
+   * gear worn and carried: the ascent, the transitions and stops on top,
+   * and the descents and laps. Empty for runs.
+   *
+   * @generated from field: repeated plans.v1.GearPhase phases = 4;
+   */
+  phases: GearPhase[];
 };
 
 /**
@@ -353,6 +362,42 @@ export type GearAdvice = Message<"plans.v1.GearAdvice"> & {
  */
 export const GearAdviceSchema: GenMessage<GearAdvice> = /*@__PURE__*/
   messageDesc(file_plans_v1_gear, 9);
+
+/**
+ * What to have on in a phase of a ski tour.
+ *
+ * @generated from message plans.v1.GearPhase
+ */
+export type GearPhase = Message<"plans.v1.GearPhase"> & {
+  /**
+   * The phase, e.g. "Ascent", "Transitions" or "Descent".
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * The conditions it's dressed for, e.g. "Feels like −6 °C at 1600 m,
+   * warm from the climb".
+   *
+   * @generated from field: string conditions = 2;
+   */
+  conditions: string;
+
+  /**
+   * The layers and gear to have on, from the skin out, each with why.
+   *
+   * @generated from field: repeated plans.v1.GearItem layers = 3;
+   */
+  layers: GearItem[];
+};
+
+/**
+ * Describes the message plans.v1.GearPhase.
+ * Use `create(GearPhaseSchema)` to create a new message.
+ */
+export const GearPhaseSchema: GenMessage<GearPhase> = /*@__PURE__*/
+  messageDesc(file_plans_v1_gear, 10);
 
 /**
  * @generated from message plans.v1.GetGearProfileRequest
@@ -365,7 +410,7 @@ export type GetGearProfileRequest = Message<"plans.v1.GetGearProfileRequest"> & 
  * Use `create(GetGearProfileRequestSchema)` to create a new message.
  */
 export const GetGearProfileRequestSchema: GenMessage<GetGearProfileRequest> = /*@__PURE__*/
-  messageDesc(file_plans_v1_gear, 10);
+  messageDesc(file_plans_v1_gear, 11);
 
 /**
  * @generated from message plans.v1.GetGearProfileResponse
@@ -384,7 +429,7 @@ export type GetGearProfileResponse = Message<"plans.v1.GetGearProfileResponse"> 
  * Use `create(GetGearProfileResponseSchema)` to create a new message.
  */
 export const GetGearProfileResponseSchema: GenMessage<GetGearProfileResponse> = /*@__PURE__*/
-  messageDesc(file_plans_v1_gear, 11);
+  messageDesc(file_plans_v1_gear, 12);
 
 /**
  * @generated from message plans.v1.SetGearProfileRequest
@@ -403,7 +448,7 @@ export type SetGearProfileRequest = Message<"plans.v1.SetGearProfileRequest"> & 
  * Use `create(SetGearProfileRequestSchema)` to create a new message.
  */
 export const SetGearProfileRequestSchema: GenMessage<SetGearProfileRequest> = /*@__PURE__*/
-  messageDesc(file_plans_v1_gear, 12);
+  messageDesc(file_plans_v1_gear, 13);
 
 /**
  * @generated from message plans.v1.SetGearProfileResponse
@@ -422,7 +467,7 @@ export type SetGearProfileResponse = Message<"plans.v1.SetGearProfileResponse"> 
  * Use `create(SetGearProfileResponseSchema)` to create a new message.
  */
 export const SetGearProfileResponseSchema: GenMessage<SetGearProfileResponse> = /*@__PURE__*/
-  messageDesc(file_plans_v1_gear, 13);
+  messageDesc(file_plans_v1_gear, 14);
 
 /**
  * Gear is a piece of running or ski touring gear.
