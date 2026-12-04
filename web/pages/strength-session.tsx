@@ -786,6 +786,8 @@ interface CurrentSetProps {
   sets: DraftSet[];
   // Whether the sets are rounds of a superset or circuit.
   inRounds: boolean;
+  // Whether the exercise is a warm-up or cool-down, rated by stiffness.
+  easy: boolean;
   // How long to rest after a set, 0 for no rest timer.
   restSeconds: number;
   // What follows the set, e.g. "Then rest 30 s.", empty if nothing.
@@ -800,13 +802,15 @@ interface CurrentSetProps {
 
 /**
  * CurrentSet shows one set at a time: the next to do, big, with a button to
- * tick it off, then the rest before the one after, counting down. The sets
- * are listed small above it, to see how far along the exercise is, and to
- * untick one done by mistake.
+ * tick it off, then the rest before the one after, counting down. How the
+ * set felt is asked right above the button, as in a superset or circuit
+ * Done goes on to the next exercise. The sets are listed small above it,
+ * to see how far along the exercise is, and to untick one done by mistake.
  */
 const CurrentSet: React.FC<CurrentSetProps> = ({
   sets,
   inRounds,
+  easy,
   restSeconds,
   hint,
   onSet,
@@ -913,6 +917,18 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
                 )}
                 {set.weight.value > 0 && ` · ${formatWeight(set.weight)}`}
               </p>
+              <div className="flex w-full flex-col gap-1.5">
+                <span className="text-sm text-gray-600">
+                  {easy ? "How does it feel?" : "How hard was it?"}
+                </span>
+                <SetRating
+                  set={set}
+                  easy={easy}
+                  onRate={(change) => {
+                    onSet(current, change);
+                  }}
+                />
+              </div>
               <button
                 type="button"
                 className="flex h-14 w-full items-center justify-center gap-1.5 rounded-lg bg-violet-600 text-lg font-semibold text-white"
@@ -1168,6 +1184,7 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
         <CurrentSet
           sets={draft.sets}
           inRounds={block !== undefined}
+          easy={easy}
           /*
            * Straight sets rest between sets. A superset or circuit rests
            * before the next exercise, or after the round's last one, but not
@@ -1430,6 +1447,46 @@ const Chips = <Value,>({
   </div>
 );
 
+interface SetRatingProps {
+  set: DraftSet;
+  // Whether the exercise is a warm-up or cool-down, rated by stiffness.
+  easy: boolean;
+  onRate: (change: Partial<DraftSet>) => void;
+}
+
+/**
+ * SetRating asks how a set felt: how hard it was, or for a warm-up or
+ * cool-down, how stiff the body felt.
+ */
+const SetRating: React.FC<SetRatingProps> = ({ set, easy, onRate }) =>
+  easy ? (
+    <Chips
+      layout="grid grid-cols-2"
+      options={STIFFNESSES.map((entry) => ({
+        label: entry.style.label,
+        value: entry.stiffness,
+      }))}
+      value={set.stiffness ?? Stiffness.UNSPECIFIED}
+      none={Stiffness.UNSPECIFIED}
+      onChange={(stiffness) => {
+        onRate({ stiffness });
+      }}
+    />
+  ) : (
+    <Chips
+      layout="grid grid-cols-3"
+      options={EXERCISE_EFFORTS.map((entry) => ({
+        label: entry.style.label,
+        value: entry.effort,
+      }))}
+      value={set.effort ?? ExerciseEffort.UNSPECIFIED}
+      none={ExerciseEffort.UNSPECIFIED}
+      onChange={(effort) => {
+        onRate({ effort });
+      }}
+    />
+  );
+
 interface DebriefProps {
   draft: DraftExercise;
   // Whether the exercise is a warm-up or cool-down, rated by stiffness.
@@ -1475,33 +1532,13 @@ const Debrief: React.FC<DebriefProps> = ({
                 : `${inRounds ? "Round" : "Set"} ${index + 1}`}
             </span>
           )}
-          {easy ? (
-            <Chips
-              layout="grid grid-cols-2"
-              options={STIFFNESSES.map((entry) => ({
-                label: entry.style.label,
-                value: entry.stiffness,
-              }))}
-              value={set.stiffness ?? Stiffness.UNSPECIFIED}
-              none={Stiffness.UNSPECIFIED}
-              onChange={(stiffness) => {
-                rate(index, { stiffness });
-              }}
-            />
-          ) : (
-            <Chips
-              layout="grid grid-cols-3"
-              options={EXERCISE_EFFORTS.map((entry) => ({
-                label: entry.style.label,
-                value: entry.effort,
-              }))}
-              value={set.effort ?? ExerciseEffort.UNSPECIFIED}
-              none={ExerciseEffort.UNSPECIFIED}
-              onChange={(effort) => {
-                rate(index, { effort });
-              }}
-            />
-          )}
+          <SetRating
+            set={set}
+            easy={easy}
+            onRate={(change) => {
+              rate(index, change);
+            }}
+          />
         </div>
       ))}
       {!easy && (
