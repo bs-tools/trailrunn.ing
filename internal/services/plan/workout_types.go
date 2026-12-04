@@ -123,7 +123,7 @@ func workoutDetailsFromProto(w *plansv1.Workout, workout *plans.Workout) error {
 			return invalidArgument("cross_training.sport %v is unknown", ct.GetSport())
 		}
 		workout.CrossTrainingSport = sport
-		return nil
+		return parseRouteID("cross_training.route_id", ct.GetRouteId(), workout)
 	case plansv1.Workout_Strength_case:
 		st := w.GetStrength()
 		workout.Type = plans.WorkoutTypeStrength
@@ -434,6 +434,7 @@ func workoutToProto(w *plans.Workout) *plansv1.Workout {
 			TargetElevationGainMeters: w.TargetElevationGainMeters,
 			TargetDurationSeconds:     w.TargetDurationSeconds,
 			Sport:                     crossTrainingSportToProto(w.CrossTrainingSport),
+			RouteId:                   store.UUIDToString(w.RouteID),
 		}.Build()
 	case plans.WorkoutTypeStrength:
 		exercises := make([]*plansv1.PlannedExercise, len(w.Exercises))

@@ -496,6 +496,11 @@ message CrossTrainingWorkout {
   // touring activity of the day and shown as one; unspecified for any other
   // sport.
   CrossTrainingSport sport = 4;
+  // The ID of the route, if any, like a ski tour's. See RouteService. The
+  // workout is forecast at its start, unless it has a location, and a ski
+  // tour at its highest point too, see WorkoutWeather.high_point. Like a
+  // run's route, it's put on the user's Garmin calendar as a course.
+  string route_id = 5;
 }
 
 // CrossTrainingSport is the sport of a cross-training workout.
@@ -1092,13 +1097,38 @@ message WorkoutWeather {
   // geo.v1.GeoService.GetAvalancheForecast.
   geo.v1.AvalancheForecast avalanche_forecast = 12;
   // For ski tours, the forecast checked against the user's touring limits,
-  // during the workout if it has a start time, or else the daytime. Unset
-  // for other workouts, and if the user hasn't set any limits.
+  // during the workout if it has a start time, or else the daytime, at the
+  // start and, if it's set, at high_point: the strongest gusts and the most
+  // new snow of the two. Unset for other workouts, and if the user hasn't set
+  // any limits.
   geo.v1.TouringVerdict touring_verdict = 13;
   // What to wear and carry on a run, race or ski tour, from the forecast
   // during it, or during the daytime if it has no start time. Only set by
   // GetWorkoutWeather.
   GearAdvice gear = 14;
+  // For ski tours with a route, the weather at the route's highest point,
+  // where it's colder, windier and snowier than at the trailhead the rest
+  // of the forecast is for. Compare the freezing level with its elevation
+  // to tell whether the snow up high stays frozen. Unset for other
+  // workouts, and for routes that climb less than 100 meters above their
+  // start.
+  HighPointWeather high_point = 15;
+}
+
+// The weather at the highest point of a ski tour's route.
+message HighPointWeather {
+  // Where the highest point is.
+  geo.v1.LatLng location = 1;
+  // Its elevation in meters, which the forecast is for.
+  double elevation_meters = 2;
+  // The weather there during the daytime, from 06:00 to 21:00 local time.
+  DayWeather day = 3;
+  // The weather there during the workout, as WorkoutWeather.workout. Unset
+  // for workouts without a start time.
+  DayWeather workout = 4;
+  // The forecast there for each hour of WorkoutWeather.hours. Only set by
+  // GetWorkoutWeather.
+  repeated HourWeather hours = 5;
 }
 
 // WeatherWarningKind is the kind of danger a weather warning is about.
@@ -1115,6 +1145,12 @@ enum WeatherWarningKind {
   // The avalanche danger on the day of a ski tour is High or Extreme in an
   // elevation band, when travel in avalanche terrain is not recommended.
   WEATHER_WARNING_KIND_AVALANCHE_DANGER = 2;
+  // The modeled snow at the start of a ski tour is less than 30 cm deep,
+  // too thin to skin on: the user may need to carry their skis to deeper
+  // snow, or, if the snow at the route's high point is thin too, find
+  // another tour. The model's grid is kilometers wide, so it's a prompt to
+  // check recent conditions rather than a certainty.
+  WEATHER_WARNING_KIND_THIN_SNOW = 3;
 }
 
 // A danger in the forecast for a workout.
@@ -1133,6 +1169,9 @@ message WeatherWarning {
   double forest_distance_meters = 4;
   // The highest danger rated on the day, for avalanche warnings.
   geo.v1.AvalancheDanger max_avalanche_danger = 5;
+  // The modeled snow depth at the start of the tour in centimeters, for
+  // thin snow warnings.
+  double snow_depth_cm = 6;
 }
 
 // The weather of a day.

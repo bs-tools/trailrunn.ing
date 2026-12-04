@@ -59,6 +59,7 @@ export const workoutTargets = (workout: Workout): WorkoutTargets => {
         distanceMeters: details.value.targetDistanceMeters,
         durationSeconds: details.value.targetDurationSeconds,
         elevationGainMeters: details.value.targetElevationGainMeters,
+        routeId: details.value.routeId,
       };
     }
     case "race": {
@@ -158,6 +159,7 @@ export const workoutDetails = (
       return {
         case: "crossTraining",
         value: create(CrossTrainingWorkoutSchema, {
+          routeId: targets.routeId,
           sport: targets.crossTrainingSport,
           targetDistanceMeters: targets.distanceMeters,
           targetDurationSeconds: targets.durationSeconds,
@@ -219,6 +221,7 @@ export const isSkiTour = (workout: Workout): boolean =>
 export const hasRoute = (type: WorkoutType): boolean =>
   type === WorkoutType.BASE ||
   type === WorkoutType.INTENSITY ||
+  type === WorkoutType.CROSS_TRAINING ||
   type === WorkoutType.RACE;
 
 // DEFAULT_START_WINDOW_MINUTES is the window of a start time without one.

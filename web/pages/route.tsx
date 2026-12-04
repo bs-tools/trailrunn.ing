@@ -47,7 +47,12 @@ import {
 } from "helpers/format";
 import { styleOfWorkout } from "helpers/labels";
 import { invalidateServices } from "helpers/query";
-import { hasRoute, workoutDetails, workoutTargets } from "helpers/workouts";
+import {
+  detailsPath,
+  hasRoute,
+  workoutDetails,
+  workoutTargets,
+} from "helpers/workouts";
 import React, { useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
@@ -89,17 +94,18 @@ const useRouteCreated = () => {
     if (workoutId !== "") {
       if (workout !== undefined) {
         /*
-         * The route is part of the run's or race's details, which are
-         * replaced as a whole. A workout that can't have a route becomes an
-         * easy run.
+         * The route is part of the workout's details, which are replaced
+         * as a whole. A workout that can't have a route becomes an easy
+         * run.
          */
+        const type = hasRoute(workout.type) ? workout.type : WorkoutType.BASE;
         const details = workoutDetails(
-          hasRoute(workout.type) ? workout.type : WorkoutType.BASE,
+          type,
           { ...workoutTargets(workout), routeId: route.id },
           workout
         );
         await linkWorkout.mutateAsync({
-          updateMask: { paths: [details.case === "race" ? "race" : "run"] },
+          updateMask: { paths: [detailsPath(type)] },
           workout: { details, id: workoutId },
         });
       }

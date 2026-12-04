@@ -153,7 +153,7 @@ const WeatherCard: React.FC<{ workout: Workout }> = ({ workout }) => {
         actions={
           workoutTargets(workout).routeId !== "" && (
             <Link
-              to={`/forecast?route=${workoutTargets(workout).routeId}&start=${workout.date}T07:00`}
+              to={`/forecast?route=${workoutTargets(workout).routeId}&start=${workout.date}T07:00${isSkiTour(workout) ? "&ski=1" : ""}`}
               className={`${linkClass} text-sm`}
             >
               Forecast along the route
