@@ -227,6 +227,7 @@ func newEnv(t *testing.T) *env {
 	routeService.SetStravaSegments(segments)
 	geoService := geosvc.NewService(log, report, e.mapData, e.mapData, activityRepo)
 	geoService.SetAvalanches(e.avalanches)
+	geoService.SetConditions(fakeStations{}, fakeReports{})
 	planService := plan.NewService(log, report, planRepo, routeRepo, activityRepo, e.mapData)
 	planService.SetSharing(planRepo, "https://trail.example")
 	planService.SetCalendars(planRepo)
@@ -287,6 +288,9 @@ func newEnv(t *testing.T) *env {
 	mux.Handle(racereport.PhotoPath, raceReportService.PhotoHandler())
 	mux.Handle(user.AvatarPath, userService.AvatarHandler())
 	mux.Handle(geosvc.SlopeTilePath, geoService.SlopeTileHandler())
+	mux.Handle(geosvc.AspectTilePath, geoService.AspectTileHandler())
+	mux.Handle(geosvc.BelowTilePath, geoService.BelowTileHandler())
+	mux.Handle(geosvc.ExposureTilePath, geoService.ExposureTileHandler())
 	mux.Handle(lactatesvc.WorkoutPath, lactateService.WorkoutHandler())
 	mux.Handle(trip.ProfilePath, raceReportService.PageHandler(false, tripService.PageHandler(false)))
 

@@ -12,6 +12,7 @@ import WorkoutDialog from "@components/plans/workout-dialog";
 import { Goal, RouteCard } from "@components/plans/workout-goal";
 import WorkoutShareCard from "@components/plans/workout-share";
 import { WeatherForecast } from "@components/plans/workout-weather";
+import SkiTourPlan from "@components/ski/ski-tour-plan";
 import StrengthWorkoutView from "@components/strength/strength-workout";
 import Card from "@components/ui/card";
 import QueryError from "@components/ui/query-error";
@@ -35,6 +36,7 @@ import {
 import type { Workout } from "gen/plans/v1/plans_pb";
 import { TrainingPlanService, WorkoutType } from "gen/plans/v1/plans_pb";
 import { getRoute } from "gen/routes/v1/routes-RouteService_connectquery";
+import type { Route } from "gen/routes/v1/routes_pb";
 import { addDays, today } from "helpers/dates";
 import { formatDate } from "helpers/format";
 import { styleOfWorkout } from "helpers/labels";
@@ -188,6 +190,44 @@ const WeatherCard: React.FC<{ workout: Workout }> = ({ workout }) => {
   );
 };
 
+interface SkiTourLayoutProps {
+  workout: Workout;
+  route: Route | undefined;
+}
+
+/**
+ * SkiTourLayout lays a ski tour's page out for planning it: the planner
+ * across the page, then the goal, how the gear felt and sharing.
+ */
+const SkiTourLayout: React.FC<SkiTourLayoutProps> = ({ workout, route }) => {
+  // The same query as the gear feedback's, so it's fetched once.
+  const weather = useQuery(
+    getWorkoutWeather,
+    { workoutId: workout.id },
+    { retry: false, staleTime: WEATHER_STALE_MS }
+  );
+  return (
+    <>
+      <SkiTourPlan
+        workout={workout}
+        route={route}
+        weather={weather.data?.weather}
+        weatherPending={weather.isPending}
+        weatherError={weather.isError}
+      />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <Goal workout={workout} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          {workout.date <= today() && <GearFeedback workout={workout} />}
+          <WorkoutShareCard workout={workout} />
+        </div>
+      </div>
+    </>
+  );
+};
+
 /**
  * WorkoutPage shows a planned workout, at /workouts/<id>: its goal, route
  * and the weather to expect. It's edited in a dialog.
@@ -289,7 +329,9 @@ const WorkoutPage: React.FC = () => {
   const lactateTest =
     workout.details.case === "run" && workout.details.value.lactateTest;
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4">
+    <div
+      className={`mx-auto flex w-full flex-col gap-4 ${isSkiTour(workout) ? "max-w-[100rem]" : "max-w-6xl"}`}
+    >
       <Link
         to={planPath}
         className="inline-flex items-center gap-1 self-start text-sm text-gray-600 hover:text-gray-900"
@@ -361,84 +403,88 @@ const WorkoutPage: React.FC = () => {
           Edit
         </button>
       </header>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-        <div className="flex min-w-0 flex-col gap-4">
-          {/* A lactate test climbs past the threshold on purpose. */}
-          <Goal
-            workout={workout}
-            threshold={lactateTest ? undefined : threshold}
-          />
-          {lactateTest && <WorkoutLactateTest workout={workout} />}
-          {workout.details.case === "run" &&
-            workout.details.value.fueling !== undefined && (
-              <RunFuelingCard
+      {isSkiTour(workout) ? (
+        <SkiTourLayout workout={workout} route={route.data?.route} />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+          <div className="flex min-w-0 flex-col gap-4">
+            {/* A lactate test climbs past the threshold on purpose. */}
+            <Goal
+              workout={workout}
+              threshold={lactateTest ? undefined : threshold}
+            />
+            {lactateTest && <WorkoutLactateTest workout={workout} />}
+            {workout.details.case === "run" &&
+              workout.details.value.fueling !== undefined && (
+                <RunFuelingCard
+                  workout={workout}
+                  fueling={workout.details.value.fueling}
+                />
+              )}
+            {workout.details.case === "run" &&
+              workout.details.value.blocks.length > 0 && (
+                <RunSteps
+                  blocks={workout.details.value.blocks}
+                  pending={saveBlocks.isPending}
+                  error={saveBlocks.error}
+                  onChange={(blocks) => {
+                    saveBlocks.mutate({
+                      updateMask: { paths: ["run.blocks"] },
+                      workout: {
+                        details: { case: "run", value: { blocks } },
+                        id: workout.id,
+                      },
+                    });
+                  }}
+                />
+              )}
+            {workout.details.case === "recovery" && (
+              <RecoveryWorkoutView
                 workout={workout}
-                fueling={workout.details.value.fueling}
+                recovery={workout.details.value}
               />
             )}
-          {workout.details.case === "run" &&
-            workout.details.value.blocks.length > 0 && (
-              <RunSteps
-                blocks={workout.details.value.blocks}
-                pending={saveBlocks.isPending}
-                error={saveBlocks.error}
-                onChange={(blocks) => {
-                  saveBlocks.mutate({
-                    updateMask: { paths: ["run.blocks"] },
-                    workout: {
-                      details: { case: "run", value: { blocks } },
-                      id: workout.id,
-                    },
-                  });
-                }}
+            {workout.details.case === "strength" && (
+              <StrengthWorkoutView
+                workout={workout}
+                strength={workout.details.value}
+                exercises={library}
               />
             )}
-          {workout.details.case === "recovery" && (
-            <RecoveryWorkoutView
-              workout={workout}
-              recovery={workout.details.value}
-            />
-          )}
-          {workout.details.case === "strength" && (
-            <StrengthWorkoutView
-              workout={workout}
-              strength={workout.details.value}
-              exercises={library}
-            />
-          )}
-          {route.data?.route !== undefined && (
-            <RouteCard
-              name={route.data.route.name}
-              points={route.data.route.points}
-              stats={route.data.route.stats}
-              link={`/routes/${route.data.route.id}`}
-              fitKey={route.data.route.id}
-            />
-          )}
-          {routeId === "" && outdoors(workout) && (
-            <Card title="Route">
-              <p className="text-sm text-gray-600">
-                No route yet.{" "}
-                <Link
-                  to={`/routes/new?workout=${workout.id}`}
-                  className={linkClass}
-                >
-                  Design a route
-                </Link>{" "}
-                for the weather where you&apos;ll run.
-              </p>
-            </Card>
-          )}
+            {route.data?.route !== undefined && (
+              <RouteCard
+                name={route.data.route.name}
+                points={route.data.route.points}
+                stats={route.data.route.stats}
+                link={`/routes/${route.data.route.id}`}
+                fitKey={route.data.route.id}
+              />
+            )}
+            {routeId === "" && outdoors(workout) && (
+              <Card title="Route">
+                <p className="text-sm text-gray-600">
+                  No route yet.{" "}
+                  <Link
+                    to={`/routes/new?workout=${workout.id}`}
+                    className={linkClass}
+                  >
+                    Design a route
+                  </Link>{" "}
+                  for the weather where you&apos;ll run.
+                </p>
+              </Card>
+            )}
+          </div>
+          <div className="flex min-w-0 flex-col gap-4">
+            {/* Once a run or tour has started, how the gear felt. */}
+            {dressed(workout) && workout.date <= today() && (
+              <GearFeedback workout={workout} />
+            )}
+            <WeatherCard workout={workout} />
+            <WorkoutShareCard workout={workout} />
+          </div>
         </div>
-        <div className="flex min-w-0 flex-col gap-4">
-          {/* Once a run or tour has started, how the gear felt. */}
-          {dressed(workout) && workout.date <= today() && (
-            <GearFeedback workout={workout} />
-          )}
-          <WeatherCard workout={workout} />
-          <WorkoutShareCard workout={workout} />
-        </div>
-      </div>
+      )}
       {editing && plan.data?.plan !== undefined && (
         <WorkoutDialog
           planId={workout.planId}

@@ -219,14 +219,30 @@ func (s *Service) SetGearFeedback(ctx context.Context, req *plansv1.SetGearFeedb
 }
 
 func gearAdviceToProto(a plans.GearAdvice) *plansv1.GearAdvice {
-	items := func(items []plans.GearItem) []*plansv1.GearItem {
-		result := make([]*plansv1.GearItem, len(items))
-		for i, item := range items {
-			result[i] = plansv1.GearItem_builder{Gear: gearToProto(item.Gear), Reason: item.Reason, Missing: item.Missing}.Build()
+	return plansv1.GearAdvice_builder{Basis: a.Basis, Wear: gearItemsToProto(a.Wear), Carry: gearItemsToProto(a.Carry)}.Build()
+}
+
+func gearItemsToProto(items []plans.GearItem) []*plansv1.GearItem {
+	result := make([]*plansv1.GearItem, len(items))
+	for i, item := range items {
+		result[i] = plansv1.GearItem_builder{Gear: gearToProto(item.Gear), Reason: item.Reason, Missing: item.Missing}.Build()
+	}
+	return result
+}
+
+// gearAdviceFromProto converts advice back, for splitting a ski tour's into
+// its phases once the weather up high is known.
+func gearAdviceFromProto(a *plansv1.GearAdvice) plans.GearAdvice {
+	items := func(items []*plansv1.GearItem) []plans.GearItem {
+		result := make([]plans.GearItem, 0, len(items))
+		for _, item := range items {
+			if g, ok := gearFromProto(item.GetGear()); ok {
+				result = append(result, plans.GearItem{Gear: g, Reason: item.GetReason(), Missing: item.GetMissing()})
+			}
 		}
 		return result
 	}
-	return plansv1.GearAdvice_builder{Basis: a.Basis, Wear: items(a.Wear), Carry: items(a.Carry)}.Build()
+	return plans.GearAdvice{Basis: a.GetBasis(), Wear: items(a.GetWear()), Carry: items(a.GetCarry())}
 }
 
 // pavedShare is the share of a route on paved roads and paths, from which

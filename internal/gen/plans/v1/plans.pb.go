@@ -6557,6 +6557,9 @@ type HighPointWeather struct {
 	xxx_hidden_Day             *DayWeather            `protobuf:"bytes,3,opt,name=day,proto3"`
 	xxx_hidden_Workout         *DayWeather            `protobuf:"bytes,4,opt,name=workout,proto3"`
 	xxx_hidden_Hours           *[]*HourWeather        `protobuf:"bytes,5,rep,name=hours,proto3"`
+	xxx_hidden_SnowLineMeters  float64                `protobuf:"fixed64,6,opt,name=snow_line_meters,json=snowLineMeters,proto3,oneof"`
+	XXX_raceDetectHookData     protoimpl.RaceDetectHookData
+	XXX_presence               [1]uint32
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
@@ -6623,6 +6626,13 @@ func (x *HighPointWeather) GetHours() []*HourWeather {
 	return nil
 }
 
+func (x *HighPointWeather) GetSnowLineMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_SnowLineMeters
+	}
+	return 0
+}
+
 func (x *HighPointWeather) SetLocation(v *v1.LatLng) {
 	x.xxx_hidden_Location = v
 }
@@ -6641,6 +6651,11 @@ func (x *HighPointWeather) SetWorkout(v *DayWeather) {
 
 func (x *HighPointWeather) SetHours(v []*HourWeather) {
 	x.xxx_hidden_Hours = &v
+}
+
+func (x *HighPointWeather) SetSnowLineMeters(v float64) {
+	x.xxx_hidden_SnowLineMeters = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
 }
 
 func (x *HighPointWeather) HasLocation() bool {
@@ -6664,6 +6679,13 @@ func (x *HighPointWeather) HasWorkout() bool {
 	return x.xxx_hidden_Workout != nil
 }
 
+func (x *HighPointWeather) HasSnowLineMeters() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
+}
+
 func (x *HighPointWeather) ClearLocation() {
 	x.xxx_hidden_Location = nil
 }
@@ -6674,6 +6696,11 @@ func (x *HighPointWeather) ClearDay() {
 
 func (x *HighPointWeather) ClearWorkout() {
 	x.xxx_hidden_Workout = nil
+}
+
+func (x *HighPointWeather) ClearSnowLineMeters() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
+	x.xxx_hidden_SnowLineMeters = 0
 }
 
 type HighPointWeather_builder struct {
@@ -6691,6 +6718,13 @@ type HighPointWeather_builder struct {
 	// The forecast there for each hour of WorkoutWeather.hours. Only set by
 	// GetWorkoutWeather.
 	Hours []*HourWeather
+	// The estimated snow line: the elevation in meters from which the
+	// modeled snow is 30 cm deep, enough to skin on, from the depths at the
+	// start and here, taken to deepen evenly with elevation. 0 if the snow
+	// is that deep at the start already, and unset if it isn't even here.
+	// The model's grid is kilometers wide, so check it against stations and
+	// trip reports.
+	SnowLineMeters *float64
 }
 
 func (b0 HighPointWeather_builder) Build() *HighPointWeather {
@@ -6702,6 +6736,10 @@ func (b0 HighPointWeather_builder) Build() *HighPointWeather {
 	x.xxx_hidden_Day = b.Day
 	x.xxx_hidden_Workout = b.Workout
 	x.xxx_hidden_Hours = &b.Hours
+	if b.SnowLineMeters != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
+		x.xxx_hidden_SnowLineMeters = *b.SnowLineMeters
+	}
 	return m0
 }
 
@@ -9396,13 +9434,15 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	"\x0ftouring_verdict\x18\r \x01(\v2\x16.geo.v1.TouringVerdictR\x0etouringVerdict\x12(\n" +
 	"\x04gear\x18\x0e \x01(\v2\x14.plans.v1.GearAdviceR\x04gear\x129\n" +
 	"\n" +
-	"high_point\x18\x0f \x01(\v2\x1a.plans.v1.HighPointWeatherR\thighPoint\"\xee\x01\n" +
+	"high_point\x18\x0f \x01(\v2\x1a.plans.v1.HighPointWeatherR\thighPoint\"\xb2\x02\n" +
 	"\x10HighPointWeather\x12*\n" +
 	"\blocation\x18\x01 \x01(\v2\x0e.geo.v1.LatLngR\blocation\x12)\n" +
 	"\x10elevation_meters\x18\x02 \x01(\x01R\x0felevationMeters\x12&\n" +
 	"\x03day\x18\x03 \x01(\v2\x14.plans.v1.DayWeatherR\x03day\x12.\n" +
 	"\aworkout\x18\x04 \x01(\v2\x14.plans.v1.DayWeatherR\aworkout\x12+\n" +
-	"\x05hours\x18\x05 \x03(\v2\x15.plans.v1.HourWeatherR\x05hours\"\xae\x02\n" +
+	"\x05hours\x18\x05 \x03(\v2\x15.plans.v1.HourWeatherR\x05hours\x12-\n" +
+	"\x10snow_line_meters\x18\x06 \x01(\x01H\x00R\x0esnowLineMeters\x88\x01\x01B\x13\n" +
+	"\x11_snow_line_meters\"\xae\x02\n" +
 	"\x0eWeatherWarning\x120\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1c.plans.v1.WeatherWarningKindR\x04kind\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12+\n" +
@@ -9944,6 +9984,7 @@ func file_plans_v1_plans_proto_init() {
 	}
 	file_plans_v1_plans_proto_msgTypes[15].OneofWrappers = []any{}
 	file_plans_v1_plans_proto_msgTypes[17].OneofWrappers = []any{}
+	file_plans_v1_plans_proto_msgTypes[42].OneofWrappers = []any{}
 	file_plans_v1_plans_proto_msgTypes[48].OneofWrappers = []any{}
 	file_plans_v1_plans_proto_msgTypes[53].OneofWrappers = []any{}
 	type x struct{}

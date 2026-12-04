@@ -98,6 +98,10 @@ func TestSkiTourWeather(t *testing.T) {
 		!strings.Contains(warning.GetMessage(), "120 cm deep at the high point (1600 m)") {
 		t.Errorf("got thin snow warning %v, want 25 cm at the start and 120 cm at the summit", warning)
 	}
+	// The snow line is between the start's 25 cm and the summit's 120.
+	if line := high.GetSnowLineMeters(); !high.HasSnowLineMeters() || line <= 0 || line >= 1600 {
+		t.Errorf("got snow line %v (set %v), want between the start and the summit", line, high.HasSnowLineMeters())
+	}
 	// The 35 cm of new snow at the summit is over the user's limit, though
 	// the start only had 12.
 	if got := tour.GetTouringVerdict(); got.GetLevel() != geov1.TouringVerdictLevel_TOURING_VERDICT_LEVEL_NO_GO {
@@ -123,5 +127,11 @@ func TestSkiTourWeather(t *testing.T) {
 	}
 	if hours := got.GetWeather().GetHighPoint().GetHours(); len(hours) != len(got.GetWeather().GetHours()) || len(hours) == 0 {
 		t.Errorf("got %d hours at the summit, want %d as at the start", len(hours), len(got.GetWeather().GetHours()))
+	}
+	// The gear is split into the phases of the day, dressed for the summit
+	// on top.
+	if phases := got.GetWeather().GetGear().GetPhases(); len(phases) != 3 || phases[0].GetName() != "Ascent" ||
+		!strings.Contains(phases[1].GetConditions(), "at 1600 m") || len(phases[2].GetLayers()) == 0 {
+		t.Errorf("got gear phases %v, want the ascent, transitions at 1600 m and descents", phases)
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/bs-tools/trailrunn.ing/internal/authn"
+	"github.com/bs-tools/trailrunn.ing/internal/geo"
 	"github.com/bs-tools/trailrunn.ing/internal/slope"
 )
 
@@ -28,10 +29,94 @@ const (
 // slopeRenders limits the slope tiles rendering at once.
 var slopeRenders = make(chan struct{}, maxSlopeRenders)
 
+// The paths of the other terrain tiles, rendered from the elevation model
+// like slope angles:
+//
+//   - /tiles/aspect/{aspects}/{z}/{x}/{y}.png shades slopes by the direction
+//     they face, only those of the aspects, like "N-NE-E", or "all".
+//   - /tiles/below/{meters}/{z}/{x}/{y}.png shades terrain below an
+//     elevation, like the snow line or the freezing level.
+//   - /tiles/exposure/{z}/{x}/{y}.png shades terrain by its estimated
+//     exposure to avalanches.
+const (
+	AspectTilePath   = "/tiles/aspect/"
+	BelowTilePath    = "/tiles/below/"
+	ExposureTilePath = "/tiles/exposure/"
+)
+
 // SlopeTileHandler serves slope angle tiles for signed in users, rendered
 // from the elevation model. Tiles outside the zoom levels slope renders at
 // aren't found, so maps show nothing there.
 func (s *Service) SlopeTileHandler() http.Handler {
+	return s.terrainTileHandler(SlopeTilePath, "/tiles/slope/{z}/{x}/{y}.png",
+		func(string) (terrainRenderer, error) {
+			return terrainRenderer{points: slope.GridPoints, render: slope.Render}, nil
+		})
+}
+
+// AspectTileHandler serves aspect tiles for signed in users.
+func (s *Service) AspectTileHandler() http.Handler {
+	return s.terrainTileHandler(AspectTilePath, "/tiles/aspect/{aspects}/{z}/{x}/{y}.png, with aspects like N-NE-E or all",
+		func(param string) (terrainRenderer, error) {
+			set, err := slope.ParseAspects(param)
+			if err != nil {
+				return terrainRenderer{}, err
+			}
+			return terrainRenderer{points: slope.GridPoints, render: func(z, x, y int, e []float64) ([]byte, error) {
+				return slope.RenderAspect(z, x, y, e, set)
+			}}, nil
+		})
+}
+
+// maxBelowMeters bounds the elevations terrain can be shaded below, above
+// the highest mountains.
+const maxBelowMeters = 9000
+
+// BelowTileHandler serves tiles shading the terrain below an elevation, for
+// signed in users.
+func (s *Service) BelowTileHandler() http.Handler {
+	return s.terrainTileHandler(BelowTilePath, "/tiles/below/{meters}/{z}/{x}/{y}.png",
+		func(param string) (terrainRenderer, error) {
+			meters, err := strconv.Atoi(param)
+			if err != nil || meters < 0 || meters > maxBelowMeters {
+				return terrainRenderer{}, fmt.Errorf("the elevation must be whole meters from 0 to %d, got %q", maxBelowMeters, param)
+			}
+			return terrainRenderer{points: slope.GridPoints, render: func(z, x, y int, e []float64) ([]byte, error) {
+				return slope.RenderBelow(z, x, y, e, float64(meters))
+			}}, nil
+		})
+}
+
+// ExposureTileHandler serves tiles of the estimated exposure to avalanches,
+// for signed in users.
+func (s *Service) ExposureTileHandler() http.Handler {
+	return s.terrainTileHandler(ExposureTilePath, "/tiles/exposure/{z}/{x}/{y}.png",
+		func(string) (terrainRenderer, error) {
+			return terrainRenderer{points: slope.ExposurePoints, render: slope.RenderExposure}, nil
+		})
+}
+
+// terrainRenderer renders a kind of terrain tile: the points to look up the
+// elevations of, and the rendering from them.
+type terrainRenderer struct {
+	points func(z, x, y int) []geo.Point
+	render func(z, x, y int, elevations []float64) ([]byte, error)
+}
+
+// terrainTileHandler serves the terrain tiles under prefix, rendered from
+// the elevation model. If usage names a parameter before {z}, the path's
+// first part is passed to renderer, which reports an error for an invalid
+// one. Tiles outside the zoom levels terrain renders at aren't found, so
+// maps show nothing there.
+func (s *Service) terrainTileHandler(prefix, usage string, renderer func(param string) (terrainRenderer, error)) http.Handler {
+	hasParam := !strings.HasPrefix(strings.TrimPrefix(usage, prefix), "{z}")
+	notFound := func(w http.ResponseWriter, detail string) {
+		msg := fmt.Sprintf("tiles are %s at zooms %d to %d", usage, slope.MinZoom, slope.MaxZoom)
+		if detail != "" {
+			msg = detail + "; " + msg
+		}
+		http.Error(w, msg, http.StatusNotFound)
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -40,12 +125,27 @@ func (s *Service) SlopeTileHandler() http.Handler {
 		// Rendering costs the server's time, so it isn't offered to
 		// anyone on the internet.
 		if _, ok := authn.GetUserID(r.Context()); !ok {
-			http.Error(w, "sign in to see slope angles", http.StatusUnauthorized)
+			http.Error(w, "sign in to see terrain tiles", http.StatusUnauthorized)
 			return
 		}
-		z, x, y, err := parseTile(strings.TrimPrefix(r.URL.Path, SlopeTilePath))
+		path := strings.TrimPrefix(r.URL.Path, prefix)
+		param := ""
+		if hasParam {
+			var ok bool
+			param, path, ok = strings.Cut(path, "/")
+			if !ok {
+				notFound(w, "")
+				return
+			}
+		}
+		z, x, y, err := parseTile(path)
 		if err != nil || !slope.ValidTile(z, x, y) {
-			http.Error(w, fmt.Sprintf("slope tiles are /tiles/slope/{z}/{x}/{y}.png at zooms %d to %d", slope.MinZoom, slope.MaxZoom), http.StatusNotFound)
+			notFound(w, "")
+			return
+		}
+		tr, err := renderer(param)
+		if err != nil {
+			notFound(w, err.Error())
 			return
 		}
 		select {
@@ -54,19 +154,19 @@ func (s *Service) SlopeTileHandler() http.Handler {
 		case <-r.Context().Done():
 			return
 		}
-		elevations, err := s.mapData.Elevations(r.Context(), slope.GridPoints(z, x, y))
+		elevations, err := s.mapData.Elevations(r.Context(), tr.points(z, x, y))
 		if err != nil {
 			if r.Context().Err() != nil {
 				return
 			}
-			s.report.Report(r.Context(), "Failed to look up the elevations of a slope tile", err,
-				slog.Int("z", z), slog.Int("x", x), slog.Int("y", y))
+			s.report.Report(r.Context(), "Failed to look up the elevations of a terrain tile", err,
+				slog.String("path", r.URL.Path))
 			http.Error(w, "the elevation data is unavailable, try again later", http.StatusServiceUnavailable)
 			return
 		}
-		data, err := slope.Render(z, x, y, elevations)
+		data, err := tr.render(z, x, y, elevations)
 		if err != nil {
-			s.report.Report(r.Context(), "Failed to render a slope tile", err)
+			s.report.Report(r.Context(), "Failed to render a terrain tile", err, slog.String("path", r.URL.Path))
 			http.Error(w, "failed to render the tile", http.StatusInternalServerError)
 			return
 		}

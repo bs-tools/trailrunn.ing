@@ -179,8 +179,10 @@ type Client struct {
 	client  *http.Client
 	nowFn   func() time.Time
 
-	mu    sync.Mutex
-	cache map[cacheKey]cacheEntry
+	mu      sync.Mutex
+	cache   map[cacheKey]cacheEntry
+	reports map[reportsKey]reportsEntry
+	details map[string]detailsEntry
 }
 
 type cacheKey struct{ lat, lng int }
@@ -198,6 +200,8 @@ func New(baseURL string, client *http.Client) *Client {
 		client:  client,
 		nowFn:   time.Now,
 		cache:   make(map[cacheKey]cacheEntry),
+		reports: make(map[reportsKey]reportsEntry),
+		details: make(map[string]detailsEntry),
 	}
 }
 

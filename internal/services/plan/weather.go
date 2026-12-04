@@ -258,7 +258,10 @@ func (s *Service) workoutWeather(ctx context.Context, userID pgtype.UUID, workou
 			if len(during) == 0 {
 				tour.hours = daytime
 			}
-			tour.highPoint, tour.climbs = highPoint(paths[w.RouteID])
+			if path := paths[w.RouteID]; len(path) > 0 {
+				tour.highPoint, tour.climbs = highPoint(path)
+				tour.startMeters = path[0].Ele
+			}
 			tours = append(tours, tour)
 		}
 		result = append(result, &b)
@@ -306,6 +309,8 @@ type skiTour struct {
 	// gets a forecast of its own. False for tours without a route.
 	highPoint geo.Point
 	climbs    bool
+	// The elevation of the route's start in meters, with highPoint.
+	startMeters float64
 }
 
 // minHighPointClimbMeters is how far a ski tour's route must climb above
@@ -412,6 +417,9 @@ func (s *Service) addSkiTourForecasts(ctx context.Context, userID pgtype.UUID, t
 			conditions.MaxFreezingLevelMeters = max(conditions.MaxFreezingLevelMeters, up.MaxFreezingLevelMeters)
 			conditions.SnowfallPast72HoursCM = max(conditions.SnowfallPast72HoursCM, up.SnowfallPast72HoursCM)
 		}
+		if b.Gear != nil {
+			addGearPhases(b.Gear, tour, high)
+		}
 		if warning := thinSnowWarning(tour, high); warning != nil {
 			b.Warnings = append(b.Warnings, warning)
 		}
@@ -420,6 +428,44 @@ func (s *Service) addSkiTourForecasts(ctx context.Context, userID pgtype.UUID, t
 		}
 	}
 	return nil
+}
+
+// addGearPhases adds what to have on in each phase of a ski tour to its
+// gear advice, from the weather of its hours at the start, and at the
+// high point, if it has a forecast there.
+func addGearPhases(gear *plansv1.GearAdvice, tour skiTour, high []mapdata.Weather) {
+	start := phaseWeather(tour.hours)
+	top := start
+	if len(high) > 0 {
+		top = phaseWeather(high)
+		top.ElevationMeters = tour.highPoint.Ele
+	}
+	advice := gearAdviceFromProto(gear)
+	var phases []*plansv1.GearPhase
+	for _, p := range plans.SkiTourPhases(advice, tour.workout.Gear, start, top) {
+		phases = append(phases, plansv1.GearPhase_builder{
+			Name:       p.Name,
+			Conditions: p.Conditions,
+			Layers:     gearItemsToProto(p.Layers),
+		}.Build())
+	}
+	gear.SetPhases(phases)
+}
+
+// phaseWeather summarizes hours of the forecast for dressing a phase of a
+// ski tour.
+func phaseWeather(hours []mapdata.Weather) plans.PhaseWeather {
+	w := plans.PhaseWeather{MinApparentCelsius: math.Inf(1)}
+	for _, h := range hours {
+		w.MinApparentCelsius = math.Min(w.MinApparentCelsius, h.ApparentTemperature)
+		w.MaxGustsKMH = math.Max(w.MaxGustsKMH, h.WindGustsKMH)
+		w.Precipitation = w.Precipitation || h.SnowfallCM >= 1 ||
+			h.PrecipitationProbability >= rainLikelyPercent || h.PrecipitationMM >= rainLikelyMM
+	}
+	if math.IsInf(w.MinApparentCelsius, 1) {
+		w.MinApparentCelsius = 0
+	}
+	return w
 }
 
 // highPointWeather returns the weather at a ski tour's high point from the
@@ -450,10 +496,30 @@ func highPointWeather(tour skiTour, hours []mapdata.Weather) (*plansv1.HighPoint
 			}
 		}
 	}
-	if len(during) == 0 {
-		return b.Build(), daytime
+	tourHours := during
+	if len(tourHours) == 0 {
+		tourHours = daytime
 	}
-	return b.Build(), during
+	if len(tour.hours) > 0 {
+		b.SnowLineMeters = snowLine(tour.hours[0].SnowDepthMeters*100, tour.startMeters, tourHours[0].SnowDepthMeters*100, tour.highPoint.Ele)
+	}
+	return b.Build(), tourHours
+}
+
+// snowLine estimates the elevation from which the snow is thinSnowCM deep,
+// from its depth at the start of a tour and at its high point, taken to
+// deepen evenly with elevation between them. It returns 0 if the snow is
+// that deep at the start, and nil if it isn't even at the high point.
+func snowLine(startCM, startMeters, highCM, highMeters float64) *float64 {
+	var meters float64
+	switch {
+	case startCM >= thinSnowCM:
+	case highCM < thinSnowCM || highCM <= startCM:
+		return nil
+	default:
+		meters = startMeters + (highMeters-startMeters)*(thinSnowCM-startCM)/(highCM-startCM)
+	}
+	return &meters
 }
 
 // thinSnowWarning warns that the snow at the start of a ski tour is too

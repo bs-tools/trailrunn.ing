@@ -3289,6 +3289,1159 @@ func (b0 TouringVerdict_builder) Build() *TouringVerdict {
 	return m0
 }
 
+type ListWeatherStationsRequest struct {
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Location     *LatLng                `protobuf:"bytes,1,opt,name=location,proto3"`
+	xxx_hidden_RadiusMeters float64                `protobuf:"fixed64,2,opt,name=radius_meters,json=radiusMeters,proto3"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *ListWeatherStationsRequest) Reset() {
+	*x = ListWeatherStationsRequest{}
+	mi := &file_geo_v1_geo_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListWeatherStationsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListWeatherStationsRequest) ProtoMessage() {}
+
+func (x *ListWeatherStationsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_geo_v1_geo_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListWeatherStationsRequest) GetLocation() *LatLng {
+	if x != nil {
+		return x.xxx_hidden_Location
+	}
+	return nil
+}
+
+func (x *ListWeatherStationsRequest) GetRadiusMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_RadiusMeters
+	}
+	return 0
+}
+
+func (x *ListWeatherStationsRequest) SetLocation(v *LatLng) {
+	x.xxx_hidden_Location = v
+}
+
+func (x *ListWeatherStationsRequest) SetRadiusMeters(v float64) {
+	x.xxx_hidden_RadiusMeters = v
+}
+
+func (x *ListWeatherStationsRequest) HasLocation() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Location != nil
+}
+
+func (x *ListWeatherStationsRequest) ClearLocation() {
+	x.xxx_hidden_Location = nil
+}
+
+type ListWeatherStationsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The point to find stations and webcams near.
+	Location *LatLng
+	// How far from the point to look, in meters. 0 means 30 km; maximum
+	// 100 km.
+	RadiusMeters float64
+}
+
+func (b0 ListWeatherStationsRequest_builder) Build() *ListWeatherStationsRequest {
+	m0 := &ListWeatherStationsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Location = b.Location
+	x.xxx_hidden_RadiusMeters = b.RadiusMeters
+	return m0
+}
+
+type ListWeatherStationsResponse struct {
+	state               protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Stations *[]*WeatherStation     `protobuf:"bytes,1,rep,name=stations,proto3"`
+	xxx_hidden_Webcams  *[]*Webcam             `protobuf:"bytes,2,rep,name=webcams,proto3"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *ListWeatherStationsResponse) Reset() {
+	*x = ListWeatherStationsResponse{}
+	mi := &file_geo_v1_geo_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListWeatherStationsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListWeatherStationsResponse) ProtoMessage() {}
+
+func (x *ListWeatherStationsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_geo_v1_geo_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListWeatherStationsResponse) GetStations() []*WeatherStation {
+	if x != nil {
+		if x.xxx_hidden_Stations != nil {
+			return *x.xxx_hidden_Stations
+		}
+	}
+	return nil
+}
+
+func (x *ListWeatherStationsResponse) GetWebcams() []*Webcam {
+	if x != nil {
+		if x.xxx_hidden_Webcams != nil {
+			return *x.xxx_hidden_Webcams
+		}
+	}
+	return nil
+}
+
+func (x *ListWeatherStationsResponse) SetStations(v []*WeatherStation) {
+	x.xxx_hidden_Stations = &v
+}
+
+func (x *ListWeatherStationsResponse) SetWebcams(v []*Webcam) {
+	x.xxx_hidden_Webcams = &v
+}
+
+type ListWeatherStationsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The stations within the radius, the nearest first.
+	Stations []*WeatherStation
+	// The webcams and station pages within the radius, the nearest first.
+	Webcams []*Webcam
+}
+
+func (b0 ListWeatherStationsResponse_builder) Build() *ListWeatherStationsResponse {
+	m0 := &ListWeatherStationsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Stations = &b.Stations
+	x.xxx_hidden_Webcams = &b.Webcams
+	return m0
+}
+
+// A weather station's latest readings. A reading the station doesn't
+// measure, or didn't send, is unset.
+type WeatherStation struct {
+	state                                protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name                      string                 `protobuf:"bytes,1,opt,name=name,proto3"`
+	xxx_hidden_Source                    string                 `protobuf:"bytes,2,opt,name=source,proto3"`
+	xxx_hidden_Url                       string                 `protobuf:"bytes,3,opt,name=url,proto3"`
+	xxx_hidden_Location                  *LatLng                `protobuf:"bytes,4,opt,name=location,proto3"`
+	xxx_hidden_ElevationMeters           float64                `protobuf:"fixed64,5,opt,name=elevation_meters,json=elevationMeters,proto3"`
+	xxx_hidden_DistanceMeters            float64                `protobuf:"fixed64,6,opt,name=distance_meters,json=distanceMeters,proto3"`
+	xxx_hidden_ObserveTime               *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=observe_time,json=observeTime,proto3"`
+	xxx_hidden_SnowDepthCm               float64                `protobuf:"fixed64,8,opt,name=snow_depth_cm,json=snowDepthCm,proto3,oneof"`
+	xxx_hidden_SnowChange_24HoursCm      float64                `protobuf:"fixed64,9,opt,name=snow_change_24_hours_cm,json=snowChange24HoursCm,proto3,oneof"`
+	xxx_hidden_SnowChange_7DaysCm        float64                `protobuf:"fixed64,10,opt,name=snow_change_7_days_cm,json=snowChange7DaysCm,proto3,oneof"`
+	xxx_hidden_AirTemperatureCelsius     float64                `protobuf:"fixed64,11,opt,name=air_temperature_celsius,json=airTemperatureCelsius,proto3,oneof"`
+	xxx_hidden_SurfaceTemperatureCelsius float64                `protobuf:"fixed64,12,opt,name=surface_temperature_celsius,json=surfaceTemperatureCelsius,proto3,oneof"`
+	xxx_hidden_WindSpeedKmh              float64                `protobuf:"fixed64,13,opt,name=wind_speed_kmh,json=windSpeedKmh,proto3,oneof"`
+	xxx_hidden_WindDirectionDegrees      int32                  `protobuf:"varint,14,opt,name=wind_direction_degrees,json=windDirectionDegrees,proto3,oneof"`
+	XXX_raceDetectHookData               protoimpl.RaceDetectHookData
+	XXX_presence                         [1]uint32
+	unknownFields                        protoimpl.UnknownFields
+	sizeCache                            protoimpl.SizeCache
+}
+
+func (x *WeatherStation) Reset() {
+	*x = WeatherStation{}
+	mi := &file_geo_v1_geo_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WeatherStation) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WeatherStation) ProtoMessage() {}
+
+func (x *WeatherStation) ProtoReflect() protoreflect.Message {
+	mi := &file_geo_v1_geo_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *WeatherStation) GetName() string {
+	if x != nil {
+		return x.xxx_hidden_Name
+	}
+	return ""
+}
+
+func (x *WeatherStation) GetSource() string {
+	if x != nil {
+		return x.xxx_hidden_Source
+	}
+	return ""
+}
+
+func (x *WeatherStation) GetUrl() string {
+	if x != nil {
+		return x.xxx_hidden_Url
+	}
+	return ""
+}
+
+func (x *WeatherStation) GetLocation() *LatLng {
+	if x != nil {
+		return x.xxx_hidden_Location
+	}
+	return nil
+}
+
+func (x *WeatherStation) GetElevationMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_ElevationMeters
+	}
+	return 0
+}
+
+func (x *WeatherStation) GetDistanceMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_DistanceMeters
+	}
+	return 0
+}
+
+func (x *WeatherStation) GetObserveTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_ObserveTime
+	}
+	return nil
+}
+
+func (x *WeatherStation) GetSnowDepthCm() float64 {
+	if x != nil {
+		return x.xxx_hidden_SnowDepthCm
+	}
+	return 0
+}
+
+func (x *WeatherStation) GetSnowChange_24HoursCm() float64 {
+	if x != nil {
+		return x.xxx_hidden_SnowChange_24HoursCm
+	}
+	return 0
+}
+
+func (x *WeatherStation) GetSnowChange_7DaysCm() float64 {
+	if x != nil {
+		return x.xxx_hidden_SnowChange_7DaysCm
+	}
+	return 0
+}
+
+func (x *WeatherStation) GetAirTemperatureCelsius() float64 {
+	if x != nil {
+		return x.xxx_hidden_AirTemperatureCelsius
+	}
+	return 0
+}
+
+func (x *WeatherStation) GetSurfaceTemperatureCelsius() float64 {
+	if x != nil {
+		return x.xxx_hidden_SurfaceTemperatureCelsius
+	}
+	return 0
+}
+
+func (x *WeatherStation) GetWindSpeedKmh() float64 {
+	if x != nil {
+		return x.xxx_hidden_WindSpeedKmh
+	}
+	return 0
+}
+
+func (x *WeatherStation) GetWindDirectionDegrees() int32 {
+	if x != nil {
+		return x.xxx_hidden_WindDirectionDegrees
+	}
+	return 0
+}
+
+func (x *WeatherStation) SetName(v string) {
+	x.xxx_hidden_Name = v
+}
+
+func (x *WeatherStation) SetSource(v string) {
+	x.xxx_hidden_Source = v
+}
+
+func (x *WeatherStation) SetUrl(v string) {
+	x.xxx_hidden_Url = v
+}
+
+func (x *WeatherStation) SetLocation(v *LatLng) {
+	x.xxx_hidden_Location = v
+}
+
+func (x *WeatherStation) SetElevationMeters(v float64) {
+	x.xxx_hidden_ElevationMeters = v
+}
+
+func (x *WeatherStation) SetDistanceMeters(v float64) {
+	x.xxx_hidden_DistanceMeters = v
+}
+
+func (x *WeatherStation) SetObserveTime(v *timestamppb.Timestamp) {
+	x.xxx_hidden_ObserveTime = v
+}
+
+func (x *WeatherStation) SetSnowDepthCm(v float64) {
+	x.xxx_hidden_SnowDepthCm = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 14)
+}
+
+func (x *WeatherStation) SetSnowChange_24HoursCm(v float64) {
+	x.xxx_hidden_SnowChange_24HoursCm = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 14)
+}
+
+func (x *WeatherStation) SetSnowChange_7DaysCm(v float64) {
+	x.xxx_hidden_SnowChange_7DaysCm = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 14)
+}
+
+func (x *WeatherStation) SetAirTemperatureCelsius(v float64) {
+	x.xxx_hidden_AirTemperatureCelsius = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 14)
+}
+
+func (x *WeatherStation) SetSurfaceTemperatureCelsius(v float64) {
+	x.xxx_hidden_SurfaceTemperatureCelsius = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 14)
+}
+
+func (x *WeatherStation) SetWindSpeedKmh(v float64) {
+	x.xxx_hidden_WindSpeedKmh = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 14)
+}
+
+func (x *WeatherStation) SetWindDirectionDegrees(v int32) {
+	x.xxx_hidden_WindDirectionDegrees = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 13, 14)
+}
+
+func (x *WeatherStation) HasLocation() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Location != nil
+}
+
+func (x *WeatherStation) HasObserveTime() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_ObserveTime != nil
+}
+
+func (x *WeatherStation) HasSnowDepthCm() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *WeatherStation) HasSnowChange_24HoursCm() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *WeatherStation) HasSnowChange_7DaysCm() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
+func (x *WeatherStation) HasAirTemperatureCelsius() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
+}
+
+func (x *WeatherStation) HasSurfaceTemperatureCelsius() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
+}
+
+func (x *WeatherStation) HasWindSpeedKmh() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
+}
+
+func (x *WeatherStation) HasWindDirectionDegrees() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 13)
+}
+
+func (x *WeatherStation) ClearLocation() {
+	x.xxx_hidden_Location = nil
+}
+
+func (x *WeatherStation) ClearObserveTime() {
+	x.xxx_hidden_ObserveTime = nil
+}
+
+func (x *WeatherStation) ClearSnowDepthCm() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_SnowDepthCm = 0
+}
+
+func (x *WeatherStation) ClearSnowChange_24HoursCm() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_SnowChange_24HoursCm = 0
+}
+
+func (x *WeatherStation) ClearSnowChange_7DaysCm() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_SnowChange_7DaysCm = 0
+}
+
+func (x *WeatherStation) ClearAirTemperatureCelsius() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
+	x.xxx_hidden_AirTemperatureCelsius = 0
+}
+
+func (x *WeatherStation) ClearSurfaceTemperatureCelsius() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
+	x.xxx_hidden_SurfaceTemperatureCelsius = 0
+}
+
+func (x *WeatherStation) ClearWindSpeedKmh() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
+	x.xxx_hidden_WindSpeedKmh = 0
+}
+
+func (x *WeatherStation) ClearWindDirectionDegrees() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 13)
+	x.xxx_hidden_WindDirectionDegrees = 0
+}
+
+type WeatherStation_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The station's name, e.g. "Paul Ridge".
+	Name string
+	// Who runs or publishes the station, e.g. "Snower". Credit them when
+	// showing its readings.
+	Source string
+	// The station's page, to link to.
+	Url string
+	// Where the station is.
+	Location *LatLng
+	// The ground elevation at the station in meters, from the elevation
+	// model.
+	ElevationMeters float64
+	// How far the station is from the point asked about, in meters.
+	DistanceMeters float64
+	// When the readings were taken.
+	ObserveTime *timestamppb.Timestamp
+	// The depth of the snow on the ground in centimeters.
+	SnowDepthCm *float64
+	// How much the snow depth changed in the last 24 hours and 7 days, in
+	// centimeters: new snow if positive, settling or melting if negative.
+	SnowChange_24HoursCm *float64
+	SnowChange_7DaysCm   *float64
+	// The air temperature, and the temperature of the snow's surface, in
+	// degrees Celsius.
+	AirTemperatureCelsius     *float64
+	SurfaceTemperatureCelsius *float64
+	// The wind speed in kilometers per hour, and where it comes from in
+	// degrees clockwise from north.
+	WindSpeedKmh         *float64
+	WindDirectionDegrees *int32
+}
+
+func (b0 WeatherStation_builder) Build() *WeatherStation {
+	m0 := &WeatherStation{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Name = b.Name
+	x.xxx_hidden_Source = b.Source
+	x.xxx_hidden_Url = b.Url
+	x.xxx_hidden_Location = b.Location
+	x.xxx_hidden_ElevationMeters = b.ElevationMeters
+	x.xxx_hidden_DistanceMeters = b.DistanceMeters
+	x.xxx_hidden_ObserveTime = b.ObserveTime
+	if b.SnowDepthCm != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 14)
+		x.xxx_hidden_SnowDepthCm = *b.SnowDepthCm
+	}
+	if b.SnowChange_24HoursCm != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 14)
+		x.xxx_hidden_SnowChange_24HoursCm = *b.SnowChange_24HoursCm
+	}
+	if b.SnowChange_7DaysCm != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 14)
+		x.xxx_hidden_SnowChange_7DaysCm = *b.SnowChange_7DaysCm
+	}
+	if b.AirTemperatureCelsius != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 14)
+		x.xxx_hidden_AirTemperatureCelsius = *b.AirTemperatureCelsius
+	}
+	if b.SurfaceTemperatureCelsius != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 14)
+		x.xxx_hidden_SurfaceTemperatureCelsius = *b.SurfaceTemperatureCelsius
+	}
+	if b.WindSpeedKmh != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 14)
+		x.xxx_hidden_WindSpeedKmh = *b.WindSpeedKmh
+	}
+	if b.WindDirectionDegrees != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 13, 14)
+		x.xxx_hidden_WindDirectionDegrees = *b.WindDirectionDegrees
+	}
+	return m0
+}
+
+// A webcam, or the page of a station whose readings aren't available here.
+type Webcam struct {
+	state                      protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name            string                 `protobuf:"bytes,1,opt,name=name,proto3"`
+	xxx_hidden_Description     string                 `protobuf:"bytes,2,opt,name=description,proto3"`
+	xxx_hidden_Url             string                 `protobuf:"bytes,3,opt,name=url,proto3"`
+	xxx_hidden_Source          string                 `protobuf:"bytes,4,opt,name=source,proto3"`
+	xxx_hidden_Location        *LatLng                `protobuf:"bytes,5,opt,name=location,proto3"`
+	xxx_hidden_ElevationMeters float64                `protobuf:"fixed64,6,opt,name=elevation_meters,json=elevationMeters,proto3"`
+	xxx_hidden_DistanceMeters  float64                `protobuf:"fixed64,7,opt,name=distance_meters,json=distanceMeters,proto3"`
+	xxx_hidden_Station         bool                   `protobuf:"varint,8,opt,name=station,proto3"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *Webcam) Reset() {
+	*x = Webcam{}
+	mi := &file_geo_v1_geo_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Webcam) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Webcam) ProtoMessage() {}
+
+func (x *Webcam) ProtoReflect() protoreflect.Message {
+	mi := &file_geo_v1_geo_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *Webcam) GetName() string {
+	if x != nil {
+		return x.xxx_hidden_Name
+	}
+	return ""
+}
+
+func (x *Webcam) GetDescription() string {
+	if x != nil {
+		return x.xxx_hidden_Description
+	}
+	return ""
+}
+
+func (x *Webcam) GetUrl() string {
+	if x != nil {
+		return x.xxx_hidden_Url
+	}
+	return ""
+}
+
+func (x *Webcam) GetSource() string {
+	if x != nil {
+		return x.xxx_hidden_Source
+	}
+	return ""
+}
+
+func (x *Webcam) GetLocation() *LatLng {
+	if x != nil {
+		return x.xxx_hidden_Location
+	}
+	return nil
+}
+
+func (x *Webcam) GetElevationMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_ElevationMeters
+	}
+	return 0
+}
+
+func (x *Webcam) GetDistanceMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_DistanceMeters
+	}
+	return 0
+}
+
+func (x *Webcam) GetStation() bool {
+	if x != nil {
+		return x.xxx_hidden_Station
+	}
+	return false
+}
+
+func (x *Webcam) SetName(v string) {
+	x.xxx_hidden_Name = v
+}
+
+func (x *Webcam) SetDescription(v string) {
+	x.xxx_hidden_Description = v
+}
+
+func (x *Webcam) SetUrl(v string) {
+	x.xxx_hidden_Url = v
+}
+
+func (x *Webcam) SetSource(v string) {
+	x.xxx_hidden_Source = v
+}
+
+func (x *Webcam) SetLocation(v *LatLng) {
+	x.xxx_hidden_Location = v
+}
+
+func (x *Webcam) SetElevationMeters(v float64) {
+	x.xxx_hidden_ElevationMeters = v
+}
+
+func (x *Webcam) SetDistanceMeters(v float64) {
+	x.xxx_hidden_DistanceMeters = v
+}
+
+func (x *Webcam) SetStation(v bool) {
+	x.xxx_hidden_Station = v
+}
+
+func (x *Webcam) HasLocation() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Location != nil
+}
+
+func (x *Webcam) ClearLocation() {
+	x.xxx_hidden_Location = nil
+}
+
+type Webcam_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The webcam's name, e.g. "Exit Gully".
+	Name string
+	// What it shows or measures, e.g. "Looks north west from 1600 m near the
+	// Sea to Sky Gondola".
+	Description string
+	// Its page, to link to.
+	Url string
+	// Who runs it, e.g. "Zenith Mountain Guides". Credit them.
+	Source string
+	// Where it is.
+	Location *LatLng
+	// Its elevation in meters.
+	ElevationMeters float64
+	// How far it is from the point asked about, in meters.
+	DistanceMeters float64
+	// Whether it's the page of a weather station, rather than a webcam.
+	Station bool
+}
+
+func (b0 Webcam_builder) Build() *Webcam {
+	m0 := &Webcam{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Name = b.Name
+	x.xxx_hidden_Description = b.Description
+	x.xxx_hidden_Url = b.Url
+	x.xxx_hidden_Source = b.Source
+	x.xxx_hidden_Location = b.Location
+	x.xxx_hidden_ElevationMeters = b.ElevationMeters
+	x.xxx_hidden_DistanceMeters = b.DistanceMeters
+	x.xxx_hidden_Station = b.Station
+	return m0
+}
+
+type ListMountainReportsRequest struct {
+	state                   protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Location     *LatLng                `protobuf:"bytes,1,opt,name=location,proto3"`
+	xxx_hidden_RadiusMeters float64                `protobuf:"fixed64,2,opt,name=radius_meters,json=radiusMeters,proto3"`
+	xxx_hidden_Days         int32                  `protobuf:"varint,3,opt,name=days,proto3"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
+}
+
+func (x *ListMountainReportsRequest) Reset() {
+	*x = ListMountainReportsRequest{}
+	mi := &file_geo_v1_geo_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMountainReportsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMountainReportsRequest) ProtoMessage() {}
+
+func (x *ListMountainReportsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_geo_v1_geo_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListMountainReportsRequest) GetLocation() *LatLng {
+	if x != nil {
+		return x.xxx_hidden_Location
+	}
+	return nil
+}
+
+func (x *ListMountainReportsRequest) GetRadiusMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_RadiusMeters
+	}
+	return 0
+}
+
+func (x *ListMountainReportsRequest) GetDays() int32 {
+	if x != nil {
+		return x.xxx_hidden_Days
+	}
+	return 0
+}
+
+func (x *ListMountainReportsRequest) SetLocation(v *LatLng) {
+	x.xxx_hidden_Location = v
+}
+
+func (x *ListMountainReportsRequest) SetRadiusMeters(v float64) {
+	x.xxx_hidden_RadiusMeters = v
+}
+
+func (x *ListMountainReportsRequest) SetDays(v int32) {
+	x.xxx_hidden_Days = v
+}
+
+func (x *ListMountainReportsRequest) HasLocation() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Location != nil
+}
+
+func (x *ListMountainReportsRequest) ClearLocation() {
+	x.xxx_hidden_Location = nil
+}
+
+type ListMountainReportsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The point to find reports near.
+	Location *LatLng
+	// How far from the point to look, in meters. 0 means 30 km; maximum
+	// 100 km.
+	RadiusMeters float64
+	// How many days back to look. 0 means 14; maximum 31.
+	Days int32
+}
+
+func (b0 ListMountainReportsRequest_builder) Build() *ListMountainReportsRequest {
+	m0 := &ListMountainReportsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Location = b.Location
+	x.xxx_hidden_RadiusMeters = b.RadiusMeters
+	x.xxx_hidden_Days = b.Days
+	return m0
+}
+
+type ListMountainReportsResponse struct {
+	state              protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Reports *[]*MountainReport     `protobuf:"bytes,1,rep,name=reports,proto3"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *ListMountainReportsResponse) Reset() {
+	*x = ListMountainReportsResponse{}
+	mi := &file_geo_v1_geo_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMountainReportsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMountainReportsResponse) ProtoMessage() {}
+
+func (x *ListMountainReportsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_geo_v1_geo_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ListMountainReportsResponse) GetReports() []*MountainReport {
+	if x != nil {
+		if x.xxx_hidden_Reports != nil {
+			return *x.xxx_hidden_Reports
+		}
+	}
+	return nil
+}
+
+func (x *ListMountainReportsResponse) SetReports(v []*MountainReport) {
+	x.xxx_hidden_Reports = &v
+}
+
+type ListMountainReportsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The reports, the most recent first. At most 20.
+	Reports []*MountainReport
+}
+
+func (b0 ListMountainReportsResponse_builder) Build() *ListMountainReportsResponse {
+	m0 := &ListMountainReportsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Reports = &b.Reports
+	return m0
+}
+
+// A trip report of the Mountain Information Network.
+type MountainReport struct {
+	state                       protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id               string                 `protobuf:"bytes,1,opt,name=id,proto3"`
+	xxx_hidden_Title            string                 `protobuf:"bytes,2,opt,name=title,proto3"`
+	xxx_hidden_Author           string                 `protobuf:"bytes,3,opt,name=author,proto3"`
+	xxx_hidden_ObserveTime      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=observe_time,json=observeTime,proto3"`
+	xxx_hidden_Location         *LatLng                `protobuf:"bytes,5,opt,name=location,proto3"`
+	xxx_hidden_DistanceMeters   float64                `protobuf:"fixed64,6,opt,name=distance_meters,json=distanceMeters,proto3"`
+	xxx_hidden_Region           string                 `protobuf:"bytes,7,opt,name=region,proto3"`
+	xxx_hidden_ObservationKinds []string               `protobuf:"bytes,8,rep,name=observation_kinds,json=observationKinds,proto3"`
+	xxx_hidden_Comment          string                 `protobuf:"bytes,9,opt,name=comment,proto3"`
+	xxx_hidden_SnowConditions   []string               `protobuf:"bytes,10,rep,name=snow_conditions,json=snowConditions,proto3"`
+	xxx_hidden_Url              string                 `protobuf:"bytes,11,opt,name=url,proto3"`
+	xxx_hidden_PhotoCount       int32                  `protobuf:"varint,12,opt,name=photo_count,json=photoCount,proto3"`
+	xxx_hidden_PhotoUrl         string                 `protobuf:"bytes,13,opt,name=photo_url,json=photoUrl,proto3"`
+	unknownFields               protoimpl.UnknownFields
+	sizeCache                   protoimpl.SizeCache
+}
+
+func (x *MountainReport) Reset() {
+	*x = MountainReport{}
+	mi := &file_geo_v1_geo_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MountainReport) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MountainReport) ProtoMessage() {}
+
+func (x *MountainReport) ProtoReflect() protoreflect.Message {
+	mi := &file_geo_v1_geo_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *MountainReport) GetId() string {
+	if x != nil {
+		return x.xxx_hidden_Id
+	}
+	return ""
+}
+
+func (x *MountainReport) GetTitle() string {
+	if x != nil {
+		return x.xxx_hidden_Title
+	}
+	return ""
+}
+
+func (x *MountainReport) GetAuthor() string {
+	if x != nil {
+		return x.xxx_hidden_Author
+	}
+	return ""
+}
+
+func (x *MountainReport) GetObserveTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.xxx_hidden_ObserveTime
+	}
+	return nil
+}
+
+func (x *MountainReport) GetLocation() *LatLng {
+	if x != nil {
+		return x.xxx_hidden_Location
+	}
+	return nil
+}
+
+func (x *MountainReport) GetDistanceMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_DistanceMeters
+	}
+	return 0
+}
+
+func (x *MountainReport) GetRegion() string {
+	if x != nil {
+		return x.xxx_hidden_Region
+	}
+	return ""
+}
+
+func (x *MountainReport) GetObservationKinds() []string {
+	if x != nil {
+		return x.xxx_hidden_ObservationKinds
+	}
+	return nil
+}
+
+func (x *MountainReport) GetComment() string {
+	if x != nil {
+		return x.xxx_hidden_Comment
+	}
+	return ""
+}
+
+func (x *MountainReport) GetSnowConditions() []string {
+	if x != nil {
+		return x.xxx_hidden_SnowConditions
+	}
+	return nil
+}
+
+func (x *MountainReport) GetUrl() string {
+	if x != nil {
+		return x.xxx_hidden_Url
+	}
+	return ""
+}
+
+func (x *MountainReport) GetPhotoCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_PhotoCount
+	}
+	return 0
+}
+
+func (x *MountainReport) GetPhotoUrl() string {
+	if x != nil {
+		return x.xxx_hidden_PhotoUrl
+	}
+	return ""
+}
+
+func (x *MountainReport) SetId(v string) {
+	x.xxx_hidden_Id = v
+}
+
+func (x *MountainReport) SetTitle(v string) {
+	x.xxx_hidden_Title = v
+}
+
+func (x *MountainReport) SetAuthor(v string) {
+	x.xxx_hidden_Author = v
+}
+
+func (x *MountainReport) SetObserveTime(v *timestamppb.Timestamp) {
+	x.xxx_hidden_ObserveTime = v
+}
+
+func (x *MountainReport) SetLocation(v *LatLng) {
+	x.xxx_hidden_Location = v
+}
+
+func (x *MountainReport) SetDistanceMeters(v float64) {
+	x.xxx_hidden_DistanceMeters = v
+}
+
+func (x *MountainReport) SetRegion(v string) {
+	x.xxx_hidden_Region = v
+}
+
+func (x *MountainReport) SetObservationKinds(v []string) {
+	x.xxx_hidden_ObservationKinds = v
+}
+
+func (x *MountainReport) SetComment(v string) {
+	x.xxx_hidden_Comment = v
+}
+
+func (x *MountainReport) SetSnowConditions(v []string) {
+	x.xxx_hidden_SnowConditions = v
+}
+
+func (x *MountainReport) SetUrl(v string) {
+	x.xxx_hidden_Url = v
+}
+
+func (x *MountainReport) SetPhotoCount(v int32) {
+	x.xxx_hidden_PhotoCount = v
+}
+
+func (x *MountainReport) SetPhotoUrl(v string) {
+	x.xxx_hidden_PhotoUrl = v
+}
+
+func (x *MountainReport) HasObserveTime() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_ObserveTime != nil
+}
+
+func (x *MountainReport) HasLocation() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Location != nil
+}
+
+func (x *MountainReport) ClearObserveTime() {
+	x.xxx_hidden_ObserveTime = nil
+}
+
+func (x *MountainReport) ClearLocation() {
+	x.xxx_hidden_Location = nil
+}
+
+type MountainReport_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The report's ID.
+	Id string
+	// Its title, e.g. "Aussie Couloir and Joffre Lakes zone".
+	Title string
+	// The name of who reported it.
+	Author string
+	// When the observations were made.
+	ObserveTime *timestamppb.Timestamp
+	// Where.
+	Location *LatLng
+	// How far from the point asked about, in meters.
+	DistanceMeters float64
+	// The forecast region it's in, e.g. "Southwest Coast".
+	Region string
+	// What it reports on: any of "quick", "avalanche", "snowpack", "weather"
+	// and "incident".
+	ObservationKinds []string
+	// What the reporter wrote. Empty for reports beyond the most recent
+	// ten, which only have their titles.
+	Comment string
+	// The snow conditions they ticked, e.g. "Crusty" or "Wind affected".
+	SnowConditions []string
+	// The report on avalanche.ca, to link to.
+	Url string
+	// How many photos it has, and the first one's URL, empty if none.
+	PhotoCount int32
+	PhotoUrl   string
+}
+
+func (b0 MountainReport_builder) Build() *MountainReport {
+	m0 := &MountainReport{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Id = b.Id
+	x.xxx_hidden_Title = b.Title
+	x.xxx_hidden_Author = b.Author
+	x.xxx_hidden_ObserveTime = b.ObserveTime
+	x.xxx_hidden_Location = b.Location
+	x.xxx_hidden_DistanceMeters = b.DistanceMeters
+	x.xxx_hidden_Region = b.Region
+	x.xxx_hidden_ObservationKinds = b.ObservationKinds
+	x.xxx_hidden_Comment = b.Comment
+	x.xxx_hidden_SnowConditions = b.SnowConditions
+	x.xxx_hidden_Url = b.Url
+	x.xxx_hidden_PhotoCount = b.PhotoCount
+	x.xxx_hidden_PhotoUrl = b.PhotoUrl
+	return m0
+}
+
 var File_geo_v1_geo_proto protoreflect.FileDescriptor
 
 const file_geo_v1_geo_proto_rawDesc = "" +
@@ -3436,7 +4589,67 @@ const file_geo_v1_geo_proto_rawDesc = "" +
 	"\amessage\x18\x02 \x01(\tR\amessage\"q\n" +
 	"\x0eTouringVerdict\x121\n" +
 	"\x05level\x18\x01 \x01(\x0e2\x1b.geo.v1.TouringVerdictLevelR\x05level\x12,\n" +
-	"\x06checks\x18\x02 \x03(\v2\x14.geo.v1.TouringCheckR\x06checks*s\n" +
+	"\x06checks\x18\x02 \x03(\v2\x14.geo.v1.TouringCheckR\x06checks\"m\n" +
+	"\x1aListWeatherStationsRequest\x12*\n" +
+	"\blocation\x18\x01 \x01(\v2\x0e.geo.v1.LatLngR\blocation\x12#\n" +
+	"\rradius_meters\x18\x02 \x01(\x01R\fradiusMeters\"{\n" +
+	"\x1bListWeatherStationsResponse\x122\n" +
+	"\bstations\x18\x01 \x03(\v2\x16.geo.v1.WeatherStationR\bstations\x12(\n" +
+	"\awebcams\x18\x02 \x03(\v2\x0e.geo.v1.WebcamR\awebcams\"\xc2\x06\n" +
+	"\x0eWeatherStation\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
+	"\x06source\x18\x02 \x01(\tR\x06source\x12\x10\n" +
+	"\x03url\x18\x03 \x01(\tR\x03url\x12*\n" +
+	"\blocation\x18\x04 \x01(\v2\x0e.geo.v1.LatLngR\blocation\x12)\n" +
+	"\x10elevation_meters\x18\x05 \x01(\x01R\x0felevationMeters\x12'\n" +
+	"\x0fdistance_meters\x18\x06 \x01(\x01R\x0edistanceMeters\x12=\n" +
+	"\fobserve_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\vobserveTime\x12'\n" +
+	"\rsnow_depth_cm\x18\b \x01(\x01H\x00R\vsnowDepthCm\x88\x01\x01\x129\n" +
+	"\x17snow_change_24_hours_cm\x18\t \x01(\x01H\x01R\x13snowChange24HoursCm\x88\x01\x01\x125\n" +
+	"\x15snow_change_7_days_cm\x18\n" +
+	" \x01(\x01H\x02R\x11snowChange7DaysCm\x88\x01\x01\x12;\n" +
+	"\x17air_temperature_celsius\x18\v \x01(\x01H\x03R\x15airTemperatureCelsius\x88\x01\x01\x12C\n" +
+	"\x1bsurface_temperature_celsius\x18\f \x01(\x01H\x04R\x19surfaceTemperatureCelsius\x88\x01\x01\x12)\n" +
+	"\x0ewind_speed_kmh\x18\r \x01(\x01H\x05R\fwindSpeedKmh\x88\x01\x01\x129\n" +
+	"\x16wind_direction_degrees\x18\x0e \x01(\x05H\x06R\x14windDirectionDegrees\x88\x01\x01B\x10\n" +
+	"\x0e_snow_depth_cmB\x1a\n" +
+	"\x18_snow_change_24_hours_cmB\x18\n" +
+	"\x16_snow_change_7_days_cmB\x1a\n" +
+	"\x18_air_temperature_celsiusB\x1e\n" +
+	"\x1c_surface_temperature_celsiusB\x11\n" +
+	"\x0f_wind_speed_kmhB\x19\n" +
+	"\x17_wind_direction_degrees\"\x82\x02\n" +
+	"\x06Webcam\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
+	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x10\n" +
+	"\x03url\x18\x03 \x01(\tR\x03url\x12\x16\n" +
+	"\x06source\x18\x04 \x01(\tR\x06source\x12*\n" +
+	"\blocation\x18\x05 \x01(\v2\x0e.geo.v1.LatLngR\blocation\x12)\n" +
+	"\x10elevation_meters\x18\x06 \x01(\x01R\x0felevationMeters\x12'\n" +
+	"\x0fdistance_meters\x18\a \x01(\x01R\x0edistanceMeters\x12\x18\n" +
+	"\astation\x18\b \x01(\bR\astation\"\x81\x01\n" +
+	"\x1aListMountainReportsRequest\x12*\n" +
+	"\blocation\x18\x01 \x01(\v2\x0e.geo.v1.LatLngR\blocation\x12#\n" +
+	"\rradius_meters\x18\x02 \x01(\x01R\fradiusMeters\x12\x12\n" +
+	"\x04days\x18\x03 \x01(\x05R\x04days\"O\n" +
+	"\x1bListMountainReportsResponse\x120\n" +
+	"\areports\x18\x01 \x03(\v2\x16.geo.v1.MountainReportR\areports\"\xba\x03\n" +
+	"\x0eMountainReport\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12\x16\n" +
+	"\x06author\x18\x03 \x01(\tR\x06author\x12=\n" +
+	"\fobserve_time\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\vobserveTime\x12*\n" +
+	"\blocation\x18\x05 \x01(\v2\x0e.geo.v1.LatLngR\blocation\x12'\n" +
+	"\x0fdistance_meters\x18\x06 \x01(\x01R\x0edistanceMeters\x12\x16\n" +
+	"\x06region\x18\a \x01(\tR\x06region\x12+\n" +
+	"\x11observation_kinds\x18\b \x03(\tR\x10observationKinds\x12\x18\n" +
+	"\acomment\x18\t \x01(\tR\acomment\x12'\n" +
+	"\x0fsnow_conditions\x18\n" +
+	" \x03(\tR\x0esnowConditions\x12\x10\n" +
+	"\x03url\x18\v \x01(\tR\x03url\x12\x1f\n" +
+	"\vphoto_count\x18\f \x01(\x05R\n" +
+	"photoCount\x12\x1b\n" +
+	"\tphoto_url\x18\r \x01(\tR\bphotoUrl*s\n" +
 	"\aTerrain\x12\x17\n" +
 	"\x13TERRAIN_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rTERRAIN_PAVED\x10\x01\x12\x12\n" +
@@ -3464,7 +4677,7 @@ const file_geo_v1_geo_proto_rawDesc = "" +
 	"!TOURING_VERDICT_LEVEL_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18TOURING_VERDICT_LEVEL_GO\x10\x01\x12!\n" +
 	"\x1dTOURING_VERDICT_LEVEL_CAUTION\x10\x02\x12\x1f\n" +
-	"\x1bTOURING_VERDICT_LEVEL_NO_GO\x10\x032\xc9\x05\n" +
+	"\x1bTOURING_VERDICT_LEVEL_NO_GO\x10\x032\x89\a\n" +
 	"\n" +
 	"GeoService\x12I\n" +
 	"\fSearchPlaces\x12\x1b.geo.v1.SearchPlacesRequest\x1a\x1c.geo.v1.SearchPlacesResponse\x12C\n" +
@@ -3474,13 +4687,15 @@ const file_geo_v1_geo_proto_rawDesc = "" +
 	"\fGetElevation\x12\x1b.geo.v1.GetElevationRequest\x1a\x1c.geo.v1.GetElevationResponse\x12[\n" +
 	"\x12GetPersonalHeatmap\x12!.geo.v1.GetPersonalHeatmapRequest\x1a\".geo.v1.GetPersonalHeatmapResponse\x12[\n" +
 	"\x12ListFamiliarTrails\x12!.geo.v1.ListFamiliarTrailsRequest\x1a\".geo.v1.ListFamiliarTrailsResponse\x12a\n" +
-	"\x14GetAvalancheForecast\x12#.geo.v1.GetAvalancheForecastRequest\x1a$.geo.v1.GetAvalancheForecastResponse\x12`\n" +
+	"\x14GetAvalancheForecast\x12#.geo.v1.GetAvalancheForecastRequest\x1a$.geo.v1.GetAvalancheForecastResponse\x12^\n" +
+	"\x13ListWeatherStations\x12\".geo.v1.ListWeatherStationsRequest\x1a#.geo.v1.ListWeatherStationsResponse\x12^\n" +
+	"\x13ListMountainReports\x12\".geo.v1.ListMountainReportsRequest\x1a#.geo.v1.ListMountainReportsResponse\x12`\n" +
 	"\x11ListHeatmapTracks\x12 .geo.v1.ListHeatmapTracksRequest\x1a!.geo.v1.ListHeatmapTracksResponse\"\x06\xa2\x9f\x19\x02\b\x01B\x8c\x01\n" +
 	"\n" +
 	"com.geo.v1B\bGeoProtoP\x01Z;github.com/bs-tools/trailrunn.ing/internal/gen/geo/v1;geov1\xa2\x02\x03GXX\xaa\x02\x06Geo.V1\xca\x02\x06Geo\\V1\xe2\x02\x12Geo\\V1\\GPBMetadata\xea\x02\aGeo::V1b\x06proto3"
 
 var file_geo_v1_geo_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_geo_v1_geo_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
+var file_geo_v1_geo_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_geo_v1_geo_proto_goTypes = []any{
 	(Terrain)(0),                         // 0: geo.v1.Terrain
 	(PointOfInterestKind)(0),             // 1: geo.v1.PointOfInterestKind
@@ -3515,7 +4730,14 @@ var file_geo_v1_geo_proto_goTypes = []any{
 	(*AvalancheForecast)(nil),            // 30: geo.v1.AvalancheForecast
 	(*TouringCheck)(nil),                 // 31: geo.v1.TouringCheck
 	(*TouringVerdict)(nil),               // 32: geo.v1.TouringVerdict
-	(*timestamppb.Timestamp)(nil),        // 33: google.protobuf.Timestamp
+	(*ListWeatherStationsRequest)(nil),   // 33: geo.v1.ListWeatherStationsRequest
+	(*ListWeatherStationsResponse)(nil),  // 34: geo.v1.ListWeatherStationsResponse
+	(*WeatherStation)(nil),               // 35: geo.v1.WeatherStation
+	(*Webcam)(nil),                       // 36: geo.v1.Webcam
+	(*ListMountainReportsRequest)(nil),   // 37: geo.v1.ListMountainReportsRequest
+	(*ListMountainReportsResponse)(nil),  // 38: geo.v1.ListMountainReportsResponse
+	(*MountainReport)(nil),               // 39: geo.v1.MountainReport
+	(*timestamppb.Timestamp)(nil),        // 40: google.protobuf.Timestamp
 }
 var file_geo_v1_geo_proto_depIdxs = []int32{
 	4,  // 0: geo.v1.Place.location:type_name -> geo.v1.LatLng
@@ -3547,34 +4769,48 @@ var file_geo_v1_geo_proto_depIdxs = []int32{
 	27, // 26: geo.v1.AvalancheDangerDay.alpine:type_name -> geo.v1.AvalancheDangerRating
 	27, // 27: geo.v1.AvalancheDangerDay.treeline:type_name -> geo.v1.AvalancheDangerRating
 	27, // 28: geo.v1.AvalancheDangerDay.below_treeline:type_name -> geo.v1.AvalancheDangerRating
-	33, // 29: geo.v1.AvalancheForecast.issue_time:type_name -> google.protobuf.Timestamp
-	33, // 30: geo.v1.AvalancheForecast.valid_until_time:type_name -> google.protobuf.Timestamp
+	40, // 29: geo.v1.AvalancheForecast.issue_time:type_name -> google.protobuf.Timestamp
+	40, // 30: geo.v1.AvalancheForecast.valid_until_time:type_name -> google.protobuf.Timestamp
 	28, // 31: geo.v1.AvalancheForecast.days:type_name -> geo.v1.AvalancheDangerDay
 	29, // 32: geo.v1.AvalancheForecast.problems:type_name -> geo.v1.AvalancheProblem
 	3,  // 33: geo.v1.TouringCheck.level:type_name -> geo.v1.TouringVerdictLevel
 	3,  // 34: geo.v1.TouringVerdict.level:type_name -> geo.v1.TouringVerdictLevel
 	31, // 35: geo.v1.TouringVerdict.checks:type_name -> geo.v1.TouringCheck
-	6,  // 36: geo.v1.GeoService.SearchPlaces:input_type -> geo.v1.SearchPlacesRequest
-	9,  // 37: geo.v1.GeoService.FindTrails:input_type -> geo.v1.FindTrailsRequest
-	12, // 38: geo.v1.GeoService.FindPointsOfInterest:input_type -> geo.v1.FindPointsOfInterestRequest
-	15, // 39: geo.v1.GeoService.GetElevation:input_type -> geo.v1.GetElevationRequest
-	17, // 40: geo.v1.GeoService.GetPersonalHeatmap:input_type -> geo.v1.GetPersonalHeatmapRequest
-	19, // 41: geo.v1.GeoService.ListFamiliarTrails:input_type -> geo.v1.ListFamiliarTrailsRequest
-	25, // 42: geo.v1.GeoService.GetAvalancheForecast:input_type -> geo.v1.GetAvalancheForecastRequest
-	22, // 43: geo.v1.GeoService.ListHeatmapTracks:input_type -> geo.v1.ListHeatmapTracksRequest
-	8,  // 44: geo.v1.GeoService.SearchPlaces:output_type -> geo.v1.SearchPlacesResponse
-	11, // 45: geo.v1.GeoService.FindTrails:output_type -> geo.v1.FindTrailsResponse
-	14, // 46: geo.v1.GeoService.FindPointsOfInterest:output_type -> geo.v1.FindPointsOfInterestResponse
-	16, // 47: geo.v1.GeoService.GetElevation:output_type -> geo.v1.GetElevationResponse
-	24, // 48: geo.v1.GeoService.GetPersonalHeatmap:output_type -> geo.v1.GetPersonalHeatmapResponse
-	21, // 49: geo.v1.GeoService.ListFamiliarTrails:output_type -> geo.v1.ListFamiliarTrailsResponse
-	26, // 50: geo.v1.GeoService.GetAvalancheForecast:output_type -> geo.v1.GetAvalancheForecastResponse
-	23, // 51: geo.v1.GeoService.ListHeatmapTracks:output_type -> geo.v1.ListHeatmapTracksResponse
-	44, // [44:52] is the sub-list for method output_type
-	36, // [36:44] is the sub-list for method input_type
-	36, // [36:36] is the sub-list for extension type_name
-	36, // [36:36] is the sub-list for extension extendee
-	0,  // [0:36] is the sub-list for field type_name
+	4,  // 36: geo.v1.ListWeatherStationsRequest.location:type_name -> geo.v1.LatLng
+	35, // 37: geo.v1.ListWeatherStationsResponse.stations:type_name -> geo.v1.WeatherStation
+	36, // 38: geo.v1.ListWeatherStationsResponse.webcams:type_name -> geo.v1.Webcam
+	4,  // 39: geo.v1.WeatherStation.location:type_name -> geo.v1.LatLng
+	40, // 40: geo.v1.WeatherStation.observe_time:type_name -> google.protobuf.Timestamp
+	4,  // 41: geo.v1.Webcam.location:type_name -> geo.v1.LatLng
+	4,  // 42: geo.v1.ListMountainReportsRequest.location:type_name -> geo.v1.LatLng
+	39, // 43: geo.v1.ListMountainReportsResponse.reports:type_name -> geo.v1.MountainReport
+	40, // 44: geo.v1.MountainReport.observe_time:type_name -> google.protobuf.Timestamp
+	4,  // 45: geo.v1.MountainReport.location:type_name -> geo.v1.LatLng
+	6,  // 46: geo.v1.GeoService.SearchPlaces:input_type -> geo.v1.SearchPlacesRequest
+	9,  // 47: geo.v1.GeoService.FindTrails:input_type -> geo.v1.FindTrailsRequest
+	12, // 48: geo.v1.GeoService.FindPointsOfInterest:input_type -> geo.v1.FindPointsOfInterestRequest
+	15, // 49: geo.v1.GeoService.GetElevation:input_type -> geo.v1.GetElevationRequest
+	17, // 50: geo.v1.GeoService.GetPersonalHeatmap:input_type -> geo.v1.GetPersonalHeatmapRequest
+	19, // 51: geo.v1.GeoService.ListFamiliarTrails:input_type -> geo.v1.ListFamiliarTrailsRequest
+	25, // 52: geo.v1.GeoService.GetAvalancheForecast:input_type -> geo.v1.GetAvalancheForecastRequest
+	33, // 53: geo.v1.GeoService.ListWeatherStations:input_type -> geo.v1.ListWeatherStationsRequest
+	37, // 54: geo.v1.GeoService.ListMountainReports:input_type -> geo.v1.ListMountainReportsRequest
+	22, // 55: geo.v1.GeoService.ListHeatmapTracks:input_type -> geo.v1.ListHeatmapTracksRequest
+	8,  // 56: geo.v1.GeoService.SearchPlaces:output_type -> geo.v1.SearchPlacesResponse
+	11, // 57: geo.v1.GeoService.FindTrails:output_type -> geo.v1.FindTrailsResponse
+	14, // 58: geo.v1.GeoService.FindPointsOfInterest:output_type -> geo.v1.FindPointsOfInterestResponse
+	16, // 59: geo.v1.GeoService.GetElevation:output_type -> geo.v1.GetElevationResponse
+	24, // 60: geo.v1.GeoService.GetPersonalHeatmap:output_type -> geo.v1.GetPersonalHeatmapResponse
+	21, // 61: geo.v1.GeoService.ListFamiliarTrails:output_type -> geo.v1.ListFamiliarTrailsResponse
+	26, // 62: geo.v1.GeoService.GetAvalancheForecast:output_type -> geo.v1.GetAvalancheForecastResponse
+	34, // 63: geo.v1.GeoService.ListWeatherStations:output_type -> geo.v1.ListWeatherStationsResponse
+	38, // 64: geo.v1.GeoService.ListMountainReports:output_type -> geo.v1.ListMountainReportsResponse
+	23, // 65: geo.v1.GeoService.ListHeatmapTracks:output_type -> geo.v1.ListHeatmapTracksResponse
+	56, // [56:66] is the sub-list for method output_type
+	46, // [46:56] is the sub-list for method input_type
+	46, // [46:46] is the sub-list for extension type_name
+	46, // [46:46] is the sub-list for extension extendee
+	0,  // [0:46] is the sub-list for field type_name
 }
 
 func init() { file_geo_v1_geo_proto_init() }
@@ -3582,13 +4818,14 @@ func file_geo_v1_geo_proto_init() {
 	if File_geo_v1_geo_proto != nil {
 		return
 	}
+	file_geo_v1_geo_proto_msgTypes[31].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_geo_v1_geo_proto_rawDesc), len(file_geo_v1_geo_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   29,
+			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -89,12 +89,32 @@ func GridPoints(z, x, y int) []geo.Point {
 // Render renders the tile z/x/y as a PNG from the elevations of its
 // GridPoints, in meters.
 func Render(z, x, y int, elevations []float64) ([]byte, error) {
-	if len(elevations) != gridSize*gridSize {
-		return nil, fmt.Errorf("got %d elevations, want %d", len(elevations), gridSize*gridSize)
-	}
 	palette := color.Palette{color.NRGBA{}}
 	for _, b := range Bands {
 		palette = append(palette, b.Color)
+	}
+	return renderPixels(z, x, y, elevations, palette, func(p pixel) uint8 {
+		return uint8(band(p.degrees))
+	})
+}
+
+// pixel is the terrain at a pixel of a tile.
+type pixel struct {
+	// The slope angle in degrees, NaN where elevations are missing.
+	degrees float64
+	// The aspect, the compass direction the slope faces downhill, in
+	// degrees clockwise from north.
+	aspectDegrees float64
+	// The elevation in meters.
+	elevationMeters float64
+}
+
+// renderPixels renders the tile z/x/y as a PNG from the elevations of its
+// GridPoints, coloring each pixel with the palette index colorOf gives its
+// terrain.
+func renderPixels(z, x, y int, elevations []float64, palette color.Palette, colorOf func(pixel) uint8) ([]byte, error) {
+	if len(elevations) != gridSize*gridSize {
+		return nil, fmt.Errorf("got %d elevations, want %d", len(elevations), gridSize*gridSize)
 	}
 	img := image.NewPaletted(image.Rect(0, 0, TileSize, TileSize), palette)
 	at := func(row, col int) float64 { return elevations[row*gridSize+col] }
@@ -104,18 +124,38 @@ func Render(z, x, y int, elevations []float64) ([]byte, error) {
 		lat := pixelPoint(z, x, y, 0, float64(py)).Lat
 		pixelMeters := earthCircumferenceMeters * math.Cos(lat*math.Pi/180) / (TileSize * math.Exp2(float64(z)))
 		for px := range TileSize {
-			// Horn's method, the gradient of the 3x3 neighborhood weighted
-			// to its middle row and column, as GIS slope tools use.
 			r, c := py+1, px+1
-			a, b, cc := at(r-1, c-1), at(r-1, c), at(r-1, c+1)
-			d, f := at(r, c-1), at(r, c+1)
-			g, h, i := at(r+1, c-1), at(r+1, c), at(r+1, c+1)
-			dzdx := ((cc + 2*f + i) - (a + 2*d + g)) / (8 * pixelMeters)
-			dzdy := ((g + 2*h + i) - (a + 2*b + cc)) / (8 * pixelMeters)
-			degrees := math.Atan(math.Hypot(dzdx, dzdy)) * 180 / math.Pi
-			img.SetColorIndex(px, py, uint8(band(degrees)))
+			degrees, aspect := horn(
+				[3][3]float64{
+					{at(r-1, c-1), at(r-1, c), at(r-1, c+1)},
+					{at(r, c-1), at(r, c), at(r, c+1)},
+					{at(r+1, c-1), at(r+1, c), at(r+1, c+1)},
+				}, pixelMeters)
+			img.SetColorIndex(px, py, colorOf(pixel{degrees: degrees, aspectDegrees: aspect, elevationMeters: at(r, c)}))
 		}
 	}
+	return encode(img)
+}
+
+// horn returns the slope angle and aspect in degrees of the middle of a
+// 3x3 neighborhood of elevations, by row from the north west, spaced
+// cellMeters apart. It's Horn's method, the gradient of the neighborhood
+// weighted to its middle row and column, as GIS slope tools use.
+func horn(n [3][3]float64, cellMeters float64) (degrees, aspect float64) {
+	a, b, cc := n[0][0], n[0][1], n[0][2]
+	d, f := n[1][0], n[1][2]
+	g, h, i := n[2][0], n[2][1], n[2][2]
+	// Rising to the east, and to the south, as rows run south.
+	dzdx := ((cc + 2*f + i) - (a + 2*d + g)) / (8 * cellMeters)
+	dzdy := ((g + 2*h + i) - (a + 2*b + cc)) / (8 * cellMeters)
+	degrees = math.Atan(math.Hypot(dzdx, dzdy)) * 180 / math.Pi
+	// Downhill is against the gradient: west if it rises to the east,
+	// north if it rises to the south.
+	aspect = math.Mod(math.Atan2(-dzdx, dzdy)*180/math.Pi+360, 360)
+	return degrees, aspect
+}
+
+func encode(img image.Image) ([]byte, error) {
 	var buf bytes.Buffer
 	encoder := png.Encoder{CompressionLevel: png.BestSpeed}
 	if err := encoder.Encode(&buf, img); err != nil {
@@ -134,4 +174,8 @@ func band(degrees float64) int {
 		}
 	}
 	return index
+}
+
+func errElevations(got, want int) error {
+	return fmt.Errorf("got %d elevations, want %d", got, want)
 }

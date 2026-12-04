@@ -48,6 +48,22 @@ service GeoService {
   // and problems for their day, credit the forecaster and link to the full
   // forecast, which says more than this summary.
   rpc GetAvalancheForecast(GetAvalancheForecastRequest) returns (GetAvalancheForecastResponse);
+  // List the weather stations near a point with their latest readings, and
+  // the webcams and station pages worth looking at, the nearest first.
+  // Stations are those of Snower (snower.fi), which measure snow depth in
+  // the mountains, like on Paul Ridge above Squamish; webcams and pages are
+  // a curated list for the Sea to Sky corridor. Use it when planning a ski
+  // tour or a winter route, to check the snow and wind before trusting the
+  // forecast's model, and link to the sources. Readings are a sensor's
+  // latest and can be noisy: say when, and credit the source.
+  rpc ListWeatherStations(ListWeatherStationsRequest) returns (ListWeatherStationsResponse);
+  // List recent public trip reports near a point, from Avalanche Canada's
+  // Mountain Information Network (MIN), where backcountry users report the
+  // snow, avalanches and weather they saw: the most recent first. They
+  // only cover Canada, and are few early in the season. Use them when
+  // planning a ski tour, to learn what people found in the area: quote
+  // their comments, say how old they are, and link to each report.
+  rpc ListMountainReports(ListMountainReportsRequest) returns (ListMountainReportsResponse);
   // List the parts of the user's GPS tracks inside a bounding box, simplified,
   // for drawing them as a heatmap.
   rpc ListHeatmapTracks(ListHeatmapTracksRequest) returns (ListHeatmapTracksResponse) {
@@ -457,4 +473,121 @@ message TouringVerdict {
   // The checks of the limits the user has set, in the order avalanche
   // danger, gusts, freezing level and new snow.
   repeated TouringCheck checks = 2;
+}
+
+message ListWeatherStationsRequest {
+  // The point to find stations and webcams near.
+  LatLng location = 1;
+  // How far from the point to look, in meters. 0 means 30 km; maximum
+  // 100 km.
+  double radius_meters = 2;
+}
+
+message ListWeatherStationsResponse {
+  // The stations within the radius, the nearest first.
+  repeated WeatherStation stations = 1;
+  // The webcams and station pages within the radius, the nearest first.
+  repeated Webcam webcams = 2;
+}
+
+// A weather station's latest readings. A reading the station doesn't
+// measure, or didn't send, is unset.
+message WeatherStation {
+  // The station's name, e.g. "Paul Ridge".
+  string name = 1;
+  // Who runs or publishes the station, e.g. "Snower". Credit them when
+  // showing its readings.
+  string source = 2;
+  // The station's page, to link to.
+  string url = 3;
+  // Where the station is.
+  LatLng location = 4;
+  // The ground elevation at the station in meters, from the elevation
+  // model.
+  double elevation_meters = 5;
+  // How far the station is from the point asked about, in meters.
+  double distance_meters = 6;
+  // When the readings were taken.
+  google.protobuf.Timestamp observe_time = 7;
+  // The depth of the snow on the ground in centimeters.
+  optional double snow_depth_cm = 8;
+  // How much the snow depth changed in the last 24 hours and 7 days, in
+  // centimeters: new snow if positive, settling or melting if negative.
+  optional double snow_change_24_hours_cm = 9;
+  optional double snow_change_7_days_cm = 10;
+  // The air temperature, and the temperature of the snow's surface, in
+  // degrees Celsius.
+  optional double air_temperature_celsius = 11;
+  optional double surface_temperature_celsius = 12;
+  // The wind speed in kilometers per hour, and where it comes from in
+  // degrees clockwise from north.
+  optional double wind_speed_kmh = 13;
+  optional int32 wind_direction_degrees = 14;
+}
+
+// A webcam, or the page of a station whose readings aren't available here.
+message Webcam {
+  // The webcam's name, e.g. "Exit Gully".
+  string name = 1;
+  // What it shows or measures, e.g. "Looks north west from 1600 m near the
+  // Sea to Sky Gondola".
+  string description = 2;
+  // Its page, to link to.
+  string url = 3;
+  // Who runs it, e.g. "Zenith Mountain Guides". Credit them.
+  string source = 4;
+  // Where it is.
+  LatLng location = 5;
+  // Its elevation in meters.
+  double elevation_meters = 6;
+  // How far it is from the point asked about, in meters.
+  double distance_meters = 7;
+  // Whether it's the page of a weather station, rather than a webcam.
+  bool station = 8;
+}
+
+message ListMountainReportsRequest {
+  // The point to find reports near.
+  LatLng location = 1;
+  // How far from the point to look, in meters. 0 means 30 km; maximum
+  // 100 km.
+  double radius_meters = 2;
+  // How many days back to look. 0 means 14; maximum 31.
+  int32 days = 3;
+}
+
+message ListMountainReportsResponse {
+  // The reports, the most recent first. At most 20.
+  repeated MountainReport reports = 1;
+}
+
+// A trip report of the Mountain Information Network.
+message MountainReport {
+  // The report's ID.
+  string id = 1;
+  // Its title, e.g. "Aussie Couloir and Joffre Lakes zone".
+  string title = 2;
+  // The name of who reported it.
+  string author = 3;
+  // When the observations were made.
+  google.protobuf.Timestamp observe_time = 4;
+  // Where.
+  LatLng location = 5;
+  // How far from the point asked about, in meters.
+  double distance_meters = 6;
+  // The forecast region it's in, e.g. "Southwest Coast".
+  string region = 7;
+  // What it reports on: any of "quick", "avalanche", "snowpack", "weather"
+  // and "incident".
+  repeated string observation_kinds = 8;
+  // What the reporter wrote. Empty for reports beyond the most recent
+  // ten, which only have their titles.
+  string comment = 9;
+  // The snow conditions they ticked, e.g. "Crusty" or "Wind affected".
+  repeated string snow_conditions = 10;
+  // The report on avalanche.ca, to link to.
+  string url = 11;
+  // How many photos it has, and the first one's URL, empty if none.
+  int32 photo_count = 12;
+  string photo_url = 13;
 }

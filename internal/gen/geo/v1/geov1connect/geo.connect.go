@@ -42,6 +42,12 @@ const (
 	// GeoServiceGetAvalancheForecastProcedure is the procedure name of the GeoService's
 	// GetAvalancheForecast RPC.
 	GeoServiceGetAvalancheForecastProcedure = "/geo.v1.GeoService/GetAvalancheForecast"
+	// GeoServiceListWeatherStationsProcedure is the procedure name of the GeoService's
+	// ListWeatherStations RPC.
+	GeoServiceListWeatherStationsProcedure = "/geo.v1.GeoService/ListWeatherStations"
+	// GeoServiceListMountainReportsProcedure is the procedure name of the GeoService's
+	// ListMountainReports RPC.
+	GeoServiceListMountainReportsProcedure = "/geo.v1.GeoService/ListMountainReports"
 	// GeoServiceListHeatmapTracksProcedure is the procedure name of the GeoService's ListHeatmapTracks
 	// RPC.
 	GeoServiceListHeatmapTracksProcedure = "/geo.v1.GeoService/ListHeatmapTracks"
@@ -97,6 +103,20 @@ var (
 			Procedure:  GeoServiceGetAvalancheForecastProcedure,
 		}
 	})
+	geoServiceListWeatherStationsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_geo_v1_geo_proto.Services().ByName("GeoService").Methods().ByName("ListWeatherStations"),
+			Procedure:  GeoServiceListWeatherStationsProcedure,
+		}
+	})
+	geoServiceListMountainReportsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_geo_v1_geo_proto.Services().ByName("GeoService").Methods().ByName("ListMountainReports"),
+			Procedure:  GeoServiceListMountainReportsProcedure,
+		}
+	})
 	geoServiceListHeatmapTracksSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -145,6 +165,22 @@ type GeoServiceClient interface {
 	// and problems for their day, credit the forecaster and link to the full
 	// forecast, which says more than this summary.
 	GetAvalancheForecast(context.Context, *v1.GetAvalancheForecastRequest) (*v1.GetAvalancheForecastResponse, error)
+	// List the weather stations near a point with their latest readings, and
+	// the webcams and station pages worth looking at, the nearest first.
+	// Stations are those of Snower (snower.fi), which measure snow depth in
+	// the mountains, like on Paul Ridge above Squamish; webcams and pages are
+	// a curated list for the Sea to Sky corridor. Use it when planning a ski
+	// tour or a winter route, to check the snow and wind before trusting the
+	// forecast's model, and link to the sources. Readings are a sensor's
+	// latest and can be noisy: say when, and credit the source.
+	ListWeatherStations(context.Context, *v1.ListWeatherStationsRequest) (*v1.ListWeatherStationsResponse, error)
+	// List recent public trip reports near a point, from Avalanche Canada's
+	// Mountain Information Network (MIN), where backcountry users report the
+	// snow, avalanches and weather they saw: the most recent first. They
+	// only cover Canada, and are few early in the season. Use them when
+	// planning a ski tour, to learn what people found in the area: quote
+	// their comments, say how old they are, and link to each report.
+	ListMountainReports(context.Context, *v1.ListMountainReportsRequest) (*v1.ListMountainReportsResponse, error)
 	// List the parts of the user's GPS tracks inside a bounding box, simplified,
 	// for drawing them as a heatmap.
 	ListHeatmapTracks(context.Context, *v1.ListHeatmapTracksRequest) (*v1.ListHeatmapTracksResponse, error)
@@ -195,6 +231,22 @@ type GeoServiceHandler interface {
 	// and problems for their day, credit the forecaster and link to the full
 	// forecast, which says more than this summary.
 	GetAvalancheForecast(context.Context, *v1.GetAvalancheForecastRequest) (*v1.GetAvalancheForecastResponse, error)
+	// List the weather stations near a point with their latest readings, and
+	// the webcams and station pages worth looking at, the nearest first.
+	// Stations are those of Snower (snower.fi), which measure snow depth in
+	// the mountains, like on Paul Ridge above Squamish; webcams and pages are
+	// a curated list for the Sea to Sky corridor. Use it when planning a ski
+	// tour or a winter route, to check the snow and wind before trusting the
+	// forecast's model, and link to the sources. Readings are a sensor's
+	// latest and can be noisy: say when, and credit the source.
+	ListWeatherStations(context.Context, *v1.ListWeatherStationsRequest) (*v1.ListWeatherStationsResponse, error)
+	// List recent public trip reports near a point, from Avalanche Canada's
+	// Mountain Information Network (MIN), where backcountry users report the
+	// snow, avalanches and weather they saw: the most recent first. They
+	// only cover Canada, and are few early in the season. Use them when
+	// planning a ski tour, to learn what people found in the area: quote
+	// their comments, say how old they are, and link to each report.
+	ListMountainReports(context.Context, *v1.ListMountainReportsRequest) (*v1.ListMountainReportsResponse, error)
 	// List the parts of the user's GPS tracks inside a bounding box, simplified,
 	// for drawing them as a heatmap.
 	ListHeatmapTracks(context.Context, *v1.ListHeatmapTracksRequest) (*v1.ListHeatmapTracksResponse, error)
@@ -211,6 +263,8 @@ func RegisterGeoServiceHandler(server *connect.Server, svc GeoServiceHandler) {
 		connect.Method{Spec: geoServiceGetPersonalHeatmapSpec(), Handler: adapter.getPersonalHeatmap},
 		connect.Method{Spec: geoServiceListFamiliarTrailsSpec(), Handler: adapter.listFamiliarTrails},
 		connect.Method{Spec: geoServiceGetAvalancheForecastSpec(), Handler: adapter.getAvalancheForecast},
+		connect.Method{Spec: geoServiceListWeatherStationsSpec(), Handler: adapter.listWeatherStations},
+		connect.Method{Spec: geoServiceListMountainReportsSpec(), Handler: adapter.listMountainReports},
 		connect.Method{Spec: geoServiceListHeatmapTracksSpec(), Handler: adapter.listHeatmapTracks},
 	)
 }
@@ -244,6 +298,14 @@ func (UnimplementedGeoServiceHandler) ListFamiliarTrails(context.Context, *v1.Li
 
 func (UnimplementedGeoServiceHandler) GetAvalancheForecast(context.Context, *v1.GetAvalancheForecastRequest) (*v1.GetAvalancheForecastResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "geo.v1.GeoService.GetAvalancheForecast is not implemented")
+}
+
+func (UnimplementedGeoServiceHandler) ListWeatherStations(context.Context, *v1.ListWeatherStationsRequest) (*v1.ListWeatherStationsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "geo.v1.GeoService.ListWeatherStations is not implemented")
+}
+
+func (UnimplementedGeoServiceHandler) ListMountainReports(context.Context, *v1.ListMountainReportsRequest) (*v1.ListMountainReportsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "geo.v1.GeoService.ListMountainReports is not implemented")
 }
 
 func (UnimplementedGeoServiceHandler) ListHeatmapTracks(context.Context, *v1.ListHeatmapTracksRequest) (*v1.ListHeatmapTracksResponse, error) {
@@ -305,6 +367,22 @@ func (c *geoServiceClient) ListFamiliarTrails(ctx context.Context, req *v1.ListF
 func (c *geoServiceClient) GetAvalancheForecast(ctx context.Context, req *v1.GetAvalancheForecastRequest) (*v1.GetAvalancheForecastResponse, error) {
 	var res v1.GetAvalancheForecastResponse
 	if err := c.client.CallUnary(ctx, geoServiceGetAvalancheForecastSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *geoServiceClient) ListWeatherStations(ctx context.Context, req *v1.ListWeatherStationsRequest) (*v1.ListWeatherStationsResponse, error) {
+	var res v1.ListWeatherStationsResponse
+	if err := c.client.CallUnary(ctx, geoServiceListWeatherStationsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *geoServiceClient) ListMountainReports(ctx context.Context, req *v1.ListMountainReportsRequest) (*v1.ListMountainReportsResponse, error) {
+	var res v1.ListMountainReportsResponse
+	if err := c.client.CallUnary(ctx, geoServiceListMountainReportsSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -398,6 +476,30 @@ func (h geoServiceHandler) getAvalancheForecast(ctx context.Context, _ connect.S
 		return err
 	}
 	res, err := h.svc.GetAvalancheForecast(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h geoServiceHandler) listWeatherStations(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListWeatherStationsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListWeatherStations(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h geoServiceHandler) listMountainReports(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListMountainReportsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListMountainReports(ctx, &req)
 	if err != nil {
 		return err
 	}

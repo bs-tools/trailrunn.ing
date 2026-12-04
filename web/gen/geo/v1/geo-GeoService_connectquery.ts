@@ -77,6 +77,32 @@ export const listFamiliarTrails = GeoService.method.listFamiliarTrails;
 export const getAvalancheForecast = GeoService.method.getAvalancheForecast;
 
 /**
+ * List the weather stations near a point with their latest readings, and
+ * the webcams and station pages worth looking at, the nearest first.
+ * Stations are those of Snower (snower.fi), which measure snow depth in
+ * the mountains, like on Paul Ridge above Squamish; webcams and pages are
+ * a curated list for the Sea to Sky corridor. Use it when planning a ski
+ * tour or a winter route, to check the snow and wind before trusting the
+ * forecast's model, and link to the sources. Readings are a sensor's
+ * latest and can be noisy: say when, and credit the source.
+ *
+ * @generated from rpc geo.v1.GeoService.ListWeatherStations
+ */
+export const listWeatherStations = GeoService.method.listWeatherStations;
+
+/**
+ * List recent public trip reports near a point, from Avalanche Canada's
+ * Mountain Information Network (MIN), where backcountry users report the
+ * snow, avalanches and weather they saw: the most recent first. They
+ * only cover Canada, and are few early in the season. Use them when
+ * planning a ski tour, to learn what people found in the area: quote
+ * their comments, say how old they are, and link to each report.
+ *
+ * @generated from rpc geo.v1.GeoService.ListMountainReports
+ */
+export const listMountainReports = GeoService.method.listMountainReports;
+
+/**
  * List the parts of the user's GPS tracks inside a bounding box, simplified,
  * for drawing them as a heatmap.
  *
