@@ -3,6 +3,7 @@ package plan
 import (
 	"context"
 	"errors"
+	"fmt"
 	"math"
 	"slices"
 	"sync"
@@ -253,10 +254,11 @@ func (s *Service) workoutWeather(ctx context.Context, userID pgtype.UUID, workou
 			}
 		}
 		if w.CrossTrainingSport == plans.CrossTrainingSportSkiTouring {
-			tour := skiTour{index: len(result), point: g.location.point, date: date, hours: during}
+			tour := skiTour{index: len(result), workout: w, point: g.location.point, date: date, hours: during, hourly: hourly}
 			if len(during) == 0 {
 				tour.hours = daytime
 			}
+			tour.highPoint, tour.climbs = highPoint(paths[w.RouteID])
 			tours = append(tours, tour)
 		}
 		result = append(result, &b)
@@ -281,10 +283,13 @@ func (s *Service) SetAvalanches(avalanches route.Avalanches) {
 	s.avalanches = avalanches
 }
 
-// skiTour is a ski tour that gets an avalanche forecast.
+// skiTour is a ski tour that gets an avalanche forecast, and the forecast
+// at its high point.
 type skiTour struct {
 	// The index of the workout's forecast.
 	index int
+	// The workout.
+	workout *plans.Workout
 	// Where the avalanche forecast is for: the workout's weather location.
 	// Forecast areas are tens of kilometers wide, so the start of a tour
 	// is in the same one as the rest of it.
@@ -294,27 +299,64 @@ type skiTour struct {
 	// The hours of the workout, or of the daytime for a workout without a
 	// start time, which are checked against the user's touring limits.
 	hours []mapdata.Weather
+	// Whether the forecast includes each hour, as for GetWorkoutWeather.
+	hourly bool
+	// The highest point of the tour's route, with its elevation, and
+	// whether it's at least minHighPointClimbMeters above the start, so it
+	// gets a forecast of its own. False for tours without a route.
+	highPoint geo.Point
+	climbs    bool
 }
 
+// minHighPointClimbMeters is how far a ski tour's route must climb above
+// its start for its high point to get a forecast of its own. Less than
+// that, the weather up there is the trailhead's, and the forecast would
+// only cost a request.
+const minHighPointClimbMeters = 100
+
+// highPoint returns the highest point of a route's path, and whether it's
+// at least minHighPointClimbMeters above the path's start. Points without
+// an elevation are skipped.
+func highPoint(path []geo.Point) (geo.Point, bool) {
+	if len(path) == 0 || math.IsNaN(path[0].Ele) {
+		return geo.Point{}, false
+	}
+	high := path[0]
+	for _, p := range path[1:] {
+		if !math.IsNaN(p.Ele) && p.Ele > high.Ele {
+			high = p
+		}
+	}
+	return high, high.Ele-path[0].Ele >= minHighPointClimbMeters
+}
+
+// thinSnowCM is the modeled snow depth below which the start of a ski tour
+// is taken to be too thin to skin on: rocks, logs and brush stick through
+// less than about 30 cm, and skins and bases get torn up.
+const thinSnowCM = 30
+
 // addSkiTourForecasts adds the avalanche forecasts of ski tours to their
-// weather, with a warning if the danger is High or above on their day, and
-// a verdict from checking them against the user's touring limits, if they
-// have any. Forecasts are fetched at once, as each can be a request to
-// Avalanche Canada. Without one, as outside the forecast areas or when it's
-// unavailable, the weather goes without.
+// weather, with a warning if the danger is High or above on their day, the
+// forecast at the high points of their routes, a warning if the snow at
+// their start is thin, and a verdict from checking them against the user's
+// touring limits, if they have any. Forecasts are fetched at once, as each
+// can be a request to Avalanche Canada or Open-Meteo. Without one, as
+// outside the avalanche forecast areas or when it's unavailable, the
+// weather goes without.
 func (s *Service) addSkiTourForecasts(ctx context.Context, userID pgtype.UUID, tours []skiTour, result []*plansv1.WorkoutWeather_builder) error {
 	if len(tours) == 0 {
 		return nil
 	}
 	forecasts := make([]*avalanche.Forecast, len(tours))
+	highHours := make([][]mapdata.Weather, len(tours))
 	var limits *plans.TouringLimits
 	var limitsErr error
 	var wg sync.WaitGroup
 	wg.Go(func() {
 		limits, limitsErr = s.plans.GetTouringLimits(ctx, userID)
 	})
-	if s.avalanches != nil {
-		for i, tour := range tours {
+	for i, tour := range tours {
+		if s.avalanches != nil {
 			wg.Go(func() {
 				f, err := s.avalanches.Forecast(ctx, tour.point)
 				if err != nil {
@@ -322,6 +364,17 @@ func (s *Service) addSkiTourForecasts(ctx context.Context, userID pgtype.UUID, t
 					return
 				}
 				forecasts[i] = f
+			})
+		}
+		if tour.climbs {
+			wg.Go(func() {
+				day := tour.workout.Date
+				hours, err := s.weather.HourlyForecast(ctx, tour.highPoint, day, day)
+				if err != nil {
+					s.report.Report(ctx, "Failed to get the weather at a ski tour's high point, forecasting it without", err)
+					return
+				}
+				highHours[i] = hours
 			})
 		}
 	}
@@ -345,11 +398,96 @@ func (s *Service) addSkiTourForecasts(ctx context.Context, userID pgtype.UUID, t
 				}
 			}
 		}
+		// The tour's hours at the high point, if it has a forecast there.
+		var high []mapdata.Weather
+		if hours := highHours[i]; hours != nil {
+			var weather *plansv1.HighPointWeather
+			weather, high = highPointWeather(tour, hours)
+			b.HighPoint = weather
+			// The tour is checked against the worst of the start and the
+			// high point: the wind is usually strongest up high, and more
+			// snow usually falls there.
+			up := touringConditions(high)
+			conditions.MaxWindGustsKMH = max(conditions.MaxWindGustsKMH, up.MaxWindGustsKMH)
+			conditions.MaxFreezingLevelMeters = max(conditions.MaxFreezingLevelMeters, up.MaxFreezingLevelMeters)
+			conditions.SnowfallPast72HoursCM = max(conditions.SnowfallPast72HoursCM, up.SnowfallPast72HoursCM)
+		}
+		if warning := thinSnowWarning(tour, high); warning != nil {
+			b.Warnings = append(b.Warnings, warning)
+		}
 		if limits != nil && !limits.Empty() {
 			b.TouringVerdict = route.TouringVerdictToProto(limits.Evaluate(conditions))
 		}
 	}
 	return nil
+}
+
+// highPointWeather returns the weather at a ski tour's high point from the
+// forecast there, and the hours of the tour in it: during the workout, or
+// the daytime if it has no start time. It returns nil for a forecast
+// without daytime hours on the tour's day.
+func highPointWeather(tour skiTour, hours []mapdata.Weather) (*plansv1.HighPointWeather, []mapdata.Weather) {
+	all := byLocalDay(hours)[tour.date]
+	daytime := slices.DeleteFunc(slices.Clone(all), func(h mapdata.Weather) bool { return !isDaytime(h) })
+	if len(daytime) == 0 {
+		return nil, nil
+	}
+	b := plansv1.HighPointWeather_builder{
+		Location:        geov1.LatLng_builder{Lat: tour.highPoint.Lat, Lng: tour.highPoint.Lng}.Build(),
+		ElevationMeters: tour.highPoint.Ele,
+		Day:             summarizeDay(daytime),
+	}
+	during, _, _ := duringWorkout(tour.workout, all)
+	if len(during) > 0 {
+		b.Workout = summarizeDay(during)
+	}
+	if tour.hourly {
+		// The same hours as at the start: the daytime, and the hours of
+		// the workout outside it.
+		for _, h := range all {
+			if isDaytime(h) || slices.ContainsFunc(during, func(d mapdata.Weather) bool { return d.Time.Equal(h.Time) }) {
+				b.Hours = append(b.Hours, hourToProto(h))
+			}
+		}
+	}
+	if len(during) == 0 {
+		return b.Build(), daytime
+	}
+	return b.Build(), during
+}
+
+// thinSnowWarning warns that the snow at the start of a ski tour is too
+// thin to skin on, at the first of its hours, saying how deep it is at the
+// high point from its hours there, if any. It returns nil if the snow is
+// deep enough.
+func thinSnowWarning(tour skiTour, high []mapdata.Weather) *plansv1.WeatherWarning {
+	if len(tour.hours) == 0 {
+		return nil
+	}
+	depthCM := tour.hours[0].SnowDepthMeters * 100
+	if depthCM >= thinSnowCM {
+		return nil
+	}
+	var message string
+	if depthCM < 1 {
+		message = "No snow is forecast on the ground at the start of the tour."
+	} else {
+		message = fmt.Sprintf("The snow is forecast to be only %.0f cm deep at the start of the tour, too thin to skin on.", depthCM)
+	}
+	switch {
+	case len(high) == 0:
+		message += " Expect to carry your skis until the snow gets deeper."
+	case high[0].SnowDepthMeters*100 >= thinSnowCM:
+		message += fmt.Sprintf(" It's %.0f cm deep at the high point (%.0f m), so expect to carry your skis until the snow gets deeper.", high[0].SnowDepthMeters*100, tour.highPoint.Ele)
+	default:
+		message += fmt.Sprintf(" It's only %.0f cm deep at the high point (%.0f m) too, so there may not be enough snow for this tour: consider one higher up.", high[0].SnowDepthMeters*100, tour.highPoint.Ele)
+	}
+	message += " The snow model's grid is kilometers wide, so check recent trip reports."
+	return plansv1.WeatherWarning_builder{
+		Kind:        plansv1.WeatherWarningKind_WEATHER_WARNING_KIND_THIN_SNOW,
+		Message:     message,
+		SnowDepthCm: depthCM,
+	}.Build()
 }
 
 // touringConditions returns the weather of a tour's hours to check against

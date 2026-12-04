@@ -567,12 +567,17 @@ func (f *fakeMapData) Forecast(_ context.Context, queries []mapdata.ForecastQuer
 // weather, at 5 degrees at midnight UTC warming by a degree an hour, which
 // it also feels like, with the gusts set by setGusts, if any. The freezing
 // level is at 2000 m at midnight UTC, rising 10 m an hour, on 25 cm of
-// snow, 12 cm of which fell in the past 3 days.
+// snow, 12 cm of which fell in the past 3 days. From 1500 m up, the snow is
+// 120 cm deep, with 35 cm in the past 3 days.
 func (f *fakeMapData) HourlyForecast(_ context.Context, point geo.Point, start, end time.Time) ([]mapdata.Weather, error) {
 	f.mu.Lock()
 	f.hourlyForecasts = append(f.hourlyForecasts, point)
 	gusts := f.gustsKMH
 	f.mu.Unlock()
+	depthMeters, newSnowCM := 0.25, 12.0
+	if point.Ele >= 1500 {
+		depthMeters, newSnowCM = 1.2, 35
+	}
 	var weather []mapdata.Weather
 	for hour := start; !hour.After(end.Add(23 * time.Hour)); hour = hour.Add(time.Hour) {
 		w := mapdata.Weather{
@@ -584,8 +589,8 @@ func (f *fakeMapData) HourlyForecast(_ context.Context, point geo.Point, start, 
 			WindGustsKMH:             gusts,
 			IsDay:                    true,
 			FreezingLevelMeters:      2000 + 10*float64(hour.Hour()),
-			SnowDepthMeters:          0.25,
-			SnowfallPast72HoursCM:    12,
+			SnowDepthMeters:          depthMeters,
+			SnowfallPast72HoursCM:    newSnowCM,
 		}
 		if hour.Hour() >= 10 && hour.Hour() < 12 {
 			w.WeatherCode, w.PrecipitationProbability, w.PrecipitationMM = 61, 80, 0.5

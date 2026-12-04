@@ -209,10 +209,127 @@ const HourCell: React.FC<HourCellProps> = ({ hour, workout }) => (
   </li>
 );
 
+interface DayDetailsProps {
+  day: DayWeather;
+  /**
+   * The elevation of a ski tour's high point in meters, to compare the
+   * freezing level with, or undefined for the weather at the start.
+   */
+  elevationMeters?: number;
+}
+
+// DayDetails shows the weather of a day, or of a workout, in figures.
+const DayDetails: React.FC<DayDetailsProps> = ({ day, elevationMeters }) => (
+  <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+    <div className="flex items-center gap-3">
+      <span className="text-4xl" aria-hidden="true">
+        {weatherSymbol(day.weatherCode, true)}
+      </span>
+      <div>
+        <p className="font-semibold text-gray-900">{day.description}</p>
+        <p className="text-sm text-gray-600 tabular-nums">
+          <span className={temperatureClass(day.maxTemperatureCelsius)}>
+            {degrees(day.maxTemperatureCelsius)}
+          </span>{" "}
+          /{" "}
+          <span className={temperatureClass(day.minTemperatureCelsius)}>
+            {degrees(day.minTemperatureCelsius)}
+          </span>
+        </p>
+      </div>
+    </div>
+    <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm tabular-nums">
+      <div>
+        <dt className="text-xs text-gray-500">Precipitation</dt>
+        <dd className="font-medium text-gray-900">
+          {day.maxPrecipitationProbability}% · {day.precipitationMm.toFixed(1)}{" "}
+          mm
+          {day.snowfallCm > 0 && ` · ${day.snowfallCm.toFixed(1)} cm snow`}
+        </dd>
+      </div>
+      <div>
+        <dt className="text-xs text-gray-500">Wind</dt>
+        <dd className="font-medium text-gray-900">
+          {Math.round(day.maxWindSpeedKmh)} km/h, gusts{" "}
+          {Math.round(day.maxWindGustsKmh)}
+        </dd>
+      </div>
+      {day.minFreezingLevelMeters > 0 && (
+        <div>
+          <dt className="text-xs text-gray-500">Freezing level</dt>
+          <dd className="font-medium text-gray-900">
+            from {Math.round(day.minFreezingLevelMeters)} m
+            {elevationMeters !== undefined &&
+              ` · ${freezingLevelRelative(day.minFreezingLevelMeters, elevationMeters)}`}
+          </dd>
+        </div>
+      )}
+      {(day.maxSnowDepthCm >= 1 || day.snowfallPast72HoursCm >= 1) && (
+        <div>
+          <dt className="text-xs text-gray-500">Snow</dt>
+          <dd className="font-medium text-gray-900">
+            <span
+              className={
+                day.snowfallPast72HoursCm >= HEAVY_NEW_SNOW_CM
+                  ? "text-sky-700"
+                  : ""
+              }
+            >
+              {Math.round(day.snowfallPast72HoursCm)} cm new in 3 days
+            </span>{" "}
+            · {Math.round(day.maxSnowDepthCm)} cm deep
+          </dd>
+        </div>
+      )}
+    </dl>
+  </div>
+);
+
+/**
+ * FreezingLevelRelative says where the lowest freezing level is compared
+ * with a ski tour's high point, e.g. "300 m above the high point". Below
+ * it, the snow there stays frozen for at least part of the time.
+ */
+const freezingLevelRelative = (
+  freezingLevelMeters: number,
+  elevationMeters: number
+): string => {
+  const difference = Math.round(freezingLevelMeters - elevationMeters);
+  if (difference === 0) {
+    return "at the high point";
+  }
+  return `${Math.abs(difference)} m ${difference > 0 ? "above" : "below"} the high point`;
+};
+
+interface HourlyForecastProps {
+  hours: HourWeather[];
+  weather: WorkoutWeather;
+  label: string;
+}
+
+// HourlyForecast shows the forecast of a day hour by hour.
+const HourlyForecast: React.FC<HourlyForecastProps> = ({
+  hours,
+  weather,
+  label,
+}) =>
+  hours.length > 0 && (
+    <ol className="-mx-1 flex overflow-x-auto px-1" aria-label={label}>
+      {hours.map((hour) => (
+        <HourCell
+          key={String(hour.time?.seconds)}
+          hour={hour}
+          workout={during(hour, weather)}
+        />
+      ))}
+    </ol>
+  );
+
 /**
  * WeatherForecast shows the forecast of a workout's day, hour by hour: the
  * weather during the workout, if it has a start time, or else of the
- * daytime.
+ * daytime. A ski tour's forecast has the weather at its route's high point
+ * too.
  */
 export const WeatherForecast: React.FC<{ weather: WorkoutWeather }> = ({
   weather,
@@ -221,6 +338,8 @@ export const WeatherForecast: React.FC<{ weather: WorkoutWeather }> = ({
   if (day === undefined) {
     return null;
   }
+  const { highPoint } = weather;
+  const highDay = highPoint?.workout ?? highPoint?.day;
   return (
     <div className="flex flex-col gap-3">
       {weather.warnings.length > 0 && (
@@ -232,84 +351,34 @@ export const WeatherForecast: React.FC<{ weather: WorkoutWeather }> = ({
           {formatClock(weather.workoutEndTime)}
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <div className="flex items-center gap-3">
-          <span className="text-4xl" aria-hidden="true">
-            {weatherSymbol(day.weatherCode, true)}
-          </span>
-          <div>
-            <p className="font-semibold text-gray-900">{day.description}</p>
-            <p className="text-sm text-gray-600 tabular-nums">
-              <span className={temperatureClass(day.maxTemperatureCelsius)}>
-                {degrees(day.maxTemperatureCelsius)}
-              </span>{" "}
-              /{" "}
-              <span className={temperatureClass(day.minTemperatureCelsius)}>
-                {degrees(day.minTemperatureCelsius)}
-              </span>
-            </p>
-          </div>
-        </div>
-        <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm tabular-nums">
-          <div>
-            <dt className="text-xs text-gray-500">Precipitation</dt>
-            <dd className="font-medium text-gray-900">
-              {day.maxPrecipitationProbability}% ·{" "}
-              {day.precipitationMm.toFixed(1)} mm
-              {day.snowfallCm > 0 && ` · ${day.snowfallCm.toFixed(1)} cm snow`}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-gray-500">Wind</dt>
-            <dd className="font-medium text-gray-900">
-              {Math.round(day.maxWindSpeedKmh)} km/h, gusts{" "}
-              {Math.round(day.maxWindGustsKmh)}
-            </dd>
-          </div>
-          {day.minFreezingLevelMeters > 0 && (
-            <div>
-              <dt className="text-xs text-gray-500">Freezing level</dt>
-              <dd className="font-medium text-gray-900">
-                from {Math.round(day.minFreezingLevelMeters)} m
-              </dd>
-            </div>
-          )}
-          {(day.maxSnowDepthCm >= 1 || day.snowfallPast72HoursCm >= 1) && (
-            <div>
-              <dt className="text-xs text-gray-500">Snow</dt>
-              <dd className="font-medium text-gray-900">
-                <span
-                  className={
-                    day.snowfallPast72HoursCm >= HEAVY_NEW_SNOW_CM
-                      ? "text-sky-700"
-                      : ""
-                  }
-                >
-                  {Math.round(day.snowfallPast72HoursCm)} cm new in 3 days
-                </span>{" "}
-                · {Math.round(day.maxSnowDepthCm)} cm deep
-              </dd>
-            </div>
-          )}
-        </dl>
-      </div>
-      {weather.hours.length > 0 && (
-        <ol
-          className="-mx-1 flex overflow-x-auto px-1"
-          aria-label="Hourly forecast"
-        >
-          {weather.hours.map((hour) => (
-            <HourCell
-              key={String(hour.time?.seconds)}
-              hour={hour}
-              workout={during(hour, weather)}
-            />
-          ))}
-        </ol>
-      )}
+      <DayDetails day={day} />
+      <HourlyForecast
+        hours={weather.hours}
+        weather={weather}
+        label="Hourly forecast"
+      />
       <p className="text-xs text-gray-500">
         {locationLabel(weather.locationSource)}
       </p>
+      {highPoint !== undefined && highDay !== undefined && (
+        <section
+          aria-label="At the high point"
+          className="flex flex-col gap-3 border-t border-gray-200 pt-3"
+        >
+          <p className="text-sm font-medium text-gray-700 tabular-nums">
+            At the high point, {Math.round(highPoint.elevationMeters)} m
+          </p>
+          <DayDetails
+            day={highDay}
+            elevationMeters={highPoint.elevationMeters}
+          />
+          <HourlyForecast
+            hours={highPoint.hours}
+            weather={weather}
+            label="Hourly forecast at the high point"
+          />
+        </section>
+      )}
     </div>
   );
 };
