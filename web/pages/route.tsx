@@ -568,6 +568,7 @@ const NewRoute: React.FC = () => {
               source: {
                 case: "waypoints",
                 value: {
+                  avoidMajorRoadCrossings: draft.avoidMajorRoadCrossings,
                   legProfiles: draft.legProfiles,
                   profile: draft.profile,
                   waypoints: draft.waypoints,
@@ -672,6 +673,7 @@ const ExistingRoute: React.FC = () => {
             waypoints:
               geometryEditable && draft.geometryChanged
                 ? {
+                    avoidMajorRoadCrossings: draft.avoidMajorRoadCrossings,
                     legProfiles: draft.legProfiles,
                     profile: draft.profile,
                     waypoints: draft.waypoints,

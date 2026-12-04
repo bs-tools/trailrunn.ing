@@ -62,6 +62,8 @@ type Leg struct {
 	// recorded.
 	FromOffMapMeters float64 `json:"from_off_map_meters,omitempty"`
 	ToOffMapMeters   float64 `json:"to_off_map_meters,omitempty"`
+	// Whether the leg was routed avoiding crossing major roads at grade.
+	AvoidCrossings bool `json:"avoid_crossings,omitempty"`
 }
 
 // GeoPoints returns the leg's path as geo points.
@@ -78,6 +80,7 @@ func (l Leg) Reversed() Leg {
 	n := len(l.Points)
 	reversed := Leg{
 		From: l.To, To: l.From, Profile: l.Profile, Points: make([][3]float64, n),
+		AvoidCrossings:   l.AvoidCrossings,
 		FromOffMapMeters: l.ToOffMapMeters, ToOffMapMeters: l.FromOffMapMeters,
 	}
 	for i, p := range l.Points {
@@ -121,9 +124,12 @@ type Route struct {
 	Name        string
 	Description string
 	// The default profile. Each leg stores the profile it was routed with.
-	Profile   Profile
-	Source    Source
-	Waypoints []LatLng
+	Profile Profile
+	// Whether routed legs avoid crossing major roads at grade. Each leg
+	// stores whether it was routed avoiding them.
+	AvoidMajorRoadCrossings bool
+	Source                  Source
+	Waypoints               []LatLng
 	// The legs between waypoints. Not set when listing routes.
 	Legs       []Leg
 	Stats      geo.TrackStats
@@ -175,19 +181,20 @@ func (r *Repository) CreateRoute(ctx context.Context, route *Route) (*Route, err
 		return nil, err
 	}
 	dbRoute, err := r.q.CreateRoute(ctx, &gen.CreateRouteParams{
-		UserID:      route.UserID,
-		Name:        route.Name,
-		Description: route.Description,
-		Profile:     gen.RoutingProfile(route.Profile),
-		Source:      gen.RouteSource(route.Source),
-		Waypoints:   waypoints,
-		Legs:        legs,
-		Stats:       stats,
+		UserID:                  route.UserID,
+		Name:                    route.Name,
+		Description:             route.Description,
+		Profile:                 gen.RoutingProfile(route.Profile),
+		AvoidMajorRoadCrossings: route.AvoidMajorRoadCrossings,
+		Source:                  gen.RouteSource(route.Source),
+		Waypoints:               waypoints,
+		Legs:                    legs,
+		Stats:                   stats,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to create route: %w", err)
 	}
-	return routeFromDB(dbRoute.ID, dbRoute.UserID, dbRoute.Name, dbRoute.Description, dbRoute.Profile,
+	return routeFromDB(dbRoute.ID, dbRoute.UserID, dbRoute.Name, dbRoute.Description, dbRoute.Profile, dbRoute.AvoidMajorRoadCrossings,
 		dbRoute.Source, dbRoute.Waypoints, dbRoute.Legs, dbRoute.Stats, dbRoute.CreateTime, dbRoute.UpdateTime)
 }
 
@@ -200,7 +207,7 @@ func (r *Repository) GetRoute(ctx context.Context, userID, routeID pgtype.UUID) 
 		}
 		return nil, fmt.Errorf("failed to get route: %w", err)
 	}
-	return routeFromDB(dbRoute.ID, dbRoute.UserID, dbRoute.Name, dbRoute.Description, dbRoute.Profile,
+	return routeFromDB(dbRoute.ID, dbRoute.UserID, dbRoute.Name, dbRoute.Description, dbRoute.Profile, dbRoute.AvoidMajorRoadCrossings,
 		dbRoute.Source, dbRoute.Waypoints, dbRoute.Legs, dbRoute.Stats, dbRoute.CreateTime, dbRoute.UpdateTime)
 }
 
@@ -213,7 +220,7 @@ func (r *Repository) ListRoutes(ctx context.Context, userID pgtype.UUID) ([]*Rou
 	}
 	routes := make([]*Route, 0, len(rows))
 	for _, row := range rows {
-		route, err := routeFromDB(row.ID, row.UserID, row.Name, row.Description, row.Profile,
+		route, err := routeFromDB(row.ID, row.UserID, row.Name, row.Description, row.Profile, row.AvoidMajorRoadCrossings,
 			row.Source, row.Waypoints, nil, row.Stats, row.CreateTime, row.UpdateTime)
 		if err != nil {
 			return nil, err
@@ -230,14 +237,15 @@ func (r *Repository) UpdateRoute(ctx context.Context, route *Route) (*Route, err
 		return nil, err
 	}
 	dbRoute, err := r.q.UpdateRoute(ctx, &gen.UpdateRouteParams{
-		ID:          route.ID,
-		UserID:      route.UserID,
-		Name:        route.Name,
-		Description: route.Description,
-		Profile:     gen.RoutingProfile(route.Profile),
-		Waypoints:   waypoints,
-		Legs:        legs,
-		Stats:       stats,
+		ID:                      route.ID,
+		UserID:                  route.UserID,
+		Name:                    route.Name,
+		Description:             route.Description,
+		Profile:                 gen.RoutingProfile(route.Profile),
+		AvoidMajorRoadCrossings: route.AvoidMajorRoadCrossings,
+		Waypoints:               waypoints,
+		Legs:                    legs,
+		Stats:                   stats,
 	})
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -245,7 +253,7 @@ func (r *Repository) UpdateRoute(ctx context.Context, route *Route) (*Route, err
 		}
 		return nil, fmt.Errorf("failed to update route: %w", err)
 	}
-	return routeFromDB(dbRoute.ID, dbRoute.UserID, dbRoute.Name, dbRoute.Description, dbRoute.Profile,
+	return routeFromDB(dbRoute.ID, dbRoute.UserID, dbRoute.Name, dbRoute.Description, dbRoute.Profile, dbRoute.AvoidMajorRoadCrossings,
 		dbRoute.Source, dbRoute.Waypoints, dbRoute.Legs, dbRoute.Stats, dbRoute.CreateTime, dbRoute.UpdateTime)
 }
 
@@ -281,19 +289,21 @@ func routeFromDB(
 	id, userID pgtype.UUID,
 	name, description string,
 	profile gen.RoutingProfile,
+	avoidCrossings bool,
 	source gen.RouteSource,
 	waypoints, legs, stats []byte,
 	createTime, updateTime pgtype.Timestamptz,
 ) (*Route, error) {
 	route := &Route{
-		ID:          id,
-		UserID:      userID,
-		Name:        name,
-		Description: description,
-		Profile:     Profile(profile),
-		Source:      Source(source),
-		CreateTime:  createTime.Time,
-		UpdateTime:  updateTime.Time,
+		ID:                      id,
+		UserID:                  userID,
+		Name:                    name,
+		Description:             description,
+		Profile:                 Profile(profile),
+		AvoidMajorRoadCrossings: avoidCrossings,
+		Source:                  Source(source),
+		CreateTime:              createTime.Time,
+		UpdateTime:              updateTime.Time,
 	}
 	if err := json.Unmarshal(waypoints, &route.Waypoints); err != nil {
 		return nil, fmt.Errorf("failed to unmarshal waypoints: %w", err)

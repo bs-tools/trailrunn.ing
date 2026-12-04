@@ -415,7 +415,8 @@ func wantCode(t *testing.T, err error, code connect.Code) {
 
 // fakeRouter routes legs as straight lines with 11 points, where the
 // elevation is 1000 times the latitude and the terrain is trail. Points north
-// of 80 degrees can't be routed. It records the preferred paths of the last
+// of 80 degrees can't be routed. Avoiding crossings of major roads, paths
+// bow 0.01 degrees east. It records the preferred paths of the last
 // request.
 type fakeRouter struct {
 	mu         sync.Mutex
@@ -452,7 +453,12 @@ func (f *fakeRouter) Route(_ context.Context, req routing.Request) (*routing.Pat
 	if req.From.Lat > 60 && req.From.Lat < 70 {
 		return nil, errors.New("the routing graph is unavailable")
 	}
-	path := &routing.Path{Points: fakeRoutePath(req.From, req.To, 0)}
+	bow := 0.0
+	if req.AvoidMajorRoadCrossings {
+		// The way around a major road bows about 1.1 km east.
+		bow = 0.01
+	}
+	path := &routing.Path{Points: fakeRoutePath(req.From, req.To, bow)}
 	if req.To.Lat == offMapLat {
 		// The nearest mapped path ends about 220 m north of the point.
 		path.Points[len(path.Points)-1].Lat += 0.002

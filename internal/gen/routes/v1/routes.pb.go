@@ -213,6 +213,12 @@ const (
 	// the route goes straight to it off the trail. Move it onto the trail, or
 	// make its legs STRAIGHT if that's intended.
 	RouteWarningKind_ROUTE_WARNING_KIND_OFF_MAP_WAYPOINT RouteWarningKind = 2
+	// A routed leg is at least 4 times, and at least 1 km, longer than the
+	// straight line between its waypoints, e.g. 2.3 km between waypoints
+	// 245 m apart: the paths they're on don't connect nearby, as across a
+	// river without a bridge. Move a waypoint onto a path that connects, or
+	// make the leg STRAIGHT if there's a way through.
+	RouteWarningKind_ROUTE_WARNING_KIND_LONG_DETOUR RouteWarningKind = 3
 )
 
 // Enum value maps for RouteWarningKind.
@@ -221,11 +227,13 @@ var (
 		0: "ROUTE_WARNING_KIND_UNSPECIFIED",
 		1: "ROUTE_WARNING_KIND_REPEATED_SECTION",
 		2: "ROUTE_WARNING_KIND_OFF_MAP_WAYPOINT",
+		3: "ROUTE_WARNING_KIND_LONG_DETOUR",
 	}
 	RouteWarningKind_value = map[string]int32{
 		"ROUTE_WARNING_KIND_UNSPECIFIED":      0,
 		"ROUTE_WARNING_KIND_REPEATED_SECTION": 1,
 		"ROUTE_WARNING_KIND_OFF_MAP_WAYPOINT": 2,
+		"ROUTE_WARNING_KIND_LONG_DETOUR":      3,
 	}
 )
 
@@ -706,21 +714,22 @@ func (b0 RouteStats_builder) Build() *RouteStats {
 
 // A route between waypoints.
 type Route struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Id          string                 `protobuf:"bytes,1,opt,name=id,proto3"`
-	xxx_hidden_Name        string                 `protobuf:"bytes,2,opt,name=name,proto3"`
-	xxx_hidden_Description string                 `protobuf:"bytes,3,opt,name=description,proto3"`
-	xxx_hidden_Profile     RoutingProfile         `protobuf:"varint,4,opt,name=profile,proto3,enum=routes.v1.RoutingProfile"`
-	xxx_hidden_Waypoints   *[]*v1.LatLng          `protobuf:"bytes,5,rep,name=waypoints,proto3"`
-	xxx_hidden_LegProfiles []RoutingProfile       `protobuf:"varint,11,rep,packed,name=leg_profiles,json=legProfiles,proto3,enum=routes.v1.RoutingProfile"`
-	xxx_hidden_Points      *[]*RoutePoint         `protobuf:"bytes,6,rep,name=points,proto3"`
-	xxx_hidden_Stats       *RouteStats            `protobuf:"bytes,7,opt,name=stats,proto3"`
-	xxx_hidden_Source      RouteSource            `protobuf:"varint,8,opt,name=source,proto3,enum=routes.v1.RouteSource"`
-	xxx_hidden_CreateTime  *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=create_time,json=createTime,proto3"`
-	xxx_hidden_UpdateTime  *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=update_time,json=updateTime,proto3"`
-	xxx_hidden_Warnings    *[]*RouteWarning       `protobuf:"bytes,12,rep,name=warnings,proto3"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                              protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Id                      string                 `protobuf:"bytes,1,opt,name=id,proto3"`
+	xxx_hidden_Name                    string                 `protobuf:"bytes,2,opt,name=name,proto3"`
+	xxx_hidden_Description             string                 `protobuf:"bytes,3,opt,name=description,proto3"`
+	xxx_hidden_Profile                 RoutingProfile         `protobuf:"varint,4,opt,name=profile,proto3,enum=routes.v1.RoutingProfile"`
+	xxx_hidden_Waypoints               *[]*v1.LatLng          `protobuf:"bytes,5,rep,name=waypoints,proto3"`
+	xxx_hidden_LegProfiles             []RoutingProfile       `protobuf:"varint,11,rep,packed,name=leg_profiles,json=legProfiles,proto3,enum=routes.v1.RoutingProfile"`
+	xxx_hidden_Points                  *[]*RoutePoint         `protobuf:"bytes,6,rep,name=points,proto3"`
+	xxx_hidden_Stats                   *RouteStats            `protobuf:"bytes,7,opt,name=stats,proto3"`
+	xxx_hidden_Source                  RouteSource            `protobuf:"varint,8,opt,name=source,proto3,enum=routes.v1.RouteSource"`
+	xxx_hidden_CreateTime              *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=create_time,json=createTime,proto3"`
+	xxx_hidden_UpdateTime              *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=update_time,json=updateTime,proto3"`
+	xxx_hidden_Warnings                *[]*RouteWarning       `protobuf:"bytes,12,rep,name=warnings,proto3"`
+	xxx_hidden_AvoidMajorRoadCrossings bool                   `protobuf:"varint,13,opt,name=avoid_major_road_crossings,json=avoidMajorRoadCrossings,proto3"`
+	unknownFields                      protoimpl.UnknownFields
+	sizeCache                          protoimpl.SizeCache
 }
 
 func (x *Route) Reset() {
@@ -838,6 +847,13 @@ func (x *Route) GetWarnings() []*RouteWarning {
 	return nil
 }
 
+func (x *Route) GetAvoidMajorRoadCrossings() bool {
+	if x != nil {
+		return x.xxx_hidden_AvoidMajorRoadCrossings
+	}
+	return false
+}
+
 func (x *Route) SetId(v string) {
 	x.xxx_hidden_Id = v
 }
@@ -884,6 +900,10 @@ func (x *Route) SetUpdateTime(v *timestamppb.Timestamp) {
 
 func (x *Route) SetWarnings(v []*RouteWarning) {
 	x.xxx_hidden_Warnings = &v
+}
+
+func (x *Route) SetAvoidMajorRoadCrossings(v bool) {
+	x.xxx_hidden_AvoidMajorRoadCrossings = v
 }
 
 func (x *Route) HasStats() bool {
@@ -950,10 +970,14 @@ type Route_builder struct {
 	// When the route was last updated.
 	UpdateTime *timestamppb.Timestamp
 	// What to check about the route: sections that retrace ground it already
-	// covered, and waypoints off any mapped path, which the route reaches in
-	// a straight line. They may be intended, like an out-and-back, but often
-	// mean a waypoint is in the wrong place. Not set by ListRoutes.
+	// covered, waypoints off any mapped path, which the route reaches in a
+	// straight line, and legs that take a long detour between waypoints close
+	// together. They may be intended, like an out-and-back, but often mean a
+	// waypoint is in the wrong place. Not set by ListRoutes.
 	Warnings []*RouteWarning
+	// Whether routed legs avoid crossing major roads at grade, see
+	// Waypoints.avoid_major_road_crossings.
+	AvoidMajorRoadCrossings bool
 }
 
 func (b0 Route_builder) Build() *Route {
@@ -972,6 +996,7 @@ func (b0 Route_builder) Build() *Route {
 	x.xxx_hidden_CreateTime = b.CreateTime
 	x.xxx_hidden_UpdateTime = b.UpdateTime
 	x.xxx_hidden_Warnings = &b.Warnings
+	x.xxx_hidden_AvoidMajorRoadCrossings = b.AvoidMajorRoadCrossings
 	return m0
 }
 
@@ -1145,7 +1170,8 @@ type RouteWarning_builder struct {
 	StartDistanceMeters float64
 	EndDistanceMeters   float64
 	// The index in waypoints of the waypoint an OFF_MAP_WAYPOINT warning is
-	// about.
+	// about, or of the first waypoint of the leg a LONG_DETOUR warning is
+	// about: the leg from waypoints[i] to waypoints[i+1].
 	WaypointIndex *int32
 	// For REPEATED_SECTION, where the ground the section retraces was first
 	// covered, in meters from the start. The start is after the end when the
@@ -1178,14 +1204,15 @@ func (b0 RouteWarning_builder) Build() *RouteWarning {
 }
 
 type PreviewRouteRequest struct {
-	state                    protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Waypoints     *[]*v1.LatLng          `protobuf:"bytes,1,rep,name=waypoints,proto3"`
-	xxx_hidden_Profile       RoutingProfile         `protobuf:"varint,2,opt,name=profile,proto3,enum=routes.v1.RoutingProfile"`
-	xxx_hidden_IncludePoints bool                   `protobuf:"varint,3,opt,name=include_points,json=includePoints,proto3"`
-	xxx_hidden_LegProfiles   []RoutingProfile       `protobuf:"varint,4,rep,packed,name=leg_profiles,json=legProfiles,proto3,enum=routes.v1.RoutingProfile"`
-	xxx_hidden_RouteId       string                 `protobuf:"bytes,5,opt,name=route_id,json=routeId,proto3"`
-	unknownFields            protoimpl.UnknownFields
-	sizeCache                protoimpl.SizeCache
+	state                              protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Waypoints               *[]*v1.LatLng          `protobuf:"bytes,1,rep,name=waypoints,proto3"`
+	xxx_hidden_Profile                 RoutingProfile         `protobuf:"varint,2,opt,name=profile,proto3,enum=routes.v1.RoutingProfile"`
+	xxx_hidden_IncludePoints           bool                   `protobuf:"varint,3,opt,name=include_points,json=includePoints,proto3"`
+	xxx_hidden_LegProfiles             []RoutingProfile       `protobuf:"varint,4,rep,packed,name=leg_profiles,json=legProfiles,proto3,enum=routes.v1.RoutingProfile"`
+	xxx_hidden_RouteId                 string                 `protobuf:"bytes,5,opt,name=route_id,json=routeId,proto3"`
+	xxx_hidden_AvoidMajorRoadCrossings bool                   `protobuf:"varint,6,opt,name=avoid_major_road_crossings,json=avoidMajorRoadCrossings,proto3"`
+	unknownFields                      protoimpl.UnknownFields
+	sizeCache                          protoimpl.SizeCache
 }
 
 func (x *PreviewRouteRequest) Reset() {
@@ -1250,6 +1277,13 @@ func (x *PreviewRouteRequest) GetRouteId() string {
 	return ""
 }
 
+func (x *PreviewRouteRequest) GetAvoidMajorRoadCrossings() bool {
+	if x != nil {
+		return x.xxx_hidden_AvoidMajorRoadCrossings
+	}
+	return false
+}
+
 func (x *PreviewRouteRequest) SetWaypoints(v []*v1.LatLng) {
 	x.xxx_hidden_Waypoints = &v
 }
@@ -1268,6 +1302,10 @@ func (x *PreviewRouteRequest) SetLegProfiles(v []RoutingProfile) {
 
 func (x *PreviewRouteRequest) SetRouteId(v string) {
 	x.xxx_hidden_RouteId = v
+}
+
+func (x *PreviewRouteRequest) SetAvoidMajorRoadCrossings(v bool) {
+	x.xxx_hidden_AvoidMajorRoadCrossings = v
 }
 
 type PreviewRouteRequest_builder struct {
@@ -1293,6 +1331,9 @@ type PreviewRouteRequest_builder struct {
 	// with the same endpoints and profile are reused instead of being routed
 	// again, as in UpdateRoute. The saved route is not changed.
 	RouteId string
+	// Route legs avoiding crossing major roads at grade, as in
+	// Waypoints.avoid_major_road_crossings.
+	AvoidMajorRoadCrossings bool
 }
 
 func (b0 PreviewRouteRequest_builder) Build() *PreviewRouteRequest {
@@ -1304,6 +1345,7 @@ func (b0 PreviewRouteRequest_builder) Build() *PreviewRouteRequest {
 	x.xxx_hidden_IncludePoints = b.IncludePoints
 	x.xxx_hidden_LegProfiles = b.LegProfiles
 	x.xxx_hidden_RouteId = b.RouteId
+	x.xxx_hidden_AvoidMajorRoadCrossings = b.AvoidMajorRoadCrossings
 	return m0
 }
 
@@ -1378,12 +1420,13 @@ func (b0 PreviewRouteResponse_builder) Build() *PreviewRouteResponse {
 
 // Waypoints to route between.
 type Waypoints struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Waypoints   *[]*v1.LatLng          `protobuf:"bytes,1,rep,name=waypoints,proto3"`
-	xxx_hidden_Profile     RoutingProfile         `protobuf:"varint,2,opt,name=profile,proto3,enum=routes.v1.RoutingProfile"`
-	xxx_hidden_LegProfiles []RoutingProfile       `protobuf:"varint,3,rep,packed,name=leg_profiles,json=legProfiles,proto3,enum=routes.v1.RoutingProfile"`
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state                              protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Waypoints               *[]*v1.LatLng          `protobuf:"bytes,1,rep,name=waypoints,proto3"`
+	xxx_hidden_Profile                 RoutingProfile         `protobuf:"varint,2,opt,name=profile,proto3,enum=routes.v1.RoutingProfile"`
+	xxx_hidden_LegProfiles             []RoutingProfile       `protobuf:"varint,3,rep,packed,name=leg_profiles,json=legProfiles,proto3,enum=routes.v1.RoutingProfile"`
+	xxx_hidden_AvoidMajorRoadCrossings bool                   `protobuf:"varint,4,opt,name=avoid_major_road_crossings,json=avoidMajorRoadCrossings,proto3"`
+	unknownFields                      protoimpl.UnknownFields
+	sizeCache                          protoimpl.SizeCache
 }
 
 func (x *Waypoints) Reset() {
@@ -1434,6 +1477,13 @@ func (x *Waypoints) GetLegProfiles() []RoutingProfile {
 	return nil
 }
 
+func (x *Waypoints) GetAvoidMajorRoadCrossings() bool {
+	if x != nil {
+		return x.xxx_hidden_AvoidMajorRoadCrossings
+	}
+	return false
+}
+
 func (x *Waypoints) SetWaypoints(v []*v1.LatLng) {
 	x.xxx_hidden_Waypoints = &v
 }
@@ -1444,6 +1494,10 @@ func (x *Waypoints) SetProfile(v RoutingProfile) {
 
 func (x *Waypoints) SetLegProfiles(v []RoutingProfile) {
 	x.xxx_hidden_LegProfiles = v
+}
+
+func (x *Waypoints) SetAvoidMajorRoadCrossings(v bool) {
+	x.xxx_hidden_AvoidMajorRoadCrossings = v
 }
 
 type Waypoints_builder struct {
@@ -1463,6 +1517,14 @@ type Waypoints_builder struct {
 	// one entry per leg (one fewer than waypoints). UNSPECIFIED entries use
 	// profile.
 	LegProfiles []RoutingProfile
+	// Route legs avoiding crossing major roads at grade: motorways, trunk,
+	// primary and secondary roads, and their links. A crossing costs like a
+	// 2 km detour, so routes take an underpass, a bridge or a quieter road
+	// where there's one, but still cross where there's no way around.
+	// Straight legs aren't affected. Crossings are only known in regions
+	// whose map data was imported since this option was added; elsewhere,
+	// routes don't change until the map data is imported again.
+	AvoidMajorRoadCrossings bool
 }
 
 func (b0 Waypoints_builder) Build() *Waypoints {
@@ -1472,6 +1534,7 @@ func (b0 Waypoints_builder) Build() *Waypoints {
 	x.xxx_hidden_Waypoints = &b.Waypoints
 	x.xxx_hidden_Profile = b.Profile
 	x.xxx_hidden_LegProfiles = b.LegProfiles
+	x.xxx_hidden_AvoidMajorRoadCrossings = b.AvoidMajorRoadCrossings
 	return m0
 }
 
@@ -3801,7 +3864,7 @@ const file_routes_v1_routes_proto_rawDesc = "" +
 	"\x19max_descent_grade_percent\x18\a \x01(\x01R\x16maxDescentGradePercent\x121\n" +
 	"\aterrain\x18\b \x03(\v2\x17.routes.v1.TerrainShareR\aterrain\x12=\n" +
 	"\x18repeated_distance_meters\x18\t \x01(\x01H\x00R\x16repeatedDistanceMeters\x88\x01\x01B\x1b\n" +
-	"\x19_repeated_distance_meters\"\xe9\x04\n" +
+	"\x19_repeated_distance_meters\"\xae\x05\n" +
 	"\x05Route\x12\x16\n" +
 	"\x02id\x18\x01 \x01(\tB\x06\xaa\x9f\x19\x02\b\x01R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -3817,7 +3880,8 @@ const file_routes_v1_routes_proto_rawDesc = "" +
 	"\vupdate_time\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampB\x06\xaa\x9f\x19\x02\b\x01R\n" +
 	"updateTime\x12;\n" +
-	"\bwarnings\x18\f \x03(\v2\x17.routes.v1.RouteWarningB\x06\xaa\x9f\x19\x02\b\x01R\bwarnings\"\xca\x03\n" +
+	"\bwarnings\x18\f \x03(\v2\x17.routes.v1.RouteWarningB\x06\xaa\x9f\x19\x02\b\x01R\bwarnings\x12C\n" +
+	"\x1aavoid_major_road_crossings\x18\r \x01(\bB\x06\xaa\x9f\x19\x02\b\x01R\x17avoidMajorRoadCrossings\"\xca\x03\n" +
 	"\fRouteWarning\x12/\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1b.routes.v1.RouteWarningKindR\x04kind\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x122\n" +
@@ -3828,19 +3892,21 @@ const file_routes_v1_routes_proto_rawDesc = "" +
 	"\x1bearlier_end_distance_meters\x18\a \x01(\x01H\x02R\x18earlierEndDistanceMeters\x88\x01\x01B\x11\n" +
 	"\x0f_waypoint_indexB \n" +
 	"\x1e_earlier_start_distance_metersB\x1e\n" +
-	"\x1c_earlier_end_distance_meters\"\xf8\x01\n" +
+	"\x1c_earlier_end_distance_meters\"\xb5\x02\n" +
 	"\x13PreviewRouteRequest\x12,\n" +
 	"\twaypoints\x18\x01 \x03(\v2\x0e.geo.v1.LatLngR\twaypoints\x123\n" +
 	"\aprofile\x18\x02 \x01(\x0e2\x19.routes.v1.RoutingProfileR\aprofile\x12%\n" +
 	"\x0einclude_points\x18\x03 \x01(\bR\rincludePoints\x12<\n" +
 	"\fleg_profiles\x18\x04 \x03(\x0e2\x19.routes.v1.RoutingProfileR\vlegProfiles\x12\x19\n" +
-	"\broute_id\x18\x05 \x01(\tR\arouteId\">\n" +
+	"\broute_id\x18\x05 \x01(\tR\arouteId\x12;\n" +
+	"\x1aavoid_major_road_crossings\x18\x06 \x01(\bR\x17avoidMajorRoadCrossings\">\n" +
 	"\x14PreviewRouteResponse\x12&\n" +
-	"\x05route\x18\x01 \x01(\v2\x10.routes.v1.RouteR\x05route\"\xac\x01\n" +
+	"\x05route\x18\x01 \x01(\v2\x10.routes.v1.RouteR\x05route\"\xe9\x01\n" +
 	"\tWaypoints\x12,\n" +
 	"\twaypoints\x18\x01 \x03(\v2\x0e.geo.v1.LatLngR\twaypoints\x123\n" +
 	"\aprofile\x18\x02 \x01(\x0e2\x19.routes.v1.RoutingProfileR\aprofile\x12<\n" +
-	"\fleg_profiles\x18\x03 \x03(\x0e2\x19.routes.v1.RoutingProfileR\vlegProfiles\"\xea\x02\n" +
+	"\fleg_profiles\x18\x03 \x03(\x0e2\x19.routes.v1.RoutingProfileR\vlegProfiles\x12;\n" +
+	"\x1aavoid_major_road_crossings\x18\x04 \x01(\bR\x17avoidMajorRoadCrossings\"\xea\x02\n" +
 	"\x12CreateRouteRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x124\n" +
@@ -3949,11 +4015,12 @@ const file_routes_v1_routes_proto_rawDesc = "" +
 	"\x18ROUTE_SOURCE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16ROUTE_SOURCE_WAYPOINTS\x10\x01\x12\x14\n" +
 	"\x10ROUTE_SOURCE_GPX\x10\x02\x12\x19\n" +
-	"\x15ROUTE_SOURCE_ACTIVITY\x10\x03*\x88\x01\n" +
+	"\x15ROUTE_SOURCE_ACTIVITY\x10\x03*\xac\x01\n" +
 	"\x10RouteWarningKind\x12\"\n" +
 	"\x1eROUTE_WARNING_KIND_UNSPECIFIED\x10\x00\x12'\n" +
 	"#ROUTE_WARNING_KIND_REPEATED_SECTION\x10\x01\x12'\n" +
-	"#ROUTE_WARNING_KIND_OFF_MAP_WAYPOINT\x10\x02*\xbd\x01\n" +
+	"#ROUTE_WARNING_KIND_OFF_MAP_WAYPOINT\x10\x02\x12\"\n" +
+	"\x1eROUTE_WARNING_KIND_LONG_DETOUR\x10\x03*\xbd\x01\n" +
 	"\x11ForecastPointKind\x12#\n" +
 	"\x1fFORECAST_POINT_KIND_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19FORECAST_POINT_KIND_START\x10\x01\x12 \n" +

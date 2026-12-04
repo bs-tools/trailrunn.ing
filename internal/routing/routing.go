@@ -59,6 +59,11 @@ const (
 	preferredPieceMeters = 1000
 	// preferCostFactor scales the cost of edges on preferred paths.
 	preferCostFactor = 0.5
+	// crossingCostMeters is what crossing a major road at grade costs when
+	// crossings are avoided, like running that much further: a detour of up
+	// to 2 km to an underpass, bridge or quieter road is taken, but a
+	// crossing is still made where there's no way around it.
+	crossingCostMeters = 2000
 	// metersPerDegreeLat is the approximate length of a degree of latitude.
 	metersPerDegreeLat = 111320.0
 )
@@ -82,8 +87,9 @@ const trailCost = `length_meters * (case highway
 // costs returns the SQL expressions for the cost of traveling edges forward
 // and backward with a profile. preferTolerance is how close in degrees an
 // edge must be to the preferred paths saved by savePreferred to count as on
-// them, or 0 without preferred paths.
-func costs(profile Profile, preferTolerance float64) (cost, reverseCost string) {
+// them, or 0 without preferred paths. avoidCrossings adds the cost of
+// crossing major roads at grade.
+func costs(profile Profile, preferTolerance float64, avoidCrossings bool) (cost, reverseCost string) {
 	if profile == ProfileShortest {
 		cost, reverseCost = "length_meters", "length_meters"
 	} else {
@@ -108,6 +114,12 @@ func costs(profile Profile, preferTolerance float64) (cost, reverseCost string) 
 			near(0.5), near(0.25), near(0.75), preferCostFactor)
 		cost, reverseCost = cost+" * "+factor, reverseCost+" * "+factor
 	}
+	if avoidCrossings {
+		// Added after the preferred paths' factor, so a crossing on a path
+		// the user has run before costs as much as any other.
+		crossing := fmt.Sprintf(" + %d * major_road_crossings", crossingCostMeters)
+		cost, reverseCost = cost+crossing, reverseCost+crossing
+	}
 	return cost, reverseCost
 }
 
@@ -118,6 +130,10 @@ type Request struct {
 	// Paths to prefer, such as the user's previous activities. Edges along
 	// them cost less, so routes follow them where they reasonably can.
 	Prefer [][]geo.Point
+	// AvoidMajorRoadCrossings makes crossing major roads at grade cost
+	// like a detour of crossingCostMeters, so paths take underpasses,
+	// bridges and quieter roads where they can.
+	AvoidMajorRoadCrossings bool
 }
 
 // Path is a routed path.
@@ -235,7 +251,7 @@ func (r *Router) route(ctx context.Context, req Request) (*Path, error) {
 			return nil, err
 		}
 	}
-	cost, reverseCost := costs(req.Profile, preferTolerance)
+	cost, reverseCost := costs(req.Profile, preferTolerance, req.AvoidMajorRoadCrossings)
 	ends, err := snap(ctx, tx, []geo.Point{req.From, req.To}, cost, reverseCost)
 	if err != nil {
 		return nil, err
