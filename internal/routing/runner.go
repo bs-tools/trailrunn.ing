@@ -32,13 +32,22 @@ func NewLocalRunner(ctx context.Context, log *slog.Logger, report *errreport.Rep
 	return &LocalRunner{ctx: ctx, log: log, report: report, client: client, db: db, dem: dem}
 }
 
-// Run starts running an import in the background.
+// Run starts running an import in the background, then the next queued
+// import once it finishes.
 func (r *LocalRunner) Run(_ context.Context, id pgtype.UUID) error {
 	r.wg.Go(func() {
 		r.mu.Lock()
 		defer r.mu.Unlock()
 		if err := RunImport(r.ctx, r.log, r.report, r.client, r.db, r.dem, id); err != nil {
 			r.report.Report(r.ctx, "Failed to import OpenStreetMap data", err)
+		}
+		// Imports still queued when the server stops wait for it to start
+		// again, when the map data page or the refresh restarts the queue.
+		if r.ctx.Err() != nil {
+			return
+		}
+		if _, err := StartNextImport(r.ctx, r.db, r); err != nil {
+			r.report.Report(r.ctx, "Failed to start the next OpenStreetMap import", err)
 		}
 	})
 	return nil

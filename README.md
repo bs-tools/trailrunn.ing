@@ -401,9 +401,15 @@ both sides, up to 4. It reads only the paths and points of interest (peaks,
 water, parking, viewpoints, shelters, toilets, saddles and trailheads) inside
 the area, and looks up elevations from the SRTM derived tiles of the
 [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) dataset.
-Locally, imports run in the server. On Cloud Run they run as executions of the
-`trail-tools-import` job, set with `-import-job`, as they need more memory than
-the service has.
+Imports are queued and run one at a time, as an import can use a lot of
+memory, so importing every area again with the latest data, the page's
+"Import all again", queues one import per area. Locally, imports run in the
+server. On Cloud Run they run as executions of the `trail-tools-import` job,
+set with `-import-job`, as they need more memory than the service has: each
+execution runs one import, within the job's hour, then starts the next queued
+import as a new execution, so the queue runs through while the service is
+scaled to zero. If an execution dies before starting the next, the map data
+page or the daily refresh restarts the queue.
 
 Finding trails and points of interest, in the API and the map's trails layer,
 uses the same imported data, with PostGIS queries. They only work in imported

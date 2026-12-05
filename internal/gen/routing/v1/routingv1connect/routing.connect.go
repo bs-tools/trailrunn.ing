@@ -31,6 +31,9 @@ const (
 	MapDataServiceFindExtractsProcedure = "/routing.v1.MapDataService/FindExtracts"
 	// MapDataServiceStartImportProcedure is the procedure name of the MapDataService's StartImport RPC.
 	MapDataServiceStartImportProcedure = "/routing.v1.MapDataService/StartImport"
+	// MapDataServiceReimportRegionsProcedure is the procedure name of the MapDataService's
+	// ReimportRegions RPC.
+	MapDataServiceReimportRegionsProcedure = "/routing.v1.MapDataService/ReimportRegions"
 	// MapDataServiceDeleteRegionProcedure is the procedure name of the MapDataService's DeleteRegion
 	// RPC.
 	MapDataServiceDeleteRegionProcedure = "/routing.v1.MapDataService/DeleteRegion"
@@ -58,6 +61,13 @@ var (
 			Procedure:  MapDataServiceStartImportProcedure,
 		}
 	})
+	mapDataServiceReimportRegionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_routing_v1_routing_proto.Services().ByName("MapDataService").Methods().ByName("ReimportRegions"),
+			Procedure:  MapDataServiceReimportRegionsProcedure,
+		}
+	})
 	mapDataServiceDeleteRegionSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -74,9 +84,12 @@ type MapDataServiceClient interface {
 	GetMapData(context.Context, *v1.GetMapDataRequest) (*v1.GetMapDataResponse, error)
 	// Find the OpenStreetMap extracts that importing an area would read.
 	FindExtracts(context.Context, *v1.FindExtractsRequest) (*v1.FindExtractsResponse, error)
-	// Start importing an area into a region, replacing any earlier import of
-	// the region. Only one import runs at a time.
+	// Queue importing an area into a region, replacing any earlier import of
+	// the region. Imports run one at a time, in the order they were queued.
 	StartImport(context.Context, *v1.StartImportRequest) (*v1.StartImportResponse, error)
+	// Queue importing regions again with the latest OpenStreetMap data of
+	// their areas, after the imports already queued.
+	ReimportRegions(context.Context, *v1.ReimportRegionsRequest) (*v1.ReimportRegionsResponse, error)
 	// Delete a region and its part of the routing graph, to free space.
 	DeleteRegion(context.Context, *v1.DeleteRegionRequest) (*v1.DeleteRegionResponse, error)
 }
@@ -94,9 +107,12 @@ type MapDataServiceHandler interface {
 	GetMapData(context.Context, *v1.GetMapDataRequest) (*v1.GetMapDataResponse, error)
 	// Find the OpenStreetMap extracts that importing an area would read.
 	FindExtracts(context.Context, *v1.FindExtractsRequest) (*v1.FindExtractsResponse, error)
-	// Start importing an area into a region, replacing any earlier import of
-	// the region. Only one import runs at a time.
+	// Queue importing an area into a region, replacing any earlier import of
+	// the region. Imports run one at a time, in the order they were queued.
 	StartImport(context.Context, *v1.StartImportRequest) (*v1.StartImportResponse, error)
+	// Queue importing regions again with the latest OpenStreetMap data of
+	// their areas, after the imports already queued.
+	ReimportRegions(context.Context, *v1.ReimportRegionsRequest) (*v1.ReimportRegionsResponse, error)
 	// Delete a region and its part of the routing graph, to free space.
 	DeleteRegion(context.Context, *v1.DeleteRegionRequest) (*v1.DeleteRegionResponse, error)
 }
@@ -109,6 +125,7 @@ func RegisterMapDataServiceHandler(server *connect.Server, svc MapDataServiceHan
 		connect.Method{Spec: mapDataServiceGetMapDataSpec(), Handler: adapter.getMapData},
 		connect.Method{Spec: mapDataServiceFindExtractsSpec(), Handler: adapter.findExtracts},
 		connect.Method{Spec: mapDataServiceStartImportSpec(), Handler: adapter.startImport},
+		connect.Method{Spec: mapDataServiceReimportRegionsSpec(), Handler: adapter.reimportRegions},
 		connect.Method{Spec: mapDataServiceDeleteRegionSpec(), Handler: adapter.deleteRegion},
 	)
 }
@@ -126,6 +143,10 @@ func (UnimplementedMapDataServiceHandler) FindExtracts(context.Context, *v1.Find
 
 func (UnimplementedMapDataServiceHandler) StartImport(context.Context, *v1.StartImportRequest) (*v1.StartImportResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "routing.v1.MapDataService.StartImport is not implemented")
+}
+
+func (UnimplementedMapDataServiceHandler) ReimportRegions(context.Context, *v1.ReimportRegionsRequest) (*v1.ReimportRegionsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "routing.v1.MapDataService.ReimportRegions is not implemented")
 }
 
 func (UnimplementedMapDataServiceHandler) DeleteRegion(context.Context, *v1.DeleteRegionRequest) (*v1.DeleteRegionResponse, error) {
@@ -155,6 +176,14 @@ func (c *mapDataServiceClient) FindExtracts(ctx context.Context, req *v1.FindExt
 func (c *mapDataServiceClient) StartImport(ctx context.Context, req *v1.StartImportRequest) (*v1.StartImportResponse, error) {
 	var res v1.StartImportResponse
 	if err := c.client.CallUnary(ctx, mapDataServiceStartImportSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *mapDataServiceClient) ReimportRegions(ctx context.Context, req *v1.ReimportRegionsRequest) (*v1.ReimportRegionsResponse, error) {
+	var res v1.ReimportRegionsResponse
+	if err := c.client.CallUnary(ctx, mapDataServiceReimportRegionsSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -200,6 +229,18 @@ func (h mapDataServiceHandler) startImport(ctx context.Context, _ connect.Spec, 
 		return err
 	}
 	res, err := h.svc.StartImport(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h mapDataServiceHandler) reimportRegions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ReimportRegionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ReimportRegions(ctx, &req)
 	if err != nil {
 		return err
 	}

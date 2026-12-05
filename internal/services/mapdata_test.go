@@ -91,7 +91,7 @@ func TestMapData(t *testing.T) {
 	wantCode(t, err, connect.CodeInvalidArgument)
 
 	// An import is queued with the extracts to read and handed to the
-	// runner, and only one runs at a time.
+	// runner.
 	started, err := e.mapDataAPI.StartImport(ctx, routingv1.StartImportRequest_builder{Region: "central-switzerland", Area: area(46.6, 7.9, 47.5, 9.2)}.Build())
 	if err != nil {
 		t.Fatalf("StartImport: %v", err)
@@ -108,8 +108,17 @@ func TestMapData(t *testing.T) {
 	if len(e.imports.ids) != 1 || store.UUIDToString(e.imports.ids[0]) != imported.GetId() {
 		t.Errorf("the runner got %v, want %s", e.imports.ids, imported.GetId())
 	}
+
+	// Another import waits its turn, and a region is queued once.
+	queued, err := e.mapDataAPI.StartImport(ctx, routingv1.StartImportRequest_builder{Region: "other", Area: area(46, 7, 46.5, 7.5)}.Build())
+	if err != nil || queued.GetImport().GetState() != routingv1.ImportState_IMPORT_STATE_QUEUED {
+		t.Fatalf("StartImport: %v %v", queued, err)
+	}
+	if len(e.imports.ids) != 1 {
+		t.Errorf("the runner got %v, want only the first import while it runs", e.imports.ids)
+	}
 	_, err = e.mapDataAPI.StartImport(ctx, routingv1.StartImportRequest_builder{Region: "other", Area: area(46, 7, 46.5, 7.5)}.Build())
-	wantCode(t, err, connect.CodeFailedPrecondition)
+	wantCode(t, err, connect.CodeAlreadyExists)
 
 	// Finish the import with a small graph, as running it needs a download.
 	bounds := geo.Bounds{MinLat: 46.6, MinLng: 7.9, MaxLat: 47.5, MaxLng: 9.2}
@@ -124,9 +133,13 @@ func TestMapData(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// Once it's done, the page starts the next, if its runner didn't.
 	data, err := e.mapDataAPI.GetMapData(ctx, routingv1.GetMapDataRequest_builder{}.Build())
 	if err != nil {
 		t.Fatalf("GetMapData: %v", err)
+	}
+	if len(e.imports.ids) != 2 || store.UUIDToString(e.imports.ids[1]) != queued.GetImport().GetId() {
+		t.Errorf("the runner got %v, want the queued import next", e.imports.ids)
 	}
 	regions := data.GetRegions()
 	if len(regions) != 1 || regions[0].GetName() != "central-switzerland" || regions[0].GetEdgeCount() != 2 || regions[0].GetSizeBytes() <= 0 {
@@ -136,12 +149,51 @@ func TestMapData(t *testing.T) {
 		t.Errorf("unexpected region area %v", regions[0].GetArea())
 	}
 	imports := data.GetImports()
-	if len(imports) != 1 || imports[0].GetState() != routingv1.ImportState_IMPORT_STATE_FAILED || imports[0].GetMessage() != "the download failed" ||
-		!imports[0].HasFinishTime() || len(imports[0].GetExtractNames()) != 2 {
+	if len(imports) != 2 || imports[1].GetState() != routingv1.ImportState_IMPORT_STATE_FAILED || imports[1].GetMessage() != "the download failed" ||
+		!imports[1].HasFinishTime() || len(imports[1].GetExtractNames()) != 2 {
 		t.Errorf("unexpected imports %v", imports)
 	}
 	if data.GetDatabaseSizeBytes() <= 0 {
 		t.Errorf("unexpected database size %d", data.GetDatabaseSizeBytes())
+	}
+
+	// Of imports of a region queued at once, one is queued, even when they
+	// all look up the extracts before any is created.
+	var wg sync.WaitGroup
+	results := make([]error, 5)
+	for i := range results {
+		wg.Go(func() {
+			_, results[i] = e.mapDataAPI.StartImport(ctx, routingv1.StartImportRequest_builder{Region: "racing", Area: area(45, 7, 45.5, 7.5)}.Build())
+		})
+	}
+	wg.Wait()
+	queuedCount := 0
+	for _, err := range results {
+		if err == nil {
+			queuedCount++
+		} else {
+			wantCode(t, err, connect.CodeAlreadyExists)
+		}
+	}
+	if queuedCount != 1 {
+		t.Errorf("%d of %d imports queued, want 1", queuedCount, len(results))
+	}
+
+	// An import that never started doesn't hold up the queue.
+	if _, err := e.db.Exec(ctx, "update routing_imports set dispatch_time = dispatch_time - interval '10 minutes' where region = 'other'"); err != nil {
+		t.Fatal(err)
+	}
+	data, err = e.mapDataAPI.GetMapData(ctx, routingv1.GetMapDataRequest_builder{}.Build())
+	if err != nil {
+		t.Fatalf("GetMapData: %v", err)
+	}
+	imports = data.GetImports()
+	if len(imports) != 3 || imports[0].GetRegion() != "racing" || imports[0].GetState() != routingv1.ImportState_IMPORT_STATE_QUEUED ||
+		imports[1].GetState() != routingv1.ImportState_IMPORT_STATE_FAILED || imports[1].GetMessage() != "the import didn't start" {
+		t.Errorf("unexpected imports %v", imports)
+	}
+	if len(e.imports.ids) != 3 || store.UUIDToString(e.imports.ids[2]) != imports[0].GetId() {
+		t.Errorf("the runner got %v, want the racing import next", e.imports.ids)
 	}
 
 	// Deleting a region frees its part of the graph.
@@ -150,45 +202,78 @@ func TestMapData(t *testing.T) {
 	}
 	_, err = e.mapDataAPI.DeleteRegion(ctx, routingv1.DeleteRegionRequest_builder{Name: "central-switzerland"}.Build())
 	wantCode(t, err, connect.CodeNotFound)
+}
 
-	// Of imports started at once, one starts, even when they all check for
-	// an active import before any is created.
-	var wg sync.WaitGroup
-	results := make([]error, 5)
-	for i := range results {
-		wg.Go(func() {
-			_, results[i] = e.mapDataAPI.StartImport(ctx, routingv1.StartImportRequest_builder{Region: "other", Area: area(45, 7, 45.5, 7.5)}.Build())
-		})
-	}
-	wg.Wait()
-	startedCount := 0
-	for _, err := range results {
-		if err == nil {
-			startedCount++
-		} else {
-			wantCode(t, err, connect.CodeFailedPrecondition)
-		}
-	}
-	if startedCount != 1 {
-		t.Errorf("%d of %d imports started, want 1", startedCount, len(results))
-	}
-
-	// An import that never started doesn't hold up later imports. Its
-	// queued time is moved back, so it's listed last.
-	if _, err := e.db.Exec(ctx, "update routing_imports set create_time = create_time - interval '10 minutes' where state = 'queued'"); err != nil {
+func TestReimportRegions(t *testing.T) {
+	t.Parallel()
+	e := newEnv(t)
+	ctx := context.Background()
+	_, err := e.mapDataAPI.ReimportRegions(ctx, routingv1.ReimportRegionsRequest_builder{}.Build())
+	wantCode(t, err, connect.CodePermissionDenied)
+	if _, err := e.db.Exec(ctx, "update users set is_admin = true where id = $1", e.userID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := e.mapDataAPI.StartImport(ctx, routingv1.StartImportRequest_builder{Region: "other", Area: area(46, 7, 46.5, 7.5)}.Build()); err != nil {
-		t.Fatalf("StartImport: %v", err)
+
+	// Three regions imported from extracts, one loaded otherwise, like the
+	// demo region, and one already queued to import again.
+	bounds := geo.Bounds{MinLat: 46.6, MinLng: 7.9, MaxLat: 47.5, MaxLng: 9.2}
+	for _, name := range []string{"alps", "jura", "ticino", "demo"} {
+		edges := slices.Values([]routing.Edge{
+			{Source: 1, Target: 2, Points: []geo.Point{{Lat: 47, Lng: 8, Ele: 500}, {Lat: 47.01, Lng: 8, Ele: 520}}, Highway: "path", Terrain: geo.TerrainTrail},
+		})
+		if _, err := routing.SaveRegion(ctx, e.db, name, bounds, edges, nil, nil); err != nil {
+			t.Fatal(err)
+		}
+		if name == "demo" {
+			continue
+		}
+		r, err := routing.CreateImport(ctx, e.db, name, bounds, nil, e.userID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := e.db.Exec(ctx, "update routing_imports set state = 'done' where id = $1", r.ID); err != nil {
+			t.Fatal(err)
+		}
 	}
-	data, err = e.mapDataAPI.GetMapData(ctx, routingv1.GetMapDataRequest_builder{}.Build())
+	if _, err := routing.CreateImport(ctx, e.db, "ticino", bounds, nil, e.userID); err != nil {
+		t.Fatal(err)
+	}
+
+	_, err = e.mapDataAPI.ReimportRegions(ctx, routingv1.ReimportRegionsRequest_builder{Names: []string{"atlantis"}}.Build())
+	wantCode(t, err, connect.CodeNotFound)
+
+	// Every region imported from extracts and not queued is queued, by
+	// name, and the first is handed to the runner.
+	resp, err := e.mapDataAPI.ReimportRegions(ctx, routingv1.ReimportRegionsRequest_builder{}.Build())
 	if err != nil {
-		t.Fatalf("GetMapData: %v", err)
+		t.Fatalf("ReimportRegions: %v", err)
 	}
-	imports = data.GetImports()
-	if len(imports) != 3 || imports[0].GetState() != routingv1.ImportState_IMPORT_STATE_QUEUED ||
-		imports[2].GetState() != routingv1.ImportState_IMPORT_STATE_FAILED || imports[2].GetMessage() != "the import didn't start" {
-		t.Errorf("unexpected imports %v", imports)
+	var names []string
+	for _, i := range resp.GetImports() {
+		names = append(names, i.GetRegion())
+		if len(i.GetExtractNames()) != 2 || i.GetArea().GetNorthEast().GetLat() != 47.5 {
+			t.Errorf("unexpected import %v", i)
+		}
+	}
+	if !slices.Equal(names, []string{"alps", "jura"}) {
+		t.Errorf("ReimportRegions queued %v, want alps and jura", names)
+	}
+	if len(e.imports.ids) != 1 {
+		t.Fatalf("the runner got %v, want one import", e.imports.ids)
+	}
+	first, err := routing.GetImport(ctx, e.db, e.imports.ids[0])
+	if err != nil || first.Region != "ticino" {
+		t.Errorf("the runner got %+v %v, want ticino, queued first", first, err)
+	}
+
+	// Asking again queues nothing more, and a named region can be imported
+	// again, though it wasn't imported from extracts.
+	if resp, err := e.mapDataAPI.ReimportRegions(ctx, routingv1.ReimportRegionsRequest_builder{}.Build()); err != nil || len(resp.GetImports()) != 0 {
+		t.Errorf("ReimportRegions again: got %v %v, want nothing queued", resp, err)
+	}
+	resp, err = e.mapDataAPI.ReimportRegions(ctx, routingv1.ReimportRegionsRequest_builder{Names: []string{"demo", "alps", "demo"}}.Build())
+	if err != nil || len(resp.GetImports()) != 1 || resp.GetImports()[0].GetRegion() != "demo" {
+		t.Errorf("ReimportRegions demo: got %v %v, want demo queued", resp, err)
 	}
 }
 
@@ -254,7 +339,7 @@ func TestRefreshMapData(t *testing.T) {
 		t.Errorf("unexpected import %+v", record)
 	}
 
-	// Nothing else starts while it runs.
+	// It isn't queued again while it runs.
 	if code := refresh(); code != http.StatusNoContent || len(runner.ids) != 1 {
 		t.Errorf("refresh during an import: got status %d and imports %v, want %d and one import", code, runner.ids, http.StatusNoContent)
 	}

@@ -20,12 +20,20 @@ export const getMapData = MapDataService.method.getMapData;
 export const findExtracts = MapDataService.method.findExtracts;
 
 /**
- * Start importing an area into a region, replacing any earlier import of
- * the region. Only one import runs at a time.
+ * Queue importing an area into a region, replacing any earlier import of
+ * the region. Imports run one at a time, in the order they were queued.
  *
  * @generated from rpc routing.v1.MapDataService.StartImport
  */
 export const startImport = MapDataService.method.startImport;
+
+/**
+ * Queue importing regions again with the latest OpenStreetMap data of
+ * their areas, after the imports already queued.
+ *
+ * @generated from rpc routing.v1.MapDataService.ReimportRegions
+ */
+export const reimportRegions = MapDataService.method.reimportRegions;
 
 /**
  * Delete a region and its part of the routing graph, to free space.

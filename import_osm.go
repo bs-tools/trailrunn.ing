@@ -12,7 +12,9 @@ import (
 	"strconv"
 	"strings"
 	"syscall"
+	"time"
 
+	"github.com/bs-tools/trailrunn.ing/internal/cloudrun"
 	"github.com/bs-tools/trailrunn.ing/internal/elevation"
 	"github.com/bs-tools/trailrunn.ing/internal/errreport"
 	"github.com/bs-tools/trailrunn.ing/internal/geo"
@@ -34,6 +36,7 @@ func importOSM(args []string) int {
 	}
 	databaseURL := fs.String("database-url", "", "The URL of the postgres database")
 	importID := fs.String("import-id", "", "Run an import started on the map data page, by its ID. Replaces -region, -pbf and -bounds")
+	importJob := fs.String("import-job", "", "The Cloud Run job, projects/<project>/locations/<region>/jobs/<job>, to start the next queued import with once the -import-id import finishes. If unset, the queue waits for the server to start it")
 	region := fs.String("region", "", "The name of the region, e.g. switzerland")
 	source := fs.String("pbf", "", "The OpenStreetMap PBF extract: a file path or URL, e.g. https://download.geofabrik.de/europe/switzerland-latest.osm.pbf. Separate neighboring extracts with commas to import them together")
 	bounds := fs.String("bounds", "", "Only import ways within south,west,north,east, e.g. 46.8,8.2,47.6,9.0. Defaults to the whole extract")
@@ -79,14 +82,14 @@ func importOSM(args []string) int {
 	}()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err := runImportOSM(ctx, log, report, *databaseURL, *importID, *region, *source, *bounds, *demURL, *demCache, *demBucket); err != nil {
+	if err := runImportOSM(ctx, log, report, *databaseURL, *importID, *importJob, *region, *source, *bounds, *demURL, *demCache, *demBucket); err != nil {
 		report.Report(ctx, "Failed to import the OpenStreetMap extract", err)
 		return 1
 	}
 	return 0
 }
 
-func runImportOSM(ctx context.Context, log *slog.Logger, report *errreport.Reporter, databaseURL, importID, region, source, rawBounds, demURL, demCache, demBucket string) error {
+func runImportOSM(ctx context.Context, log *slog.Logger, report *errreport.Reporter, databaseURL, importID, importJob, region, source, rawBounds, demURL, demCache, demBucket string) error {
 	switch {
 	case databaseURL == "":
 		return errors.New("database-url is required")
@@ -122,7 +125,17 @@ func runImportOSM(ctx context.Context, log *slog.Logger, report *errreport.Repor
 		if err != nil {
 			return fmt.Errorf("invalid import-id: %w", err)
 		}
-		return routing.RunImport(ctx, log, report, client, db, dem, id)
+		err = routing.RunImport(ctx, log, report, client, db, dem, id)
+		if importJob != "" && !errors.Is(err, routing.ErrNotQueued) && !errors.Is(err, routing.ErrImportRunning) {
+			// Start the next import even if this one failed or was stopped
+			// at the job's timeout, which leaves a few seconds.
+			startCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+			defer cancel()
+			if startErr := startNextImport(startCtx, log, db, importJob); startErr != nil {
+				report.Report(startCtx, "Failed to start the next OpenStreetMap import", startErr)
+			}
+		}
+		return err
 	}
 	_, err = routing.Import(ctx, log, db, routing.ImportConfig{
 		Region:     region,
@@ -156,4 +169,22 @@ func parseBounds(s string) (geo.Bounds, error) {
 		return geo.Bounds{}, fmt.Errorf("bounds must have south < north and west < east, got %q", s)
 	}
 	return b, nil
+}
+
+// startNextImport starts the next queued import as an execution of the
+// import job, so a queue of imports runs through without the server, which
+// may not be running.
+func startNextImport(ctx context.Context, log *slog.Logger, db *store.DB, importJob string) error {
+	job, err := cloudrun.NewJob(ctx, importJob)
+	if err != nil {
+		return fmt.Errorf("failed to create the import job client: %w", err)
+	}
+	next, err := routing.StartNextImport(ctx, db, jobImportRunner{job: job, name: importJob})
+	if err != nil {
+		return err
+	}
+	if next != nil {
+		log.InfoContext(ctx, "Started the next import", slog.String("region", next.Region))
+	}
+	return nil
 }

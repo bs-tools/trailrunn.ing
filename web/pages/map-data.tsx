@@ -22,6 +22,7 @@ import {
   deleteRegion,
   findExtracts,
   getMapData,
+  reimportRegions,
   startImport,
 } from "gen/routing/v1/routing-MapDataService_connectquery";
 import type { Area, Import, Region } from "gen/routing/v1/routing_pb";
@@ -305,13 +306,24 @@ const stateBadge = (state: ImportState): React.ReactNode => {
 const isActive = (item: Import): boolean =>
   item.state === ImportState.QUEUED || item.state === ImportState.RUNNING;
 
+// The import queued or running of each region.
+const pendingImports = (imports: Import[]): Map<string, Import> => {
+  const pending = new Map<string, Import>();
+  for (const item of imports) {
+    if (isActive(item)) {
+      pending.set(item.region, item);
+    }
+  }
+  return pending;
+};
+
 interface RegionsTableProps {
   regions: Region[];
-  // Whether an import is queued or running, so another can't start.
-  importing: boolean;
+  // The import queued or running of each region, so it isn't queued again.
+  pending: Map<string, Import>;
 }
 
-const RegionsTable: React.FC<RegionsTableProps> = ({ regions, importing }) => {
+const RegionsTable: React.FC<RegionsTableProps> = ({ regions, pending }) => {
   const queryClient = useQueryClient();
   const remove = useMutation(deleteRegion, {
     onSuccess: async () => {
@@ -328,6 +340,12 @@ const RegionsTable: React.FC<RegionsTableProps> = ({ regions, importing }) => {
       await invalidateServices(queryClient, [MapDataService]);
     },
   });
+  // Imports every area again, queued to run one after another.
+  const reimportAll = useMutation(reimportRegions, {
+    onSuccess: async () => {
+      await invalidateServices(queryClient, [MapDataService]);
+    },
+  });
   if (regions.length === 0) {
     return (
       <p className="text-sm text-gray-600">
@@ -336,8 +354,31 @@ const RegionsTable: React.FC<RegionsTableProps> = ({ regions, importing }) => {
       </p>
     );
   }
+  const allPending = regions.every((region) => pending.has(region.name));
   return (
     <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-gray-500">
+          Areas are imported again monthly with the latest OpenStreetMap data.
+          Imports run one at a time, in the order they were queued.
+        </p>
+        <button
+          type="button"
+          className={secondaryButton}
+          title={
+            allPending
+              ? "Every area is already queued to import again."
+              : "Queue importing every area again with the latest OpenStreetMap data"
+          }
+          disabled={allPending || reimportAll.isPending}
+          onClick={() => {
+            reimportAll.mutate({});
+          }}
+        >
+          <ArrowPathIcon className="size-4" aria-hidden />
+          Import all again
+        </button>
+      </div>
       <div className="overflow-x-auto">
         <table className={tableClass}>
           <thead>
@@ -358,6 +399,14 @@ const RegionsTable: React.FC<RegionsTableProps> = ({ regions, importing }) => {
               <tr key={region.name}>
                 <td className={tdClass}>
                   <span className="font-medium">{region.name}</span>
+                  {pending.has(region.name) && (
+                    <span className="ml-2">
+                      {stateBadge(
+                        pending.get(region.name)?.state ??
+                          ImportState.UNSPECIFIED
+                      )}
+                    </span>
+                  )}
                   {/* Phones have no room for the columns, so show a line. */}
                   <span className="block text-xs text-gray-500 tabular-nums sm:hidden">
                     {formatBytes(Number(region.sizeBytes))} ·{" "}
@@ -383,12 +432,12 @@ const RegionsTable: React.FC<RegionsTableProps> = ({ regions, importing }) => {
                     type="button"
                     className={ghostButton}
                     title={
-                      importing
-                        ? "An import is running. Another can start once it finishes."
+                      pending.has(region.name)
+                        ? `${region.name} is already queued to import.`
                         : `Import ${region.name} again with the latest OpenStreetMap data`
                     }
                     disabled={
-                      importing ||
+                      pending.has(region.name) ||
                       reimport.isPending ||
                       region.area === undefined
                     }
@@ -427,6 +476,7 @@ const RegionsTable: React.FC<RegionsTableProps> = ({ regions, importing }) => {
       </div>
       <ErrorText error={remove.error} />
       <ErrorText error={reimport.error} />
+      <ErrorText error={reimportAll.error} />
     </div>
   );
 };
@@ -449,7 +499,7 @@ const ImportsList: React.FC<ImportsListProps> = ({ imports }) => {
               {item.region}
             </span>
             <span className="text-xs text-gray-500">
-              from {formatList(item.extractNames)} · started{" "}
+              from {formatList(item.extractNames)} · queued{" "}
               {formatTimestamp(item.createTime)}
             </span>
           </div>
@@ -470,14 +520,15 @@ const ImportsList: React.FC<ImportsListProps> = ({ imports }) => {
 interface ImportFormProps {
   selected: Bounds | null;
   visible: Bounds | null;
-  importing: boolean;
+  // The number of imports queued or running, which run before a new one.
+  waiting: number;
   onSelect: (bounds: Bounds | null) => void;
 }
 
 const ImportForm: React.FC<ImportFormProps> = ({
   selected,
   visible,
-  importing,
+  waiting,
   onSelect,
 }) => {
   const queryClient = useQueryClient();
@@ -581,19 +632,17 @@ const ImportForm: React.FC<ImportFormProps> = ({
             type="submit"
             className={primaryButton}
             disabled={
-              area === undefined ||
-              region.trim() === "" ||
-              importing ||
-              start.isPending
+              area === undefined || region.trim() === "" || start.isPending
             }
           >
             Import
           </button>
         </form>
       )}
-      {importing && (
+      {waiting > 0 && (
         <p className="text-xs text-gray-500">
-          An import is running. Another can start once it finishes.
+          Imports run one at a time: a new one is queued after the {waiting}{" "}
+          already queued or running.
         </p>
       )}
       <ErrorText error={start.error} />
@@ -677,7 +726,7 @@ const MapDataPage: React.FC = () => {
           <Card title="Imported areas" className="order-3 lg:order-none">
             <RegionsTable
               regions={data.regions}
-              importing={data.imports.some(isActive)}
+              pending={pendingImports(data.imports)}
             />
           </Card>
         </div>
@@ -686,7 +735,7 @@ const MapDataPage: React.FC = () => {
             <ImportForm
               selected={selected}
               visible={visible}
-              importing={data.imports.some(isActive)}
+              waiting={data.imports.filter(isActive).length}
               onSelect={setSelected}
             />
           </Card>
