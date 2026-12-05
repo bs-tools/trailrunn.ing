@@ -22,6 +22,76 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// Cover is what covers the ground: forest, a recent clear cut or open
+// ground. It's classified from ESA WorldCover 2021 (10 m), Hansen et al.'s
+// Global Forest Change (forest loss by year, 30 m) and, in British Columbia,
+// DataBC's harvested areas (cut blocks), in the regions whose map data was
+// imported since cover was added. Elsewhere, forest comes from the forests
+// mapped on OpenStreetMap, and the rest is UNSPECIFIED.
+type Cover int32
+
+const (
+	Cover_COVER_UNSPECIFIED Cover = 0
+	// Tree cover: forest or woods.
+	Cover_COVER_FOREST Cover = 1
+	// Recently logged: a cut block or forest loss within the last 20 years.
+	// Younger cuts are open and exposed, and older ones regrow into dense
+	// young forest; trails through them are often rerouted or closed.
+	Cover_COVER_CLEARCUT Cover = 2
+	// Open ground: grassland, shrubland, bare rock, alpine or wetland.
+	Cover_COVER_OPEN Cover = 3
+	// Built-up: towns, roads and buildings.
+	Cover_COVER_BUILT_UP Cover = 4
+	// Snow and ice, like glaciers.
+	Cover_COVER_SNOW_ICE Cover = 5
+	// Water.
+	Cover_COVER_WATER Cover = 6
+)
+
+// Enum value maps for Cover.
+var (
+	Cover_name = map[int32]string{
+		0: "COVER_UNSPECIFIED",
+		1: "COVER_FOREST",
+		2: "COVER_CLEARCUT",
+		3: "COVER_OPEN",
+		4: "COVER_BUILT_UP",
+		5: "COVER_SNOW_ICE",
+		6: "COVER_WATER",
+	}
+	Cover_value = map[string]int32{
+		"COVER_UNSPECIFIED": 0,
+		"COVER_FOREST":      1,
+		"COVER_CLEARCUT":    2,
+		"COVER_OPEN":        3,
+		"COVER_BUILT_UP":    4,
+		"COVER_SNOW_ICE":    5,
+		"COVER_WATER":       6,
+	}
+)
+
+func (x Cover) Enum() *Cover {
+	p := new(Cover)
+	*p = x
+	return p
+}
+
+func (x Cover) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Cover) Descriptor() protoreflect.EnumDescriptor {
+	return file_geo_v1_geo_proto_enumTypes[0].Descriptor()
+}
+
+func (Cover) Type() protoreflect.EnumType {
+	return &file_geo_v1_geo_proto_enumTypes[0]
+}
+
+func (x Cover) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // Terrain is a coarse classification of the surface underfoot.
 type Terrain int32
 
@@ -66,11 +136,11 @@ func (x Terrain) String() string {
 }
 
 func (Terrain) Descriptor() protoreflect.EnumDescriptor {
-	return file_geo_v1_geo_proto_enumTypes[0].Descriptor()
+	return file_geo_v1_geo_proto_enumTypes[1].Descriptor()
 }
 
 func (Terrain) Type() protoreflect.EnumType {
-	return &file_geo_v1_geo_proto_enumTypes[0]
+	return &file_geo_v1_geo_proto_enumTypes[1]
 }
 
 func (x Terrain) Number() protoreflect.EnumNumber {
@@ -137,11 +207,11 @@ func (x PointOfInterestKind) String() string {
 }
 
 func (PointOfInterestKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_geo_v1_geo_proto_enumTypes[1].Descriptor()
+	return file_geo_v1_geo_proto_enumTypes[2].Descriptor()
 }
 
 func (PointOfInterestKind) Type() protoreflect.EnumType {
-	return &file_geo_v1_geo_proto_enumTypes[1]
+	return &file_geo_v1_geo_proto_enumTypes[2]
 }
 
 func (x PointOfInterestKind) Number() protoreflect.EnumNumber {
@@ -205,11 +275,11 @@ func (x AvalancheDanger) String() string {
 }
 
 func (AvalancheDanger) Descriptor() protoreflect.EnumDescriptor {
-	return file_geo_v1_geo_proto_enumTypes[2].Descriptor()
+	return file_geo_v1_geo_proto_enumTypes[3].Descriptor()
 }
 
 func (AvalancheDanger) Type() protoreflect.EnumType {
-	return &file_geo_v1_geo_proto_enumTypes[2]
+	return &file_geo_v1_geo_proto_enumTypes[3]
 }
 
 func (x AvalancheDanger) Number() protoreflect.EnumNumber {
@@ -258,11 +328,11 @@ func (x TouringVerdictLevel) String() string {
 }
 
 func (TouringVerdictLevel) Descriptor() protoreflect.EnumDescriptor {
-	return file_geo_v1_geo_proto_enumTypes[3].Descriptor()
+	return file_geo_v1_geo_proto_enumTypes[4].Descriptor()
 }
 
 func (TouringVerdictLevel) Type() protoreflect.EnumType {
-	return &file_geo_v1_geo_proto_enumTypes[3]
+	return &file_geo_v1_geo_proto_enumTypes[4]
 }
 
 func (x TouringVerdictLevel) Number() protoreflect.EnumNumber {
@@ -876,6 +946,8 @@ type Trail struct {
 	xxx_hidden_MtbScale                 string                 `protobuf:"bytes,16,opt,name=mtb_scale,json=mtbScale,proto3"`
 	xxx_hidden_TrailVisibility          string                 `protobuf:"bytes,17,opt,name=trail_visibility,json=trailVisibility,proto3"`
 	xxx_hidden_Informal                 bool                   `protobuf:"varint,18,opt,name=informal,proto3"`
+	xxx_hidden_ForestFraction           float64                `protobuf:"fixed64,19,opt,name=forest_fraction,json=forestFraction,proto3"`
+	xxx_hidden_Cover                    Cover                  `protobuf:"varint,20,opt,name=cover,proto3,enum=geo.v1.Cover"`
 	unknownFields                       protoimpl.UnknownFields
 	sizeCache                           protoimpl.SizeCache
 }
@@ -1033,6 +1105,20 @@ func (x *Trail) GetInformal() bool {
 	return false
 }
 
+func (x *Trail) GetForestFraction() float64 {
+	if x != nil {
+		return x.xxx_hidden_ForestFraction
+	}
+	return 0
+}
+
+func (x *Trail) GetCover() Cover {
+	if x != nil {
+		return x.xxx_hidden_Cover
+	}
+	return Cover_COVER_UNSPECIFIED
+}
+
 func (x *Trail) SetOsmId(v string) {
 	x.xxx_hidden_OsmId = v
 }
@@ -1103,6 +1189,14 @@ func (x *Trail) SetTrailVisibility(v string) {
 
 func (x *Trail) SetInformal(v bool) {
 	x.xxx_hidden_Informal = v
+}
+
+func (x *Trail) SetForestFraction(v float64) {
+	x.xxx_hidden_ForestFraction = v
+}
+
+func (x *Trail) SetCover(v Cover) {
+	x.xxx_hidden_Cover = v
 }
 
 func (x *Trail) HasStart() bool {
@@ -1195,6 +1289,12 @@ type Trail_builder struct {
 	// may be overgrown, eroded or closed for restoration. Routing slightly
 	// prefers other trails.
 	Informal bool
+	// The fraction of the trail's length in forest, from 0 to 1. Prefer
+	// trails with a high fraction for runs in the woods, which are shaded and
+	// sheltered from wind and rain.
+	ForestFraction float64
+	// The trail's most common land cover. See Cover for where it comes from.
+	Cover Cover
 }
 
 func (b0 Trail_builder) Build() *Trail {
@@ -1219,6 +1319,8 @@ func (b0 Trail_builder) Build() *Trail {
 	x.xxx_hidden_MtbScale = b.MtbScale
 	x.xxx_hidden_TrailVisibility = b.TrailVisibility
 	x.xxx_hidden_Informal = b.Informal
+	x.xxx_hidden_ForestFraction = b.ForestFraction
+	x.xxx_hidden_Cover = b.Cover
 	return m0
 }
 
@@ -4577,7 +4679,7 @@ const file_geo_v1_geo_proto_rawDesc = "" +
 	"\rradius_meters\x18\x02 \x01(\x01R\fradiusMeters\x12\x14\n" +
 	"\x05limit\x18\x03 \x01(\x05R\x05limit\x12)\n" +
 	"\x10include_geometry\x18\x04 \x01(\bR\x0fincludeGeometry\x12:\n" +
-	"\x19geometry_tolerance_meters\x18\x05 \x01(\x01R\x17geometryToleranceMeters\"\xe6\x04\n" +
+	"\x19geometry_tolerance_meters\x18\x05 \x01(\x01R\x17geometryToleranceMeters\"\xb4\x05\n" +
 	"\x05Trail\x12\x15\n" +
 	"\x06osm_id\x18\x01 \x01(\tR\x05osmId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
@@ -4597,7 +4699,9 @@ const file_geo_v1_geo_proto_rawDesc = "" +
 	"\abicycle\x18\x0f \x01(\tR\abicycle\x12\x1b\n" +
 	"\tmtb_scale\x18\x10 \x01(\tR\bmtbScale\x12)\n" +
 	"\x10trail_visibility\x18\x11 \x01(\tR\x0ftrailVisibility\x12\x1a\n" +
-	"\binformal\x18\x12 \x01(\bR\binformal\";\n" +
+	"\binformal\x18\x12 \x01(\bR\binformal\x12'\n" +
+	"\x0fforest_fraction\x18\x13 \x01(\x01R\x0eforestFraction\x12#\n" +
+	"\x05cover\x18\x14 \x01(\x0e2\r.geo.v1.CoverR\x05cover\";\n" +
 	"\x12FindTrailsResponse\x12%\n" +
 	"\x06trails\x18\x01 \x03(\v2\r.geo.v1.TrailR\x06trails\"\xb3\x01\n" +
 	"\x1bFindPointsOfInterestRequest\x12&\n" +
@@ -4761,7 +4865,16 @@ const file_geo_v1_geo_proto_rawDesc = "" +
 	"\x03url\x18\v \x01(\tR\x03url\x12\x1f\n" +
 	"\vphoto_count\x18\f \x01(\x05R\n" +
 	"photoCount\x12\x1b\n" +
-	"\tphoto_url\x18\r \x01(\tR\bphotoUrl*s\n" +
+	"\tphoto_url\x18\r \x01(\tR\bphotoUrl*\x8d\x01\n" +
+	"\x05Cover\x12\x15\n" +
+	"\x11COVER_UNSPECIFIED\x10\x00\x12\x10\n" +
+	"\fCOVER_FOREST\x10\x01\x12\x12\n" +
+	"\x0eCOVER_CLEARCUT\x10\x02\x12\x0e\n" +
+	"\n" +
+	"COVER_OPEN\x10\x03\x12\x12\n" +
+	"\x0eCOVER_BUILT_UP\x10\x04\x12\x12\n" +
+	"\x0eCOVER_SNOW_ICE\x10\x05\x12\x0f\n" +
+	"\vCOVER_WATER\x10\x06*s\n" +
 	"\aTerrain\x12\x17\n" +
 	"\x13TERRAIN_UNSPECIFIED\x10\x00\x12\x11\n" +
 	"\rTERRAIN_PAVED\x10\x01\x12\x12\n" +
@@ -4806,123 +4919,125 @@ const file_geo_v1_geo_proto_rawDesc = "" +
 	"\n" +
 	"com.geo.v1B\bGeoProtoP\x01Z;github.com/bs-tools/trailrunn.ing/internal/gen/geo/v1;geov1\xa2\x02\x03GXX\xaa\x02\x06Geo.V1\xca\x02\x06Geo\\V1\xe2\x02\x12Geo\\V1\\GPBMetadata\xea\x02\aGeo::V1b\x06proto3"
 
-var file_geo_v1_geo_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_geo_v1_geo_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
 var file_geo_v1_geo_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_geo_v1_geo_proto_goTypes = []any{
-	(Terrain)(0),                         // 0: geo.v1.Terrain
-	(PointOfInterestKind)(0),             // 1: geo.v1.PointOfInterestKind
-	(AvalancheDanger)(0),                 // 2: geo.v1.AvalancheDanger
-	(TouringVerdictLevel)(0),             // 3: geo.v1.TouringVerdictLevel
-	(*LatLng)(nil),                       // 4: geo.v1.LatLng
-	(*BoundingBox)(nil),                  // 5: geo.v1.BoundingBox
-	(*SearchPlacesRequest)(nil),          // 6: geo.v1.SearchPlacesRequest
-	(*Place)(nil),                        // 7: geo.v1.Place
-	(*SearchPlacesResponse)(nil),         // 8: geo.v1.SearchPlacesResponse
-	(*FindTrailsRequest)(nil),            // 9: geo.v1.FindTrailsRequest
-	(*Trail)(nil),                        // 10: geo.v1.Trail
-	(*FindTrailsResponse)(nil),           // 11: geo.v1.FindTrailsResponse
-	(*FindPointsOfInterestRequest)(nil),  // 12: geo.v1.FindPointsOfInterestRequest
-	(*PointOfInterest)(nil),              // 13: geo.v1.PointOfInterest
-	(*FindPointsOfInterestResponse)(nil), // 14: geo.v1.FindPointsOfInterestResponse
-	(*GetElevationRequest)(nil),          // 15: geo.v1.GetElevationRequest
-	(*GetElevationResponse)(nil),         // 16: geo.v1.GetElevationResponse
-	(*GetPersonalHeatmapRequest)(nil),    // 17: geo.v1.GetPersonalHeatmapRequest
-	(*HeatmapCell)(nil),                  // 18: geo.v1.HeatmapCell
-	(*ListFamiliarTrailsRequest)(nil),    // 19: geo.v1.ListFamiliarTrailsRequest
-	(*FamiliarTrail)(nil),                // 20: geo.v1.FamiliarTrail
-	(*ListFamiliarTrailsResponse)(nil),   // 21: geo.v1.ListFamiliarTrailsResponse
-	(*ListHeatmapTracksRequest)(nil),     // 22: geo.v1.ListHeatmapTracksRequest
-	(*ListHeatmapTracksResponse)(nil),    // 23: geo.v1.ListHeatmapTracksResponse
-	(*GetPersonalHeatmapResponse)(nil),   // 24: geo.v1.GetPersonalHeatmapResponse
-	(*GetAvalancheForecastRequest)(nil),  // 25: geo.v1.GetAvalancheForecastRequest
-	(*GetAvalancheForecastResponse)(nil), // 26: geo.v1.GetAvalancheForecastResponse
-	(*AvalancheDangerRating)(nil),        // 27: geo.v1.AvalancheDangerRating
-	(*AvalancheDangerDay)(nil),           // 28: geo.v1.AvalancheDangerDay
-	(*AvalancheProblem)(nil),             // 29: geo.v1.AvalancheProblem
-	(*AvalancheForecast)(nil),            // 30: geo.v1.AvalancheForecast
-	(*TouringCheck)(nil),                 // 31: geo.v1.TouringCheck
-	(*TouringVerdict)(nil),               // 32: geo.v1.TouringVerdict
-	(*ListWeatherStationsRequest)(nil),   // 33: geo.v1.ListWeatherStationsRequest
-	(*ListWeatherStationsResponse)(nil),  // 34: geo.v1.ListWeatherStationsResponse
-	(*WeatherStation)(nil),               // 35: geo.v1.WeatherStation
-	(*Webcam)(nil),                       // 36: geo.v1.Webcam
-	(*ListMountainReportsRequest)(nil),   // 37: geo.v1.ListMountainReportsRequest
-	(*ListMountainReportsResponse)(nil),  // 38: geo.v1.ListMountainReportsResponse
-	(*MountainReport)(nil),               // 39: geo.v1.MountainReport
-	(*timestamppb.Timestamp)(nil),        // 40: google.protobuf.Timestamp
+	(Cover)(0),                           // 0: geo.v1.Cover
+	(Terrain)(0),                         // 1: geo.v1.Terrain
+	(PointOfInterestKind)(0),             // 2: geo.v1.PointOfInterestKind
+	(AvalancheDanger)(0),                 // 3: geo.v1.AvalancheDanger
+	(TouringVerdictLevel)(0),             // 4: geo.v1.TouringVerdictLevel
+	(*LatLng)(nil),                       // 5: geo.v1.LatLng
+	(*BoundingBox)(nil),                  // 6: geo.v1.BoundingBox
+	(*SearchPlacesRequest)(nil),          // 7: geo.v1.SearchPlacesRequest
+	(*Place)(nil),                        // 8: geo.v1.Place
+	(*SearchPlacesResponse)(nil),         // 9: geo.v1.SearchPlacesResponse
+	(*FindTrailsRequest)(nil),            // 10: geo.v1.FindTrailsRequest
+	(*Trail)(nil),                        // 11: geo.v1.Trail
+	(*FindTrailsResponse)(nil),           // 12: geo.v1.FindTrailsResponse
+	(*FindPointsOfInterestRequest)(nil),  // 13: geo.v1.FindPointsOfInterestRequest
+	(*PointOfInterest)(nil),              // 14: geo.v1.PointOfInterest
+	(*FindPointsOfInterestResponse)(nil), // 15: geo.v1.FindPointsOfInterestResponse
+	(*GetElevationRequest)(nil),          // 16: geo.v1.GetElevationRequest
+	(*GetElevationResponse)(nil),         // 17: geo.v1.GetElevationResponse
+	(*GetPersonalHeatmapRequest)(nil),    // 18: geo.v1.GetPersonalHeatmapRequest
+	(*HeatmapCell)(nil),                  // 19: geo.v1.HeatmapCell
+	(*ListFamiliarTrailsRequest)(nil),    // 20: geo.v1.ListFamiliarTrailsRequest
+	(*FamiliarTrail)(nil),                // 21: geo.v1.FamiliarTrail
+	(*ListFamiliarTrailsResponse)(nil),   // 22: geo.v1.ListFamiliarTrailsResponse
+	(*ListHeatmapTracksRequest)(nil),     // 23: geo.v1.ListHeatmapTracksRequest
+	(*ListHeatmapTracksResponse)(nil),    // 24: geo.v1.ListHeatmapTracksResponse
+	(*GetPersonalHeatmapResponse)(nil),   // 25: geo.v1.GetPersonalHeatmapResponse
+	(*GetAvalancheForecastRequest)(nil),  // 26: geo.v1.GetAvalancheForecastRequest
+	(*GetAvalancheForecastResponse)(nil), // 27: geo.v1.GetAvalancheForecastResponse
+	(*AvalancheDangerRating)(nil),        // 28: geo.v1.AvalancheDangerRating
+	(*AvalancheDangerDay)(nil),           // 29: geo.v1.AvalancheDangerDay
+	(*AvalancheProblem)(nil),             // 30: geo.v1.AvalancheProblem
+	(*AvalancheForecast)(nil),            // 31: geo.v1.AvalancheForecast
+	(*TouringCheck)(nil),                 // 32: geo.v1.TouringCheck
+	(*TouringVerdict)(nil),               // 33: geo.v1.TouringVerdict
+	(*ListWeatherStationsRequest)(nil),   // 34: geo.v1.ListWeatherStationsRequest
+	(*ListWeatherStationsResponse)(nil),  // 35: geo.v1.ListWeatherStationsResponse
+	(*WeatherStation)(nil),               // 36: geo.v1.WeatherStation
+	(*Webcam)(nil),                       // 37: geo.v1.Webcam
+	(*ListMountainReportsRequest)(nil),   // 38: geo.v1.ListMountainReportsRequest
+	(*ListMountainReportsResponse)(nil),  // 39: geo.v1.ListMountainReportsResponse
+	(*MountainReport)(nil),               // 40: geo.v1.MountainReport
+	(*timestamppb.Timestamp)(nil),        // 41: google.protobuf.Timestamp
 }
 var file_geo_v1_geo_proto_depIdxs = []int32{
-	4,  // 0: geo.v1.Place.location:type_name -> geo.v1.LatLng
-	5,  // 1: geo.v1.Place.bounds:type_name -> geo.v1.BoundingBox
-	7,  // 2: geo.v1.SearchPlacesResponse.places:type_name -> geo.v1.Place
-	4,  // 3: geo.v1.FindTrailsRequest.center:type_name -> geo.v1.LatLng
-	0,  // 4: geo.v1.Trail.terrain:type_name -> geo.v1.Terrain
-	4,  // 5: geo.v1.Trail.start:type_name -> geo.v1.LatLng
-	4,  // 6: geo.v1.Trail.end:type_name -> geo.v1.LatLng
-	4,  // 7: geo.v1.Trail.nearest_point:type_name -> geo.v1.LatLng
-	4,  // 8: geo.v1.Trail.geometry:type_name -> geo.v1.LatLng
-	10, // 9: geo.v1.FindTrailsResponse.trails:type_name -> geo.v1.Trail
-	4,  // 10: geo.v1.FindPointsOfInterestRequest.center:type_name -> geo.v1.LatLng
-	1,  // 11: geo.v1.FindPointsOfInterestRequest.kinds:type_name -> geo.v1.PointOfInterestKind
-	1,  // 12: geo.v1.PointOfInterest.kind:type_name -> geo.v1.PointOfInterestKind
-	4,  // 13: geo.v1.PointOfInterest.location:type_name -> geo.v1.LatLng
-	13, // 14: geo.v1.FindPointsOfInterestResponse.points:type_name -> geo.v1.PointOfInterest
-	4,  // 15: geo.v1.GetElevationRequest.points:type_name -> geo.v1.LatLng
-	5,  // 16: geo.v1.GetPersonalHeatmapRequest.bounds:type_name -> geo.v1.BoundingBox
-	4,  // 17: geo.v1.HeatmapCell.center:type_name -> geo.v1.LatLng
-	5,  // 18: geo.v1.ListFamiliarTrailsRequest.bounds:type_name -> geo.v1.BoundingBox
-	10, // 19: geo.v1.FamiliarTrail.trail:type_name -> geo.v1.Trail
-	20, // 20: geo.v1.ListFamiliarTrailsResponse.trails:type_name -> geo.v1.FamiliarTrail
-	5,  // 21: geo.v1.ListHeatmapTracksRequest.bounds:type_name -> geo.v1.BoundingBox
-	18, // 22: geo.v1.GetPersonalHeatmapResponse.cells:type_name -> geo.v1.HeatmapCell
-	4,  // 23: geo.v1.GetAvalancheForecastRequest.location:type_name -> geo.v1.LatLng
-	30, // 24: geo.v1.GetAvalancheForecastResponse.forecast:type_name -> geo.v1.AvalancheForecast
-	2,  // 25: geo.v1.AvalancheDangerRating.danger:type_name -> geo.v1.AvalancheDanger
-	27, // 26: geo.v1.AvalancheDangerDay.alpine:type_name -> geo.v1.AvalancheDangerRating
-	27, // 27: geo.v1.AvalancheDangerDay.treeline:type_name -> geo.v1.AvalancheDangerRating
-	27, // 28: geo.v1.AvalancheDangerDay.below_treeline:type_name -> geo.v1.AvalancheDangerRating
-	40, // 29: geo.v1.AvalancheForecast.issue_time:type_name -> google.protobuf.Timestamp
-	40, // 30: geo.v1.AvalancheForecast.valid_until_time:type_name -> google.protobuf.Timestamp
-	28, // 31: geo.v1.AvalancheForecast.days:type_name -> geo.v1.AvalancheDangerDay
-	29, // 32: geo.v1.AvalancheForecast.problems:type_name -> geo.v1.AvalancheProblem
-	3,  // 33: geo.v1.TouringCheck.level:type_name -> geo.v1.TouringVerdictLevel
-	3,  // 34: geo.v1.TouringVerdict.level:type_name -> geo.v1.TouringVerdictLevel
-	31, // 35: geo.v1.TouringVerdict.checks:type_name -> geo.v1.TouringCheck
-	4,  // 36: geo.v1.ListWeatherStationsRequest.location:type_name -> geo.v1.LatLng
-	35, // 37: geo.v1.ListWeatherStationsResponse.stations:type_name -> geo.v1.WeatherStation
-	36, // 38: geo.v1.ListWeatherStationsResponse.webcams:type_name -> geo.v1.Webcam
-	4,  // 39: geo.v1.WeatherStation.location:type_name -> geo.v1.LatLng
-	40, // 40: geo.v1.WeatherStation.observe_time:type_name -> google.protobuf.Timestamp
-	4,  // 41: geo.v1.Webcam.location:type_name -> geo.v1.LatLng
-	4,  // 42: geo.v1.ListMountainReportsRequest.location:type_name -> geo.v1.LatLng
-	39, // 43: geo.v1.ListMountainReportsResponse.reports:type_name -> geo.v1.MountainReport
-	40, // 44: geo.v1.MountainReport.observe_time:type_name -> google.protobuf.Timestamp
-	4,  // 45: geo.v1.MountainReport.location:type_name -> geo.v1.LatLng
-	6,  // 46: geo.v1.GeoService.SearchPlaces:input_type -> geo.v1.SearchPlacesRequest
-	9,  // 47: geo.v1.GeoService.FindTrails:input_type -> geo.v1.FindTrailsRequest
-	12, // 48: geo.v1.GeoService.FindPointsOfInterest:input_type -> geo.v1.FindPointsOfInterestRequest
-	15, // 49: geo.v1.GeoService.GetElevation:input_type -> geo.v1.GetElevationRequest
-	17, // 50: geo.v1.GeoService.GetPersonalHeatmap:input_type -> geo.v1.GetPersonalHeatmapRequest
-	19, // 51: geo.v1.GeoService.ListFamiliarTrails:input_type -> geo.v1.ListFamiliarTrailsRequest
-	25, // 52: geo.v1.GeoService.GetAvalancheForecast:input_type -> geo.v1.GetAvalancheForecastRequest
-	33, // 53: geo.v1.GeoService.ListWeatherStations:input_type -> geo.v1.ListWeatherStationsRequest
-	37, // 54: geo.v1.GeoService.ListMountainReports:input_type -> geo.v1.ListMountainReportsRequest
-	22, // 55: geo.v1.GeoService.ListHeatmapTracks:input_type -> geo.v1.ListHeatmapTracksRequest
-	8,  // 56: geo.v1.GeoService.SearchPlaces:output_type -> geo.v1.SearchPlacesResponse
-	11, // 57: geo.v1.GeoService.FindTrails:output_type -> geo.v1.FindTrailsResponse
-	14, // 58: geo.v1.GeoService.FindPointsOfInterest:output_type -> geo.v1.FindPointsOfInterestResponse
-	16, // 59: geo.v1.GeoService.GetElevation:output_type -> geo.v1.GetElevationResponse
-	24, // 60: geo.v1.GeoService.GetPersonalHeatmap:output_type -> geo.v1.GetPersonalHeatmapResponse
-	21, // 61: geo.v1.GeoService.ListFamiliarTrails:output_type -> geo.v1.ListFamiliarTrailsResponse
-	26, // 62: geo.v1.GeoService.GetAvalancheForecast:output_type -> geo.v1.GetAvalancheForecastResponse
-	34, // 63: geo.v1.GeoService.ListWeatherStations:output_type -> geo.v1.ListWeatherStationsResponse
-	38, // 64: geo.v1.GeoService.ListMountainReports:output_type -> geo.v1.ListMountainReportsResponse
-	23, // 65: geo.v1.GeoService.ListHeatmapTracks:output_type -> geo.v1.ListHeatmapTracksResponse
-	56, // [56:66] is the sub-list for method output_type
-	46, // [46:56] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	5,  // 0: geo.v1.Place.location:type_name -> geo.v1.LatLng
+	6,  // 1: geo.v1.Place.bounds:type_name -> geo.v1.BoundingBox
+	8,  // 2: geo.v1.SearchPlacesResponse.places:type_name -> geo.v1.Place
+	5,  // 3: geo.v1.FindTrailsRequest.center:type_name -> geo.v1.LatLng
+	1,  // 4: geo.v1.Trail.terrain:type_name -> geo.v1.Terrain
+	5,  // 5: geo.v1.Trail.start:type_name -> geo.v1.LatLng
+	5,  // 6: geo.v1.Trail.end:type_name -> geo.v1.LatLng
+	5,  // 7: geo.v1.Trail.nearest_point:type_name -> geo.v1.LatLng
+	5,  // 8: geo.v1.Trail.geometry:type_name -> geo.v1.LatLng
+	0,  // 9: geo.v1.Trail.cover:type_name -> geo.v1.Cover
+	11, // 10: geo.v1.FindTrailsResponse.trails:type_name -> geo.v1.Trail
+	5,  // 11: geo.v1.FindPointsOfInterestRequest.center:type_name -> geo.v1.LatLng
+	2,  // 12: geo.v1.FindPointsOfInterestRequest.kinds:type_name -> geo.v1.PointOfInterestKind
+	2,  // 13: geo.v1.PointOfInterest.kind:type_name -> geo.v1.PointOfInterestKind
+	5,  // 14: geo.v1.PointOfInterest.location:type_name -> geo.v1.LatLng
+	14, // 15: geo.v1.FindPointsOfInterestResponse.points:type_name -> geo.v1.PointOfInterest
+	5,  // 16: geo.v1.GetElevationRequest.points:type_name -> geo.v1.LatLng
+	6,  // 17: geo.v1.GetPersonalHeatmapRequest.bounds:type_name -> geo.v1.BoundingBox
+	5,  // 18: geo.v1.HeatmapCell.center:type_name -> geo.v1.LatLng
+	6,  // 19: geo.v1.ListFamiliarTrailsRequest.bounds:type_name -> geo.v1.BoundingBox
+	11, // 20: geo.v1.FamiliarTrail.trail:type_name -> geo.v1.Trail
+	21, // 21: geo.v1.ListFamiliarTrailsResponse.trails:type_name -> geo.v1.FamiliarTrail
+	6,  // 22: geo.v1.ListHeatmapTracksRequest.bounds:type_name -> geo.v1.BoundingBox
+	19, // 23: geo.v1.GetPersonalHeatmapResponse.cells:type_name -> geo.v1.HeatmapCell
+	5,  // 24: geo.v1.GetAvalancheForecastRequest.location:type_name -> geo.v1.LatLng
+	31, // 25: geo.v1.GetAvalancheForecastResponse.forecast:type_name -> geo.v1.AvalancheForecast
+	3,  // 26: geo.v1.AvalancheDangerRating.danger:type_name -> geo.v1.AvalancheDanger
+	28, // 27: geo.v1.AvalancheDangerDay.alpine:type_name -> geo.v1.AvalancheDangerRating
+	28, // 28: geo.v1.AvalancheDangerDay.treeline:type_name -> geo.v1.AvalancheDangerRating
+	28, // 29: geo.v1.AvalancheDangerDay.below_treeline:type_name -> geo.v1.AvalancheDangerRating
+	41, // 30: geo.v1.AvalancheForecast.issue_time:type_name -> google.protobuf.Timestamp
+	41, // 31: geo.v1.AvalancheForecast.valid_until_time:type_name -> google.protobuf.Timestamp
+	29, // 32: geo.v1.AvalancheForecast.days:type_name -> geo.v1.AvalancheDangerDay
+	30, // 33: geo.v1.AvalancheForecast.problems:type_name -> geo.v1.AvalancheProblem
+	4,  // 34: geo.v1.TouringCheck.level:type_name -> geo.v1.TouringVerdictLevel
+	4,  // 35: geo.v1.TouringVerdict.level:type_name -> geo.v1.TouringVerdictLevel
+	32, // 36: geo.v1.TouringVerdict.checks:type_name -> geo.v1.TouringCheck
+	5,  // 37: geo.v1.ListWeatherStationsRequest.location:type_name -> geo.v1.LatLng
+	36, // 38: geo.v1.ListWeatherStationsResponse.stations:type_name -> geo.v1.WeatherStation
+	37, // 39: geo.v1.ListWeatherStationsResponse.webcams:type_name -> geo.v1.Webcam
+	5,  // 40: geo.v1.WeatherStation.location:type_name -> geo.v1.LatLng
+	41, // 41: geo.v1.WeatherStation.observe_time:type_name -> google.protobuf.Timestamp
+	5,  // 42: geo.v1.Webcam.location:type_name -> geo.v1.LatLng
+	5,  // 43: geo.v1.ListMountainReportsRequest.location:type_name -> geo.v1.LatLng
+	40, // 44: geo.v1.ListMountainReportsResponse.reports:type_name -> geo.v1.MountainReport
+	41, // 45: geo.v1.MountainReport.observe_time:type_name -> google.protobuf.Timestamp
+	5,  // 46: geo.v1.MountainReport.location:type_name -> geo.v1.LatLng
+	7,  // 47: geo.v1.GeoService.SearchPlaces:input_type -> geo.v1.SearchPlacesRequest
+	10, // 48: geo.v1.GeoService.FindTrails:input_type -> geo.v1.FindTrailsRequest
+	13, // 49: geo.v1.GeoService.FindPointsOfInterest:input_type -> geo.v1.FindPointsOfInterestRequest
+	16, // 50: geo.v1.GeoService.GetElevation:input_type -> geo.v1.GetElevationRequest
+	18, // 51: geo.v1.GeoService.GetPersonalHeatmap:input_type -> geo.v1.GetPersonalHeatmapRequest
+	20, // 52: geo.v1.GeoService.ListFamiliarTrails:input_type -> geo.v1.ListFamiliarTrailsRequest
+	26, // 53: geo.v1.GeoService.GetAvalancheForecast:input_type -> geo.v1.GetAvalancheForecastRequest
+	34, // 54: geo.v1.GeoService.ListWeatherStations:input_type -> geo.v1.ListWeatherStationsRequest
+	38, // 55: geo.v1.GeoService.ListMountainReports:input_type -> geo.v1.ListMountainReportsRequest
+	23, // 56: geo.v1.GeoService.ListHeatmapTracks:input_type -> geo.v1.ListHeatmapTracksRequest
+	9,  // 57: geo.v1.GeoService.SearchPlaces:output_type -> geo.v1.SearchPlacesResponse
+	12, // 58: geo.v1.GeoService.FindTrails:output_type -> geo.v1.FindTrailsResponse
+	15, // 59: geo.v1.GeoService.FindPointsOfInterest:output_type -> geo.v1.FindPointsOfInterestResponse
+	17, // 60: geo.v1.GeoService.GetElevation:output_type -> geo.v1.GetElevationResponse
+	25, // 61: geo.v1.GeoService.GetPersonalHeatmap:output_type -> geo.v1.GetPersonalHeatmapResponse
+	22, // 62: geo.v1.GeoService.ListFamiliarTrails:output_type -> geo.v1.ListFamiliarTrailsResponse
+	27, // 63: geo.v1.GeoService.GetAvalancheForecast:output_type -> geo.v1.GetAvalancheForecastResponse
+	35, // 64: geo.v1.GeoService.ListWeatherStations:output_type -> geo.v1.ListWeatherStationsResponse
+	39, // 65: geo.v1.GeoService.ListMountainReports:output_type -> geo.v1.ListMountainReportsResponse
+	24, // 66: geo.v1.GeoService.ListHeatmapTracks:output_type -> geo.v1.ListHeatmapTracksResponse
+	57, // [57:67] is the sub-list for method output_type
+	47, // [47:57] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_geo_v1_geo_proto_init() }
@@ -4936,7 +5051,7 @@ func file_geo_v1_geo_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_geo_v1_geo_proto_rawDesc), len(file_geo_v1_geo_proto_rawDesc)),
-			NumEnums:      4,
+			NumEnums:      5,
 			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   1,

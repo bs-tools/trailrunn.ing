@@ -11,6 +11,7 @@ import (
 	"github.com/bs-tools/trailrunn.ing/internal/elevation"
 	"github.com/bs-tools/trailrunn.ing/internal/errreport"
 	"github.com/bs-tools/trailrunn.ing/internal/geo"
+	"github.com/bs-tools/trailrunn.ing/internal/landcover"
 	"github.com/bs-tools/trailrunn.ing/internal/store"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -297,6 +298,7 @@ func runImport(ctx context.Context, log *slog.Logger, client *http.Client, db *s
 		Bounds:     r.Bounds,
 		DEM:        dem,
 		HTTPClient: client,
+		Cover:      landcover.NewBuilder(landcover.DefaultConfig(client, time.Now().Year())),
 	})
 	if err != nil {
 		return err

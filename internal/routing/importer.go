@@ -30,6 +30,8 @@ type ImportConfig struct {
 	DEM *elevation.DEM
 	// Downloads the extracts given by URL.
 	HTTPClient *http.Client
+	// Builds the region's land cover. Nil imports it without.
+	Cover CoverBuilder
 }
 
 // Import loads the foot accessible ways and points of interest of
@@ -51,7 +53,7 @@ func Import(ctx context.Context, log *slog.Logger, db *store.DB, conf ImportConf
 			slog.Int("nodes", len(more.Nodes.IDs)), slog.Int("points_of_interest", len(more.Features)))
 		data = MergeExtracts(data, more)
 	}
-	count, err := ImportOSM(ctx, log, db, conf.Region, conf.Bounds, data, conf.DEM)
+	count, err := ImportOSM(ctx, log, db, conf.Region, conf.Bounds, data, conf.DEM, conf.Cover)
 	if err != nil {
 		return 0, err
 	}

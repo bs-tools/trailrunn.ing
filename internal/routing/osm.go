@@ -555,6 +555,7 @@ type Edge struct {
 	// count it. Always 0 for the edges of major roads themselves, which
 	// can be run along.
 	MajorRoadCrossings float64
+	EdgeCover
 }
 
 // simplifyMeters is the tolerance edge geometries are simplified with, to

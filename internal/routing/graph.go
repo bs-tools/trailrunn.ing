@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/bs-tools/trailrunn.ing/internal/geo"
+	"github.com/bs-tools/trailrunn.ing/internal/landcover"
 	"github.com/bs-tools/trailrunn.ing/internal/store"
 	"github.com/jackc/pgx/v5"
 )
@@ -19,8 +20,10 @@ import (
 // SaveRegion replaces the edges and points of interest of a region in the
 // routing graph. The edges are streamed into the database, so they don't all
 // need to be in memory. Edges whose midpoint is in one of the forests are
-// marked as in forest; the forests themselves aren't kept.
-func SaveRegion(ctx context.Context, db *store.DB, region string, bounds geo.Bounds, edges iter.Seq[Edge], features []Feature, forests []Forest) (int, error) {
+// marked as in forest; the forests themselves aren't kept. The region's land
+// cover tiles are replaced with cover, and give the edges their cover; nil
+// leaves the region without, and the edges' cover unknown.
+func SaveRegion(ctx context.Context, db *store.DB, region string, bounds geo.Bounds, edges iter.Seq[Edge], features []Feature, forests []Forest, cover map[landcover.TileKey][]byte) (int, error) {
 	tx, err := db.Begin(ctx)
 	if err != nil {
 		return 0, err
@@ -48,24 +51,30 @@ func SaveRegion(ctx context.Context, db *store.DB, region string, bounds geo.Bou
 		source bigint, target bigint, wkt text, elevations smallint[], length_meters real,
 		climb_meters real, descent_meters real, highway text, sac_scale text, terrain text,
 		way_id bigint, name text, surface text, major_road_crossings real, oneway smallint,
-		foot text, bicycle text, mtb_scale text, trail_visibility text, informal boolean
+		foot text, bicycle text, mtb_scale text, trail_visibility text, informal boolean,
+		cover text, forest_fraction real, clearcut_fraction real, open_fraction real
 	) on commit drop`); err != nil {
 		return 0, fmt.Errorf("failed to create the staging table: %w", err)
 	}
-	next, stop := iter.Pull(edges)
+	if err := saveCoverTiles(ctx, tx, regionID, cover); err != nil {
+		return 0, err
+	}
+	next, stop := iter.Pull(withCover(edges, landcover.NewTiles(cover)))
 	defer stop()
 	source := &edgeSource{next: next}
-	columns := []string{"source", "target", "wkt", "elevations", "length_meters", "climb_meters", "descent_meters", "highway", "sac_scale", "terrain", "way_id", "name", "surface", "major_road_crossings", "oneway", "foot", "bicycle", "mtb_scale", "trail_visibility", "informal"}
+	columns := []string{"source", "target", "wkt", "elevations", "length_meters", "climb_meters", "descent_meters", "highway", "sac_scale", "terrain", "way_id", "name", "surface", "major_road_crossings", "oneway", "foot", "bicycle", "mtb_scale", "trail_visibility", "informal", "cover", "forest_fraction", "clearcut_fraction", "open_fraction"}
 	if _, err := tx.CopyFrom(ctx, pgx.Identifier{"staged_edges"}, columns, source); err != nil {
 		return 0, fmt.Errorf("failed to copy edges: %w", err)
 	}
 	if _, err := tx.Exec(ctx, `insert into routing_edges (
 		region_id, source, target, geom, elevations, length_meters, climb_meters,
 		descent_meters, highway, sac_scale, terrain, way_id, name, surface, major_road_crossings,
-		oneway, foot, bicycle, mtb_scale, trail_visibility, informal, forest
+		oneway, foot, bicycle, mtb_scale, trail_visibility, informal,
+		cover, forest_fraction, clearcut_fraction, open_fraction, forest
 	) select $1, source, target, edge.geom, elevations, length_meters,
 		climb_meters, descent_meters, highway, sac_scale, terrain, way_id, name, surface, major_road_crossings,
 		oneway, foot, bicycle, mtb_scale, trail_visibility, informal,
+		cover, forest_fraction, clearcut_fraction, open_fraction,
 		exists (select 1 from staged_forests f where ST_Intersects(f.geom, ST_LineInterpolatePoint(edge.geom, 0.5)))
 	from staged_edges, ST_GeomFromText(wkt, 4326) as edge (geom)`, regionID); err != nil {
 		return 0, fmt.Errorf("failed to insert edges: %w", err)
@@ -158,7 +167,8 @@ func (s *edgeSource) Next() bool {
 		e.Source, e.Target, lineWKT(e.Points), rounded, float32(pathLength(e.Points)),
 		climb, descent, e.Highway, e.SacScale, string(e.Terrain), e.WayID, e.Name, e.Surface,
 		float32(e.MajorRoadCrossings), int16(e.Oneway), e.Foot, e.Bicycle, e.MTBScale,
-		e.TrailVisibility, e.Informal,
+		e.TrailVisibility, e.Informal, string(e.Cover), float32(e.ForestFraction), float32(e.ClearcutFraction),
+		float32(e.OpenFraction),
 	}
 	s.count++
 	return true

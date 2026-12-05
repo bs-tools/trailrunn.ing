@@ -1,28 +1,45 @@
 // Command gen writes the demo data: the trails and points of interest of
-// Squamish from the Geofabrik extract covering it, and their elevations from
-// the elevation tiles.
+// Squamish from the Geofabrik extract covering it, their elevations from
+// the elevation tiles, and their land cover. With -cover, it only writes
+// the land cover.
 package main
 
 import (
 	"context"
+	"flag"
 	"fmt"
 	"io"
 	"log"
 	"net/http"
 	"os"
 	"slices"
+	"time"
 
 	"github.com/bs-tools/trailrunn.ing/internal/demo"
 	"github.com/bs-tools/trailrunn.ing/internal/elevation"
 	"github.com/bs-tools/trailrunn.ing/internal/geo"
+	"github.com/bs-tools/trailrunn.ing/internal/landcover"
 	"github.com/bs-tools/trailrunn.ing/internal/routing"
 	"github.com/bs-tools/trailrunn.ing/internal/telemetry"
 )
 
 func main() {
+	coverOnly := flag.Bool("cover", false, "Only write the land cover")
+	flag.Parse()
 	ctx := context.Background()
 	b := demo.Bounds
 	client := telemetry.NewClient(0)
+	tiles, err := landcover.NewBuilder(landcover.DefaultConfig(client, time.Now().Year())).Build(ctx, b)
+	if err != nil {
+		log.Fatal(err)
+	}
+	if err := write("squamish-cover.bin", func(w io.Writer) error { return landcover.WriteTiles(w, tiles) }); err != nil {
+		log.Fatal(err)
+	}
+	fmt.Printf("Wrote %d land cover tiles\n", len(tiles))
+	if *coverOnly {
+		return
+	}
 	data, err := readExtract(ctx, client, b)
 	if err != nil {
 		log.Fatal(err)

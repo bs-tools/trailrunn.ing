@@ -1196,6 +1196,13 @@ type LactateTestShare struct {
 	WorkoutID      pgtype.UUID
 }
 
+type LandCoverTile struct {
+	RegionID int16
+	X        int32
+	Y        int32
+	Data     []byte
+}
+
 type OAuthAuthorizationCode struct {
 	CodeSHA256    []byte
 	UserID        pgtype.UUID
@@ -1510,6 +1517,7 @@ type Route struct {
 	CreateTime              pgtype.Timestamptz
 	UpdateTime              pgtype.Timestamptz
 	AvoidMajorRoadCrossings bool
+	PreferForest            bool
 }
 
 type RoutingEdge struct {
@@ -1536,6 +1544,10 @@ type RoutingEdge struct {
 	MtbScale           string
 	TrailVisibility    string
 	Informal           bool
+	Cover              string
+	ForestFraction     float32
+	ClearcutFraction   float32
+	OpenFraction       float32
 }
 
 type RoutingImport struct {

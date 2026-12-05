@@ -333,6 +333,9 @@ func main() {
 	if len(os.Args) > 1 && os.Args[1] == "import-osm" {
 		os.Exit(importOSM(os.Args[2:]))
 	}
+	if len(os.Args) > 1 && os.Args[1] == "backfill-cover" {
+		os.Exit(backfillCover(os.Args[2:]))
+	}
 	flag.Parse()
 	if err := setFlagsFromEnv(flag.CommandLine); err != nil {
 		fmt.Fprintf(os.Stderr, "Failed to set flags from the environment: %v\n", err)

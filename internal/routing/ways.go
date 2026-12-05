@@ -16,13 +16,20 @@ import (
 
 	"github.com/bs-tools/trailrunn.ing/internal/elevation"
 	"github.com/bs-tools/trailrunn.ing/internal/geo"
+	"github.com/bs-tools/trailrunn.ing/internal/landcover"
 	"github.com/bs-tools/trailrunn.ing/internal/store"
 )
 
+// CoverBuilder builds the land cover tiles of an area, see landcover.Builder.
+type CoverBuilder interface {
+	Build(ctx context.Context, bounds geo.Bounds) (map[landcover.TileKey][]byte, error)
+}
+
 // ImportOSM loads OpenStreetMap data into the routing graph as a region,
-// with elevations from the DEM, and returns the number of edges imported.
-// Importing a region again replaces it.
-func ImportOSM(ctx context.Context, log *slog.Logger, db *store.DB, region string, bounds geo.Bounds, data *OSM, dem *elevation.DEM) (int, error) {
+// with elevations from the DEM and land cover from cover, if not nil, and
+// returns the number of edges imported. Importing a region again replaces
+// it.
+func ImportOSM(ctx context.Context, log *slog.Logger, db *store.DB, region string, bounds geo.Bounds, data *OSM, dem *elevation.DEM, cover CoverBuilder) (int, error) {
 	start := time.Now()
 	ways, nodes := data.Ways, data.Nodes
 	elevations, err := dem.Elevations(ctx, nodes.Lats, nodes.Lngs)
@@ -42,7 +49,25 @@ func ImportOSM(ctx context.Context, log *slog.Logger, db *store.DB, region strin
 			}
 		}
 	}
-	count, err := SaveRegion(ctx, db, region, bounds, BuildEdges(ways, nodes, elevations, data.MajorRoadNodes, bounds), features, data.Forests)
+	var tiles map[landcover.TileKey][]byte
+	if cover != nil {
+		coverStart := time.Now()
+		if tiles, err = cover.Build(ctx, bounds); err != nil {
+			// Routing works without land cover, which falls back to the
+			// forests mapped on OpenStreetMap, so the import goes on. The
+			// next import, at the latest the monthly refresh, tries again.
+			if ctx.Err() != nil {
+				return 0, ctx.Err()
+			}
+			log.WarnContext(ctx, "Failed to build the land cover, importing the region without it",
+				slog.String("region", region), slog.String("error", err.Error()))
+			tiles = nil
+		} else {
+			log.InfoContext(ctx, "Built the land cover", slog.String("region", region),
+				slog.Int("tiles", len(tiles)), slog.Duration("duration", time.Since(coverStart)))
+		}
+	}
+	count, err := SaveRegion(ctx, db, region, bounds, BuildEdges(ways, nodes, elevations, data.MajorRoadNodes, bounds), features, data.Forests, tiles)
 	if err != nil {
 		return 0, err
 	}

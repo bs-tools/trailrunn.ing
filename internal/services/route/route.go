@@ -41,6 +41,11 @@ const (
 	maxTrackMeters = 5_000_000
 )
 
+// routeOptions returns the options a route's legs are routed with.
+func routeOptions(route *routes.Route) legOptions {
+	return legOptions{AvoidCrossings: route.AvoidMajorRoadCrossings, PreferForest: route.PreferForest}
+}
+
 func (s *Service) PreviewRoute(ctx context.Context, req *routesv1.PreviewRouteRequest) (*routesv1.PreviewRouteResponse, error) {
 	userID, ok := authn.GetUserID(ctx)
 	if !ok {
@@ -49,6 +54,7 @@ func (s *Service) PreviewRoute(ctx context.Context, req *routesv1.PreviewRouteRe
 	route := &routes.Route{
 		Profile:                 profileFromProto(req.GetProfile()),
 		AvoidMajorRoadCrossings: req.GetAvoidMajorRoadCrossings(),
+		PreferForest:            req.GetPreferForest(),
 		Source:                  routes.SourceWaypoints,
 		Waypoints:               waypointsFromProto(req.GetWaypoints()),
 	}
@@ -64,12 +70,12 @@ func (s *Service) PreviewRoute(ctx context.Context, req *routesv1.PreviewRouteRe
 		}
 		existing = saved.Legs
 	}
-	legs, err := s.buildLegs(ctx, userID, route.Waypoints, profiles, route.AvoidMajorRoadCrossings, existing)
+	legs, err := s.buildLegs(ctx, userID, route.Waypoints, profiles, routeOptions(route), existing)
 	if err != nil {
 		return nil, s.toConnectError(ctx, err, "failed to compute route")
 	}
 	route.Legs = legs
-	computeStats(route)
+	s.computeStats(ctx, route)
 	return routesv1.PreviewRouteResponse_builder{
 		Route: routeToProto(route, req.GetIncludePoints()),
 	}.Build(), nil
@@ -93,11 +99,12 @@ func (s *Service) CreateRoute(ctx context.Context, req *routesv1.CreateRouteRequ
 		route.Profile = profileFromProto(req.GetWaypoints().GetProfile())
 		route.Waypoints = waypointsFromProto(req.GetWaypoints().GetWaypoints())
 		route.AvoidMajorRoadCrossings = req.GetWaypoints().GetAvoidMajorRoadCrossings()
+		route.PreferForest = req.GetWaypoints().GetPreferForest()
 		profiles, err := legProfilesFromProto(route.Profile, req.GetWaypoints().GetLegProfiles(), len(route.Waypoints))
 		if err != nil {
 			return nil, s.toConnectError(ctx, err, "failed to compute route")
 		}
-		legs, err := s.buildLegs(ctx, userID, route.Waypoints, profiles, route.AvoidMajorRoadCrossings, nil)
+		legs, err := s.buildLegs(ctx, userID, route.Waypoints, profiles, routeOptions(route), nil)
 		if err != nil {
 			return nil, s.toConnectError(ctx, err, "failed to compute route")
 		}
@@ -134,7 +141,7 @@ func (s *Service) CreateRoute(ctx context.Context, req *routesv1.CreateRouteRequ
 	if route.Name == "" {
 		route.Name = "Untitled route"
 	}
-	computeStats(route)
+	s.computeStats(ctx, route)
 	created, err := s.routes.CreateRoute(ctx, route)
 	if err != nil {
 		return nil, s.toConnectError(ctx, err, "failed to create route")
@@ -194,13 +201,17 @@ func (s *Service) UpdateRoute(ctx context.Context, req *routesv1.UpdateRouteRequ
 		if err != nil {
 			return nil, s.toConnectError(ctx, err, "failed to compute route")
 		}
-		avoidCrossings := req.GetWaypoints().GetAvoidMajorRoadCrossings()
-		legs, err := s.buildLegs(ctx, route.UserID, waypoints, profiles, avoidCrossings, route.Legs)
+		options := legOptions{
+			AvoidCrossings: req.GetWaypoints().GetAvoidMajorRoadCrossings(),
+			PreferForest:   req.GetWaypoints().GetPreferForest(),
+		}
+		legs, err := s.buildLegs(ctx, route.UserID, waypoints, profiles, options, route.Legs)
 		if err != nil {
 			return nil, s.toConnectError(ctx, err, "failed to compute route")
 		}
-		route.Waypoints, route.Profile, route.AvoidMajorRoadCrossings, route.Legs = waypoints, profile, avoidCrossings, legs
-		computeStats(route)
+		route.Waypoints, route.Profile, route.Legs = waypoints, profile, legs
+		route.AvoidMajorRoadCrossings, route.PreferForest = options.AvoidCrossings, options.PreferForest
+		s.computeStats(ctx, route)
 	}
 	updated, err := s.routes.UpdateRoute(ctx, route)
 	if err != nil {

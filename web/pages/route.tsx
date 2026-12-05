@@ -570,6 +570,7 @@ const NewRoute: React.FC = () => {
                 value: {
                   avoidMajorRoadCrossings: draft.avoidMajorRoadCrossings,
                   legProfiles: draft.legProfiles,
+                  preferForest: draft.preferForest,
                   profile: draft.profile,
                   waypoints: draft.waypoints,
                 },
@@ -675,6 +676,7 @@ const ExistingRoute: React.FC = () => {
                 ? {
                     avoidMajorRoadCrossings: draft.avoidMajorRoadCrossings,
                     legProfiles: draft.legProfiles,
+                    preferForest: draft.preferForest,
                     profile: draft.profile,
                     waypoints: draft.waypoints,
                   }

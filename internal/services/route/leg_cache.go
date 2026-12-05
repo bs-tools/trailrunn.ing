@@ -23,8 +23,8 @@ type legKey struct {
 	userID   pgtype.UUID
 	from, to routes.LatLng
 	profile  routes.Profile
-	// Whether the leg avoids crossing major roads at grade.
-	avoidCrossings bool
+	// The options the leg was routed with.
+	options legOptions
 }
 
 type legCacheEntry struct {
@@ -49,20 +49,20 @@ func newLegCache() *legCache {
 
 // get returns a cached leg, or the reversed leg if it was routed in the
 // opposite direction.
-func (c *legCache) get(userID pgtype.UUID, from, to routes.LatLng, profile routes.Profile, avoidCrossings bool) (routes.Leg, bool) {
-	if leg, ok := c.getExact(userID, from, to, profile, avoidCrossings); ok {
+func (c *legCache) get(userID pgtype.UUID, from, to routes.LatLng, profile routes.Profile, options legOptions) (routes.Leg, bool) {
+	if leg, ok := c.getExact(userID, from, to, profile, options); ok {
 		return leg, true
 	}
-	if leg, ok := c.getExact(userID, to, from, profile, avoidCrossings); ok {
+	if leg, ok := c.getExact(userID, to, from, profile, options); ok {
 		return leg.Reversed(), true
 	}
 	return routes.Leg{}, false
 }
 
-func (c *legCache) getExact(userID pgtype.UUID, from, to routes.LatLng, profile routes.Profile, avoidCrossings bool) (routes.Leg, bool) {
+func (c *legCache) getExact(userID pgtype.UUID, from, to routes.LatLng, profile routes.Profile, options legOptions) (routes.Leg, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	key := legKey{userID: userID, from: from, to: to, profile: profile, avoidCrossings: avoidCrossings}
+	key := legKey{userID: userID, from: from, to: to, profile: profile, options: options}
 	elem, ok := c.entries[key]
 	if !ok {
 		return routes.Leg{}, false
@@ -80,7 +80,7 @@ func (c *legCache) getExact(userID pgtype.UUID, from, to routes.LatLng, profile 
 func (c *legCache) put(userID pgtype.UUID, leg routes.Leg) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	key := legKey{userID: userID, from: leg.From, to: leg.To, profile: leg.Profile, avoidCrossings: leg.AvoidCrossings}
+	key := legKey{userID: userID, from: leg.From, to: leg.To, profile: leg.Profile, options: legOptionsOf(leg)}
 	entry := &legCacheEntry{key: key, leg: leg, expiry: time.Now().Add(legCacheTTL)}
 	if elem, ok := c.entries[key]; ok {
 		elem.Value = entry

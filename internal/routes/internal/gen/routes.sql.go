@@ -22,11 +22,12 @@ insert into routes (
   source,
   waypoints,
   legs,
-  stats
+  stats,
+  prefer_forest
 ) values (
-  $1, $2, $3, $4, $5, $6, $7, $8, $9
+  $1, $2, $3, $4, $5, $6, $7, $8, $9, $10
 )
-returning id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time, avoid_major_road_crossings
+returning id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time, avoid_major_road_crossings, prefer_forest
 `
 
 type CreateRouteParams struct {
@@ -39,6 +40,7 @@ type CreateRouteParams struct {
 	Waypoints               json.RawMessage
 	Legs                    json.RawMessage
 	Stats                   json.RawMessage
+	PreferForest            bool
 }
 
 func (q *Queries) CreateRoute(ctx context.Context, arg *CreateRouteParams) (*Route, error) {
@@ -52,6 +54,7 @@ func (q *Queries) CreateRoute(ctx context.Context, arg *CreateRouteParams) (*Rou
 		arg.Waypoints,
 		arg.Legs,
 		arg.Stats,
+		arg.PreferForest,
 	)
 	var i Route
 	err := row.Scan(
@@ -67,6 +70,7 @@ func (q *Queries) CreateRoute(ctx context.Context, arg *CreateRouteParams) (*Rou
 		&i.CreateTime,
 		&i.UpdateTime,
 		&i.AvoidMajorRoadCrossings,
+		&i.PreferForest,
 	)
 	return &i, err
 }
@@ -90,7 +94,7 @@ func (q *Queries) DeleteRoute(ctx context.Context, arg *DeleteRouteParams) (int6
 }
 
 const getRoute = `-- name: GetRoute :one
-select id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time, avoid_major_road_crossings from routes
+select id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time, avoid_major_road_crossings, prefer_forest from routes
 where id = $1 and user_id = $2
 `
 
@@ -115,12 +119,13 @@ func (q *Queries) GetRoute(ctx context.Context, arg *GetRouteParams) (*Route, er
 		&i.CreateTime,
 		&i.UpdateTime,
 		&i.AvoidMajorRoadCrossings,
+		&i.PreferForest,
 	)
 	return &i, err
 }
 
 const listRoutes = `-- name: ListRoutes :many
-select id, user_id, name, description, profile, avoid_major_road_crossings, source, waypoints, stats, create_time, update_time
+select id, user_id, name, description, profile, avoid_major_road_crossings, prefer_forest, source, waypoints, stats, create_time, update_time
 from routes
 where user_id = $1
 order by update_time desc
@@ -133,6 +138,7 @@ type ListRoutesRow struct {
 	Description             string
 	Profile                 RoutingProfile
 	AvoidMajorRoadCrossings bool
+	PreferForest            bool
 	Source                  RouteSource
 	Waypoints               json.RawMessage
 	Stats                   json.RawMessage
@@ -156,11 +162,58 @@ func (q *Queries) ListRoutes(ctx context.Context, userID pgtype.UUID) ([]*ListRo
 			&i.Description,
 			&i.Profile,
 			&i.AvoidMajorRoadCrossings,
+			&i.PreferForest,
 			&i.Source,
 			&i.Waypoints,
 			&i.Stats,
 			&i.CreateTime,
 			&i.UpdateTime,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, &i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRoutesAfter = `-- name: ListRoutesAfter :many
+select id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time, avoid_major_road_crossings, prefer_forest from routes
+where id > $1
+order by id
+limit $2
+`
+
+type ListRoutesAfterParams struct {
+	ID    pgtype.UUID
+	Limit int32
+}
+
+func (q *Queries) ListRoutesAfter(ctx context.Context, arg *ListRoutesAfterParams) ([]*Route, error) {
+	rows, err := q.db.Query(ctx, listRoutesAfter, arg.ID, arg.Limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []*Route
+	for rows.Next() {
+		var i Route
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.Name,
+			&i.Description,
+			&i.Profile,
+			&i.Source,
+			&i.Waypoints,
+			&i.Legs,
+			&i.Stats,
+			&i.CreateTime,
+			&i.UpdateTime,
+			&i.AvoidMajorRoadCrossings,
+			&i.PreferForest,
 		); err != nil {
 			return nil, err
 		}
@@ -181,9 +234,10 @@ update routes set
   waypoints = $7,
   legs = $8,
   stats = $9,
+  prefer_forest = $10,
   update_time = now()
 where id = $1 and user_id = $2
-returning id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time, avoid_major_road_crossings
+returning id, user_id, name, description, profile, source, waypoints, legs, stats, create_time, update_time, avoid_major_road_crossings, prefer_forest
 `
 
 type UpdateRouteParams struct {
@@ -196,6 +250,7 @@ type UpdateRouteParams struct {
 	Waypoints               json.RawMessage
 	Legs                    json.RawMessage
 	Stats                   json.RawMessage
+	PreferForest            bool
 }
 
 func (q *Queries) UpdateRoute(ctx context.Context, arg *UpdateRouteParams) (*Route, error) {
@@ -209,6 +264,7 @@ func (q *Queries) UpdateRoute(ctx context.Context, arg *UpdateRouteParams) (*Rou
 		arg.Waypoints,
 		arg.Legs,
 		arg.Stats,
+		arg.PreferForest,
 	)
 	var i Route
 	err := row.Scan(
@@ -224,6 +280,25 @@ func (q *Queries) UpdateRoute(ctx context.Context, arg *UpdateRouteParams) (*Rou
 		&i.CreateTime,
 		&i.UpdateTime,
 		&i.AvoidMajorRoadCrossings,
+		&i.PreferForest,
 	)
 	return &i, err
+}
+
+const updateRouteStats = `-- name: UpdateRouteStats :execrows
+update routes set stats = $2
+where id = $1
+`
+
+type UpdateRouteStatsParams struct {
+	ID    pgtype.UUID
+	Stats json.RawMessage
+}
+
+func (q *Queries) UpdateRouteStats(ctx context.Context, arg *UpdateRouteStatsParams) (int64, error) {
+	result, err := q.db.Exec(ctx, updateRouteStats, arg.ID, arg.Stats)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }

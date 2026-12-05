@@ -223,7 +223,10 @@ const RouteViewer: React.FC<RouteViewerProps> = ({ route, onEdit }) => {
           </div>
         </Card>
         <Card title="Statistics">
-          <RouteStatsPanel stats={route.stats} />
+          <RouteStatsPanel
+            stats={route.stats}
+            coverSections={route.coverSections}
+          />
         </Card>
       </div>
     </div>

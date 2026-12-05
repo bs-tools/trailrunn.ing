@@ -514,6 +514,200 @@ func (b0 TerrainShare_builder) Build() *TerrainShare {
 	return m0
 }
 
+// The distance covered on a single land cover.
+type CoverDistance struct {
+	state                     protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Cover          v1.Cover               `protobuf:"varint,1,opt,name=cover,proto3,enum=geo.v1.Cover"`
+	xxx_hidden_DistanceMeters float64                `protobuf:"fixed64,2,opt,name=distance_meters,json=distanceMeters,proto3"`
+	xxx_hidden_Fraction       float64                `protobuf:"fixed64,3,opt,name=fraction,proto3"`
+	unknownFields             protoimpl.UnknownFields
+	sizeCache                 protoimpl.SizeCache
+}
+
+func (x *CoverDistance) Reset() {
+	*x = CoverDistance{}
+	mi := &file_routes_v1_routes_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CoverDistance) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CoverDistance) ProtoMessage() {}
+
+func (x *CoverDistance) ProtoReflect() protoreflect.Message {
+	mi := &file_routes_v1_routes_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CoverDistance) GetCover() v1.Cover {
+	if x != nil {
+		return x.xxx_hidden_Cover
+	}
+	return v1.Cover(0)
+}
+
+func (x *CoverDistance) GetDistanceMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_DistanceMeters
+	}
+	return 0
+}
+
+func (x *CoverDistance) GetFraction() float64 {
+	if x != nil {
+		return x.xxx_hidden_Fraction
+	}
+	return 0
+}
+
+func (x *CoverDistance) SetCover(v v1.Cover) {
+	x.xxx_hidden_Cover = v
+}
+
+func (x *CoverDistance) SetDistanceMeters(v float64) {
+	x.xxx_hidden_DistanceMeters = v
+}
+
+func (x *CoverDistance) SetFraction(v float64) {
+	x.xxx_hidden_Fraction = v
+}
+
+type CoverDistance_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The cover. UNSPECIFIED where it isn't known.
+	Cover v1.Cover
+	// The distance in meters.
+	DistanceMeters float64
+	// The fraction of the total route distance, between 0 and 1.
+	Fraction float64
+}
+
+func (b0 CoverDistance_builder) Build() *CoverDistance {
+	m0 := &CoverDistance{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Cover = b.Cover
+	x.xxx_hidden_DistanceMeters = b.DistanceMeters
+	x.xxx_hidden_Fraction = b.Fraction
+	return m0
+}
+
+// A section of a route on a single land cover.
+type CoverSection struct {
+	state                          protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_StartDistanceMeters float64                `protobuf:"fixed64,1,opt,name=start_distance_meters,json=startDistanceMeters,proto3"`
+	xxx_hidden_EndDistanceMeters   float64                `protobuf:"fixed64,2,opt,name=end_distance_meters,json=endDistanceMeters,proto3"`
+	xxx_hidden_Cover               v1.Cover               `protobuf:"varint,3,opt,name=cover,proto3,enum=geo.v1.Cover"`
+	xxx_hidden_CutYear             int32                  `protobuf:"varint,4,opt,name=cut_year,json=cutYear,proto3"`
+	unknownFields                  protoimpl.UnknownFields
+	sizeCache                      protoimpl.SizeCache
+}
+
+func (x *CoverSection) Reset() {
+	*x = CoverSection{}
+	mi := &file_routes_v1_routes_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CoverSection) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CoverSection) ProtoMessage() {}
+
+func (x *CoverSection) ProtoReflect() protoreflect.Message {
+	mi := &file_routes_v1_routes_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CoverSection) GetStartDistanceMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_StartDistanceMeters
+	}
+	return 0
+}
+
+func (x *CoverSection) GetEndDistanceMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_EndDistanceMeters
+	}
+	return 0
+}
+
+func (x *CoverSection) GetCover() v1.Cover {
+	if x != nil {
+		return x.xxx_hidden_Cover
+	}
+	return v1.Cover(0)
+}
+
+func (x *CoverSection) GetCutYear() int32 {
+	if x != nil {
+		return x.xxx_hidden_CutYear
+	}
+	return 0
+}
+
+func (x *CoverSection) SetStartDistanceMeters(v float64) {
+	x.xxx_hidden_StartDistanceMeters = v
+}
+
+func (x *CoverSection) SetEndDistanceMeters(v float64) {
+	x.xxx_hidden_EndDistanceMeters = v
+}
+
+func (x *CoverSection) SetCover(v v1.Cover) {
+	x.xxx_hidden_Cover = v
+}
+
+func (x *CoverSection) SetCutYear(v int32) {
+	x.xxx_hidden_CutYear = v
+}
+
+type CoverSection_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Where the section starts and ends, in meters from the start of the
+	// route.
+	StartDistanceMeters float64
+	EndDistanceMeters   float64
+	// The cover. UNSPECIFIED where it isn't known.
+	Cover v1.Cover
+	// For CLEARCUT, the year the area was logged or the forest was lost, if
+	// known, so how recent the cut is can be judged. 0 if not.
+	CutYear int32
+}
+
+func (b0 CoverSection_builder) Build() *CoverSection {
+	m0 := &CoverSection{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_StartDistanceMeters = b.StartDistanceMeters
+	x.xxx_hidden_EndDistanceMeters = b.EndDistanceMeters
+	x.xxx_hidden_Cover = b.Cover
+	x.xxx_hidden_CutYear = b.CutYear
+	return m0
+}
+
 // Statistics computed from a route's path.
 type RouteStats struct {
 	state                             protoimpl.MessageState `protogen:"opaque.v1"`
@@ -526,6 +720,7 @@ type RouteStats struct {
 	xxx_hidden_MaxDescentGradePercent float64                `protobuf:"fixed64,7,opt,name=max_descent_grade_percent,json=maxDescentGradePercent,proto3"`
 	xxx_hidden_Terrain                *[]*TerrainShare       `protobuf:"bytes,8,rep,name=terrain,proto3"`
 	xxx_hidden_RepeatedDistanceMeters float64                `protobuf:"fixed64,9,opt,name=repeated_distance_meters,json=repeatedDistanceMeters,proto3,oneof"`
+	xxx_hidden_Cover                  *[]*CoverDistance      `protobuf:"bytes,10,rep,name=cover,proto3"`
 	XXX_raceDetectHookData            protoimpl.RaceDetectHookData
 	XXX_presence                      [1]uint32
 	unknownFields                     protoimpl.UnknownFields
@@ -534,7 +729,7 @@ type RouteStats struct {
 
 func (x *RouteStats) Reset() {
 	*x = RouteStats{}
-	mi := &file_routes_v1_routes_proto_msgTypes[2]
+	mi := &file_routes_v1_routes_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -546,7 +741,7 @@ func (x *RouteStats) String() string {
 func (*RouteStats) ProtoMessage() {}
 
 func (x *RouteStats) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[2]
+	mi := &file_routes_v1_routes_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -622,6 +817,15 @@ func (x *RouteStats) GetRepeatedDistanceMeters() float64 {
 	return 0
 }
 
+func (x *RouteStats) GetCover() []*CoverDistance {
+	if x != nil {
+		if x.xxx_hidden_Cover != nil {
+			return *x.xxx_hidden_Cover
+		}
+	}
+	return nil
+}
+
 func (x *RouteStats) SetDistanceMeters(v float64) {
 	x.xxx_hidden_DistanceMeters = v
 }
@@ -656,7 +860,11 @@ func (x *RouteStats) SetTerrain(v []*TerrainShare) {
 
 func (x *RouteStats) SetRepeatedDistanceMeters(v float64) {
 	x.xxx_hidden_RepeatedDistanceMeters = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 9)
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 10)
+}
+
+func (x *RouteStats) SetCover(v []*CoverDistance) {
+	x.xxx_hidden_Cover = &v
 }
 
 func (x *RouteStats) HasRepeatedDistanceMeters() bool {
@@ -698,6 +906,11 @@ type RouteStats_builder struct {
 	// within about 15 m of each other count as the same. Unset in ListRoutes
 	// for routes saved before it was computed.
 	RepeatedDistanceMeters *float64
+	// Distance by land cover: how much of the route is in forest, in recent
+	// clear cuts or on open ground, see geo.v1.Cover. The fractions add up to
+	// 1, with UNSPECIFIED for the distance whose cover isn't known. Empty in
+	// ListRoutes for routes saved before cover was computed.
+	Cover []*CoverDistance
 }
 
 func (b0 RouteStats_builder) Build() *RouteStats {
@@ -713,9 +926,10 @@ func (b0 RouteStats_builder) Build() *RouteStats {
 	x.xxx_hidden_MaxDescentGradePercent = b.MaxDescentGradePercent
 	x.xxx_hidden_Terrain = &b.Terrain
 	if b.RepeatedDistanceMeters != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 9)
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 10)
 		x.xxx_hidden_RepeatedDistanceMeters = *b.RepeatedDistanceMeters
 	}
+	x.xxx_hidden_Cover = &b.Cover
 	return m0
 }
 
@@ -735,13 +949,15 @@ type Route struct {
 	xxx_hidden_UpdateTime              *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=update_time,json=updateTime,proto3"`
 	xxx_hidden_Warnings                *[]*RouteWarning       `protobuf:"bytes,12,rep,name=warnings,proto3"`
 	xxx_hidden_AvoidMajorRoadCrossings bool                   `protobuf:"varint,13,opt,name=avoid_major_road_crossings,json=avoidMajorRoadCrossings,proto3"`
+	xxx_hidden_CoverSections           *[]*CoverSection       `protobuf:"bytes,14,rep,name=cover_sections,json=coverSections,proto3"`
+	xxx_hidden_PreferForest            bool                   `protobuf:"varint,15,opt,name=prefer_forest,json=preferForest,proto3"`
 	unknownFields                      protoimpl.UnknownFields
 	sizeCache                          protoimpl.SizeCache
 }
 
 func (x *Route) Reset() {
 	*x = Route{}
-	mi := &file_routes_v1_routes_proto_msgTypes[3]
+	mi := &file_routes_v1_routes_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -753,7 +969,7 @@ func (x *Route) String() string {
 func (*Route) ProtoMessage() {}
 
 func (x *Route) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[3]
+	mi := &file_routes_v1_routes_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -861,6 +1077,22 @@ func (x *Route) GetAvoidMajorRoadCrossings() bool {
 	return false
 }
 
+func (x *Route) GetCoverSections() []*CoverSection {
+	if x != nil {
+		if x.xxx_hidden_CoverSections != nil {
+			return *x.xxx_hidden_CoverSections
+		}
+	}
+	return nil
+}
+
+func (x *Route) GetPreferForest() bool {
+	if x != nil {
+		return x.xxx_hidden_PreferForest
+	}
+	return false
+}
+
 func (x *Route) SetId(v string) {
 	x.xxx_hidden_Id = v
 }
@@ -911,6 +1143,14 @@ func (x *Route) SetWarnings(v []*RouteWarning) {
 
 func (x *Route) SetAvoidMajorRoadCrossings(v bool) {
 	x.xxx_hidden_AvoidMajorRoadCrossings = v
+}
+
+func (x *Route) SetCoverSections(v []*CoverSection) {
+	x.xxx_hidden_CoverSections = &v
+}
+
+func (x *Route) SetPreferForest(v bool) {
+	x.xxx_hidden_PreferForest = v
 }
 
 func (x *Route) HasStats() bool {
@@ -985,6 +1225,14 @@ type Route_builder struct {
 	// Whether routed legs avoid crossing major roads at grade, see
 	// Waypoints.avoid_major_road_crossings.
 	AvoidMajorRoadCrossings bool
+	// Where along the route each land cover is, in order, from start to
+	// finish, see RouteStats.cover. Sections shorter than about 50 m are
+	// merged into those around them. Unlike the path, they're set without
+	// include_points, as a route has a few dozen at most. Not set by
+	// ListRoutes.
+	CoverSections []*CoverSection
+	// Whether routed legs prefer forest, see Waypoints.prefer_forest.
+	PreferForest bool
 }
 
 func (b0 Route_builder) Build() *Route {
@@ -1004,6 +1252,8 @@ func (b0 Route_builder) Build() *Route {
 	x.xxx_hidden_UpdateTime = b.UpdateTime
 	x.xxx_hidden_Warnings = &b.Warnings
 	x.xxx_hidden_AvoidMajorRoadCrossings = b.AvoidMajorRoadCrossings
+	x.xxx_hidden_CoverSections = &b.CoverSections
+	x.xxx_hidden_PreferForest = b.PreferForest
 	return m0
 }
 
@@ -1025,7 +1275,7 @@ type RouteWarning struct {
 
 func (x *RouteWarning) Reset() {
 	*x = RouteWarning{}
-	mi := &file_routes_v1_routes_proto_msgTypes[4]
+	mi := &file_routes_v1_routes_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1037,7 +1287,7 @@ func (x *RouteWarning) String() string {
 func (*RouteWarning) ProtoMessage() {}
 
 func (x *RouteWarning) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[4]
+	mi := &file_routes_v1_routes_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1218,13 +1468,14 @@ type PreviewRouteRequest struct {
 	xxx_hidden_LegProfiles             []RoutingProfile       `protobuf:"varint,4,rep,packed,name=leg_profiles,json=legProfiles,proto3,enum=routes.v1.RoutingProfile"`
 	xxx_hidden_RouteId                 string                 `protobuf:"bytes,5,opt,name=route_id,json=routeId,proto3"`
 	xxx_hidden_AvoidMajorRoadCrossings bool                   `protobuf:"varint,6,opt,name=avoid_major_road_crossings,json=avoidMajorRoadCrossings,proto3"`
+	xxx_hidden_PreferForest            bool                   `protobuf:"varint,7,opt,name=prefer_forest,json=preferForest,proto3"`
 	unknownFields                      protoimpl.UnknownFields
 	sizeCache                          protoimpl.SizeCache
 }
 
 func (x *PreviewRouteRequest) Reset() {
 	*x = PreviewRouteRequest{}
-	mi := &file_routes_v1_routes_proto_msgTypes[5]
+	mi := &file_routes_v1_routes_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1236,7 +1487,7 @@ func (x *PreviewRouteRequest) String() string {
 func (*PreviewRouteRequest) ProtoMessage() {}
 
 func (x *PreviewRouteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[5]
+	mi := &file_routes_v1_routes_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1291,6 +1542,13 @@ func (x *PreviewRouteRequest) GetAvoidMajorRoadCrossings() bool {
 	return false
 }
 
+func (x *PreviewRouteRequest) GetPreferForest() bool {
+	if x != nil {
+		return x.xxx_hidden_PreferForest
+	}
+	return false
+}
+
 func (x *PreviewRouteRequest) SetWaypoints(v []*v1.LatLng) {
 	x.xxx_hidden_Waypoints = &v
 }
@@ -1313,6 +1571,10 @@ func (x *PreviewRouteRequest) SetRouteId(v string) {
 
 func (x *PreviewRouteRequest) SetAvoidMajorRoadCrossings(v bool) {
 	x.xxx_hidden_AvoidMajorRoadCrossings = v
+}
+
+func (x *PreviewRouteRequest) SetPreferForest(v bool) {
+	x.xxx_hidden_PreferForest = v
 }
 
 type PreviewRouteRequest_builder struct {
@@ -1341,6 +1603,8 @@ type PreviewRouteRequest_builder struct {
 	// Route legs avoiding crossing major roads at grade, as in
 	// Waypoints.avoid_major_road_crossings.
 	AvoidMajorRoadCrossings bool
+	// Route legs preferring forest, as in Waypoints.prefer_forest.
+	PreferForest bool
 }
 
 func (b0 PreviewRouteRequest_builder) Build() *PreviewRouteRequest {
@@ -1353,6 +1617,7 @@ func (b0 PreviewRouteRequest_builder) Build() *PreviewRouteRequest {
 	x.xxx_hidden_LegProfiles = b.LegProfiles
 	x.xxx_hidden_RouteId = b.RouteId
 	x.xxx_hidden_AvoidMajorRoadCrossings = b.AvoidMajorRoadCrossings
+	x.xxx_hidden_PreferForest = b.PreferForest
 	return m0
 }
 
@@ -1365,7 +1630,7 @@ type PreviewRouteResponse struct {
 
 func (x *PreviewRouteResponse) Reset() {
 	*x = PreviewRouteResponse{}
-	mi := &file_routes_v1_routes_proto_msgTypes[6]
+	mi := &file_routes_v1_routes_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1377,7 +1642,7 @@ func (x *PreviewRouteResponse) String() string {
 func (*PreviewRouteResponse) ProtoMessage() {}
 
 func (x *PreviewRouteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[6]
+	mi := &file_routes_v1_routes_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1432,13 +1697,14 @@ type Waypoints struct {
 	xxx_hidden_Profile                 RoutingProfile         `protobuf:"varint,2,opt,name=profile,proto3,enum=routes.v1.RoutingProfile"`
 	xxx_hidden_LegProfiles             []RoutingProfile       `protobuf:"varint,3,rep,packed,name=leg_profiles,json=legProfiles,proto3,enum=routes.v1.RoutingProfile"`
 	xxx_hidden_AvoidMajorRoadCrossings bool                   `protobuf:"varint,4,opt,name=avoid_major_road_crossings,json=avoidMajorRoadCrossings,proto3"`
+	xxx_hidden_PreferForest            bool                   `protobuf:"varint,5,opt,name=prefer_forest,json=preferForest,proto3"`
 	unknownFields                      protoimpl.UnknownFields
 	sizeCache                          protoimpl.SizeCache
 }
 
 func (x *Waypoints) Reset() {
 	*x = Waypoints{}
-	mi := &file_routes_v1_routes_proto_msgTypes[7]
+	mi := &file_routes_v1_routes_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1450,7 +1716,7 @@ func (x *Waypoints) String() string {
 func (*Waypoints) ProtoMessage() {}
 
 func (x *Waypoints) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[7]
+	mi := &file_routes_v1_routes_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1491,6 +1757,13 @@ func (x *Waypoints) GetAvoidMajorRoadCrossings() bool {
 	return false
 }
 
+func (x *Waypoints) GetPreferForest() bool {
+	if x != nil {
+		return x.xxx_hidden_PreferForest
+	}
+	return false
+}
+
 func (x *Waypoints) SetWaypoints(v []*v1.LatLng) {
 	x.xxx_hidden_Waypoints = &v
 }
@@ -1505,6 +1778,10 @@ func (x *Waypoints) SetLegProfiles(v []RoutingProfile) {
 
 func (x *Waypoints) SetAvoidMajorRoadCrossings(v bool) {
 	x.xxx_hidden_AvoidMajorRoadCrossings = v
+}
+
+func (x *Waypoints) SetPreferForest(v bool) {
+	x.xxx_hidden_PreferForest = v
 }
 
 type Waypoints_builder struct {
@@ -1532,6 +1809,14 @@ type Waypoints_builder struct {
 	// whose map data was imported since this option was added; elsewhere,
 	// routes don't change until the map data is imported again.
 	AvoidMajorRoadCrossings bool
+	// Prefer forest: trails through forest cost less, and those through
+	// recent clear cuts and open ground cost more, so routed legs stay in the
+	// trees where they reasonably can, taking a detour of up to about a
+	// third longer. Use it when the runner wants to run in the woods, for
+	// shade on hot days or shelter from wind and rain. Cover is only known in
+	// regions whose map data was imported since cover was added; see
+	// RouteStats.cover and Route.cover_sections for the result.
+	PreferForest bool
 }
 
 func (b0 Waypoints_builder) Build() *Waypoints {
@@ -1542,6 +1827,7 @@ func (b0 Waypoints_builder) Build() *Waypoints {
 	x.xxx_hidden_Profile = b.Profile
 	x.xxx_hidden_LegProfiles = b.LegProfiles
 	x.xxx_hidden_AvoidMajorRoadCrossings = b.AvoidMajorRoadCrossings
+	x.xxx_hidden_PreferForest = b.PreferForest
 	return m0
 }
 
@@ -1558,7 +1844,7 @@ type CreateRouteRequest struct {
 
 func (x *CreateRouteRequest) Reset() {
 	*x = CreateRouteRequest{}
-	mi := &file_routes_v1_routes_proto_msgTypes[8]
+	mi := &file_routes_v1_routes_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1570,7 +1856,7 @@ func (x *CreateRouteRequest) String() string {
 func (*CreateRouteRequest) ProtoMessage() {}
 
 func (x *CreateRouteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[8]
+	mi := &file_routes_v1_routes_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1866,7 +2152,7 @@ func (b0 CreateRouteRequest_builder) Build() *CreateRouteRequest {
 type case_CreateRouteRequest_Source protoreflect.FieldNumber
 
 func (x case_CreateRouteRequest_Source) String() string {
-	md := file_routes_v1_routes_proto_msgTypes[8].Descriptor()
+	md := file_routes_v1_routes_proto_msgTypes[10].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -1929,7 +2215,7 @@ type CreateRouteResponse struct {
 
 func (x *CreateRouteResponse) Reset() {
 	*x = CreateRouteResponse{}
-	mi := &file_routes_v1_routes_proto_msgTypes[9]
+	mi := &file_routes_v1_routes_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1941,7 +2227,7 @@ func (x *CreateRouteResponse) String() string {
 func (*CreateRouteResponse) ProtoMessage() {}
 
 func (x *CreateRouteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[9]
+	mi := &file_routes_v1_routes_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2015,7 +2301,7 @@ type GetRouteRequest struct {
 
 func (x *GetRouteRequest) Reset() {
 	*x = GetRouteRequest{}
-	mi := &file_routes_v1_routes_proto_msgTypes[10]
+	mi := &file_routes_v1_routes_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2027,7 +2313,7 @@ func (x *GetRouteRequest) String() string {
 func (*GetRouteRequest) ProtoMessage() {}
 
 func (x *GetRouteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[10]
+	mi := &file_routes_v1_routes_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2088,7 +2374,7 @@ type GetRouteResponse struct {
 
 func (x *GetRouteResponse) Reset() {
 	*x = GetRouteResponse{}
-	mi := &file_routes_v1_routes_proto_msgTypes[11]
+	mi := &file_routes_v1_routes_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2100,7 +2386,7 @@ func (x *GetRouteResponse) String() string {
 func (*GetRouteResponse) ProtoMessage() {}
 
 func (x *GetRouteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[11]
+	mi := &file_routes_v1_routes_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2156,7 +2442,7 @@ type ListRoutesRequest struct {
 
 func (x *ListRoutesRequest) Reset() {
 	*x = ListRoutesRequest{}
-	mi := &file_routes_v1_routes_proto_msgTypes[12]
+	mi := &file_routes_v1_routes_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2168,7 +2454,7 @@ func (x *ListRoutesRequest) String() string {
 func (*ListRoutesRequest) ProtoMessage() {}
 
 func (x *ListRoutesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[12]
+	mi := &file_routes_v1_routes_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2200,7 +2486,7 @@ type ListRoutesResponse struct {
 
 func (x *ListRoutesResponse) Reset() {
 	*x = ListRoutesResponse{}
-	mi := &file_routes_v1_routes_proto_msgTypes[13]
+	mi := &file_routes_v1_routes_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2212,7 +2498,7 @@ func (x *ListRoutesResponse) String() string {
 func (*ListRoutesResponse) ProtoMessage() {}
 
 func (x *ListRoutesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[13]
+	mi := &file_routes_v1_routes_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2266,7 +2552,7 @@ type UpdateRouteRequest struct {
 
 func (x *UpdateRouteRequest) Reset() {
 	*x = UpdateRouteRequest{}
-	mi := &file_routes_v1_routes_proto_msgTypes[14]
+	mi := &file_routes_v1_routes_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2278,7 +2564,7 @@ func (x *UpdateRouteRequest) String() string {
 func (*UpdateRouteRequest) ProtoMessage() {}
 
 func (x *UpdateRouteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[14]
+	mi := &file_routes_v1_routes_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2430,7 +2716,7 @@ type UpdateRouteResponse struct {
 
 func (x *UpdateRouteResponse) Reset() {
 	*x = UpdateRouteResponse{}
-	mi := &file_routes_v1_routes_proto_msgTypes[15]
+	mi := &file_routes_v1_routes_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2442,7 +2728,7 @@ func (x *UpdateRouteResponse) String() string {
 func (*UpdateRouteResponse) ProtoMessage() {}
 
 func (x *UpdateRouteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[15]
+	mi := &file_routes_v1_routes_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2499,7 +2785,7 @@ type DeleteRouteRequest struct {
 
 func (x *DeleteRouteRequest) Reset() {
 	*x = DeleteRouteRequest{}
-	mi := &file_routes_v1_routes_proto_msgTypes[16]
+	mi := &file_routes_v1_routes_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2511,7 +2797,7 @@ func (x *DeleteRouteRequest) String() string {
 func (*DeleteRouteRequest) ProtoMessage() {}
 
 func (x *DeleteRouteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[16]
+	mi := &file_routes_v1_routes_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2556,7 +2842,7 @@ type DeleteRouteResponse struct {
 
 func (x *DeleteRouteResponse) Reset() {
 	*x = DeleteRouteResponse{}
-	mi := &file_routes_v1_routes_proto_msgTypes[17]
+	mi := &file_routes_v1_routes_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2568,7 +2854,7 @@ func (x *DeleteRouteResponse) String() string {
 func (*DeleteRouteResponse) ProtoMessage() {}
 
 func (x *DeleteRouteResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[17]
+	mi := &file_routes_v1_routes_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2600,7 +2886,7 @@ type CheckTrackCoverageRequest struct {
 
 func (x *CheckTrackCoverageRequest) Reset() {
 	*x = CheckTrackCoverageRequest{}
-	mi := &file_routes_v1_routes_proto_msgTypes[18]
+	mi := &file_routes_v1_routes_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2612,7 +2898,7 @@ func (x *CheckTrackCoverageRequest) String() string {
 func (*CheckTrackCoverageRequest) ProtoMessage() {}
 
 func (x *CheckTrackCoverageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[18]
+	mi := &file_routes_v1_routes_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2771,7 +3057,7 @@ func (b0 CheckTrackCoverageRequest_builder) Build() *CheckTrackCoverageRequest {
 type case_CheckTrackCoverageRequest_Source protoreflect.FieldNumber
 
 func (x case_CheckTrackCoverageRequest_Source) String() string {
-	md := file_routes_v1_routes_proto_msgTypes[18].Descriptor()
+	md := file_routes_v1_routes_proto_msgTypes[20].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -2813,7 +3099,7 @@ type CheckTrackCoverageResponse struct {
 
 func (x *CheckTrackCoverageResponse) Reset() {
 	*x = CheckTrackCoverageResponse{}
-	mi := &file_routes_v1_routes_proto_msgTypes[19]
+	mi := &file_routes_v1_routes_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2825,7 +3111,7 @@ func (x *CheckTrackCoverageResponse) String() string {
 func (*CheckTrackCoverageResponse) ProtoMessage() {}
 
 func (x *CheckTrackCoverageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[19]
+	mi := &file_routes_v1_routes_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2877,7 +3163,7 @@ type GetRouteForecastRequest struct {
 
 func (x *GetRouteForecastRequest) Reset() {
 	*x = GetRouteForecastRequest{}
-	mi := &file_routes_v1_routes_proto_msgTypes[20]
+	mi := &file_routes_v1_routes_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2889,7 +3175,7 @@ func (x *GetRouteForecastRequest) String() string {
 func (*GetRouteForecastRequest) ProtoMessage() {}
 
 func (x *GetRouteForecastRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[20]
+	mi := &file_routes_v1_routes_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3139,7 +3425,7 @@ func (b0 GetRouteForecastRequest_builder) Build() *GetRouteForecastRequest {
 type case_GetRouteForecastRequest_Source protoreflect.FieldNumber
 
 func (x case_GetRouteForecastRequest_Source) String() string {
-	md := file_routes_v1_routes_proto_msgTypes[20].Descriptor()
+	md := file_routes_v1_routes_proto_msgTypes[22].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -3183,7 +3469,7 @@ type Path struct {
 
 func (x *Path) Reset() {
 	*x = Path{}
-	mi := &file_routes_v1_routes_proto_msgTypes[21]
+	mi := &file_routes_v1_routes_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3195,7 +3481,7 @@ func (x *Path) String() string {
 func (*Path) ProtoMessage() {}
 
 func (x *Path) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[21]
+	mi := &file_routes_v1_routes_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3265,7 +3551,7 @@ type ForecastPoint struct {
 
 func (x *ForecastPoint) Reset() {
 	*x = ForecastPoint{}
-	mi := &file_routes_v1_routes_proto_msgTypes[22]
+	mi := &file_routes_v1_routes_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3277,7 +3563,7 @@ func (x *ForecastPoint) String() string {
 func (*ForecastPoint) ProtoMessage() {}
 
 func (x *ForecastPoint) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[22]
+	mi := &file_routes_v1_routes_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3638,7 +3924,7 @@ type GetRouteForecastResponse struct {
 
 func (x *GetRouteForecastResponse) Reset() {
 	*x = GetRouteForecastResponse{}
-	mi := &file_routes_v1_routes_proto_msgTypes[23]
+	mi := &file_routes_v1_routes_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3650,7 +3936,7 @@ func (x *GetRouteForecastResponse) String() string {
 func (*GetRouteForecastResponse) ProtoMessage() {}
 
 func (x *GetRouteForecastResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_routes_v1_routes_proto_msgTypes[23]
+	mi := &file_routes_v1_routes_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3859,7 +4145,16 @@ const file_routes_v1_routes_proto_rawDesc = "" +
 	"\fTerrainShare\x12)\n" +
 	"\aterrain\x18\x01 \x01(\x0e2\x0f.geo.v1.TerrainR\aterrain\x12'\n" +
 	"\x0fdistance_meters\x18\x02 \x01(\x01R\x0edistanceMeters\x12\x1a\n" +
-	"\bfraction\x18\x03 \x01(\x01R\bfraction\"\x82\x04\n" +
+	"\bfraction\x18\x03 \x01(\x01R\bfraction\"y\n" +
+	"\rCoverDistance\x12#\n" +
+	"\x05cover\x18\x01 \x01(\x0e2\r.geo.v1.CoverR\x05cover\x12'\n" +
+	"\x0fdistance_meters\x18\x02 \x01(\x01R\x0edistanceMeters\x12\x1a\n" +
+	"\bfraction\x18\x03 \x01(\x01R\bfraction\"\xb2\x01\n" +
+	"\fCoverSection\x122\n" +
+	"\x15start_distance_meters\x18\x01 \x01(\x01R\x13startDistanceMeters\x12.\n" +
+	"\x13end_distance_meters\x18\x02 \x01(\x01R\x11endDistanceMeters\x12#\n" +
+	"\x05cover\x18\x03 \x01(\x0e2\r.geo.v1.CoverR\x05cover\x12\x19\n" +
+	"\bcut_year\x18\x04 \x01(\x05R\acutYear\"\xb2\x04\n" +
 	"\n" +
 	"RouteStats\x12'\n" +
 	"\x0fdistance_meters\x18\x01 \x01(\x01R\x0edistanceMeters\x122\n" +
@@ -3870,8 +4165,10 @@ const file_routes_v1_routes_proto_rawDesc = "" +
 	"\x17max_climb_grade_percent\x18\x06 \x01(\x01R\x14maxClimbGradePercent\x129\n" +
 	"\x19max_descent_grade_percent\x18\a \x01(\x01R\x16maxDescentGradePercent\x121\n" +
 	"\aterrain\x18\b \x03(\v2\x17.routes.v1.TerrainShareR\aterrain\x12=\n" +
-	"\x18repeated_distance_meters\x18\t \x01(\x01H\x00R\x16repeatedDistanceMeters\x88\x01\x01B\x1b\n" +
-	"\x19_repeated_distance_meters\"\xae\x05\n" +
+	"\x18repeated_distance_meters\x18\t \x01(\x01H\x00R\x16repeatedDistanceMeters\x88\x01\x01\x12.\n" +
+	"\x05cover\x18\n" +
+	" \x03(\v2\x18.routes.v1.CoverDistanceR\x05coverB\x1b\n" +
+	"\x19_repeated_distance_meters\"\xa3\x06\n" +
 	"\x05Route\x12\x16\n" +
 	"\x02id\x18\x01 \x01(\tB\x06\xaa\x9f\x19\x02\b\x01R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12 \n" +
@@ -3888,7 +4185,9 @@ const file_routes_v1_routes_proto_rawDesc = "" +
 	" \x01(\v2\x1a.google.protobuf.TimestampB\x06\xaa\x9f\x19\x02\b\x01R\n" +
 	"updateTime\x12;\n" +
 	"\bwarnings\x18\f \x03(\v2\x17.routes.v1.RouteWarningB\x06\xaa\x9f\x19\x02\b\x01R\bwarnings\x12C\n" +
-	"\x1aavoid_major_road_crossings\x18\r \x01(\bB\x06\xaa\x9f\x19\x02\b\x01R\x17avoidMajorRoadCrossings\"\xca\x03\n" +
+	"\x1aavoid_major_road_crossings\x18\r \x01(\bB\x06\xaa\x9f\x19\x02\b\x01R\x17avoidMajorRoadCrossings\x12F\n" +
+	"\x0ecover_sections\x18\x0e \x03(\v2\x17.routes.v1.CoverSectionB\x06\xaa\x9f\x19\x02\b\x01R\rcoverSections\x12+\n" +
+	"\rprefer_forest\x18\x0f \x01(\bB\x06\xaa\x9f\x19\x02\b\x01R\fpreferForest\"\xca\x03\n" +
 	"\fRouteWarning\x12/\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1b.routes.v1.RouteWarningKindR\x04kind\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x122\n" +
@@ -3899,21 +4198,23 @@ const file_routes_v1_routes_proto_rawDesc = "" +
 	"\x1bearlier_end_distance_meters\x18\a \x01(\x01H\x02R\x18earlierEndDistanceMeters\x88\x01\x01B\x11\n" +
 	"\x0f_waypoint_indexB \n" +
 	"\x1e_earlier_start_distance_metersB\x1e\n" +
-	"\x1c_earlier_end_distance_meters\"\xb5\x02\n" +
+	"\x1c_earlier_end_distance_meters\"\xda\x02\n" +
 	"\x13PreviewRouteRequest\x12,\n" +
 	"\twaypoints\x18\x01 \x03(\v2\x0e.geo.v1.LatLngR\twaypoints\x123\n" +
 	"\aprofile\x18\x02 \x01(\x0e2\x19.routes.v1.RoutingProfileR\aprofile\x12%\n" +
 	"\x0einclude_points\x18\x03 \x01(\bR\rincludePoints\x12<\n" +
 	"\fleg_profiles\x18\x04 \x03(\x0e2\x19.routes.v1.RoutingProfileR\vlegProfiles\x12\x19\n" +
 	"\broute_id\x18\x05 \x01(\tR\arouteId\x12;\n" +
-	"\x1aavoid_major_road_crossings\x18\x06 \x01(\bR\x17avoidMajorRoadCrossings\">\n" +
+	"\x1aavoid_major_road_crossings\x18\x06 \x01(\bR\x17avoidMajorRoadCrossings\x12#\n" +
+	"\rprefer_forest\x18\a \x01(\bR\fpreferForest\">\n" +
 	"\x14PreviewRouteResponse\x12&\n" +
-	"\x05route\x18\x01 \x01(\v2\x10.routes.v1.RouteR\x05route\"\xe9\x01\n" +
+	"\x05route\x18\x01 \x01(\v2\x10.routes.v1.RouteR\x05route\"\x8e\x02\n" +
 	"\tWaypoints\x12,\n" +
 	"\twaypoints\x18\x01 \x03(\v2\x0e.geo.v1.LatLngR\twaypoints\x123\n" +
 	"\aprofile\x18\x02 \x01(\x0e2\x19.routes.v1.RoutingProfileR\aprofile\x12<\n" +
 	"\fleg_profiles\x18\x03 \x03(\x0e2\x19.routes.v1.RoutingProfileR\vlegProfiles\x12;\n" +
-	"\x1aavoid_major_road_crossings\x18\x04 \x01(\bR\x17avoidMajorRoadCrossings\"\xea\x02\n" +
+	"\x1aavoid_major_road_crossings\x18\x04 \x01(\bR\x17avoidMajorRoadCrossings\x12#\n" +
+	"\rprefer_forest\x18\x05 \x01(\bR\fpreferForest\"\xea\x02\n" +
 	"\x12CreateRouteRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x124\n" +
@@ -4049,7 +4350,7 @@ const file_routes_v1_routes_proto_rawDesc = "" +
 	"Routes::V1b\x06proto3"
 
 var file_routes_v1_routes_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_routes_v1_routes_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
+var file_routes_v1_routes_proto_msgTypes = make([]protoimpl.MessageInfo, 26)
 var file_routes_v1_routes_proto_goTypes = []any{
 	(RoutingProfile)(0),                // 0: routes.v1.RoutingProfile
 	(TrackConversion)(0),               // 1: routes.v1.TrackConversion
@@ -4058,93 +4359,100 @@ var file_routes_v1_routes_proto_goTypes = []any{
 	(ForecastPointKind)(0),             // 4: routes.v1.ForecastPointKind
 	(*RoutePoint)(nil),                 // 5: routes.v1.RoutePoint
 	(*TerrainShare)(nil),               // 6: routes.v1.TerrainShare
-	(*RouteStats)(nil),                 // 7: routes.v1.RouteStats
-	(*Route)(nil),                      // 8: routes.v1.Route
-	(*RouteWarning)(nil),               // 9: routes.v1.RouteWarning
-	(*PreviewRouteRequest)(nil),        // 10: routes.v1.PreviewRouteRequest
-	(*PreviewRouteResponse)(nil),       // 11: routes.v1.PreviewRouteResponse
-	(*Waypoints)(nil),                  // 12: routes.v1.Waypoints
-	(*CreateRouteRequest)(nil),         // 13: routes.v1.CreateRouteRequest
-	(*CreateRouteResponse)(nil),        // 14: routes.v1.CreateRouteResponse
-	(*GetRouteRequest)(nil),            // 15: routes.v1.GetRouteRequest
-	(*GetRouteResponse)(nil),           // 16: routes.v1.GetRouteResponse
-	(*ListRoutesRequest)(nil),          // 17: routes.v1.ListRoutesRequest
-	(*ListRoutesResponse)(nil),         // 18: routes.v1.ListRoutesResponse
-	(*UpdateRouteRequest)(nil),         // 19: routes.v1.UpdateRouteRequest
-	(*UpdateRouteResponse)(nil),        // 20: routes.v1.UpdateRouteResponse
-	(*DeleteRouteRequest)(nil),         // 21: routes.v1.DeleteRouteRequest
-	(*DeleteRouteResponse)(nil),        // 22: routes.v1.DeleteRouteResponse
-	(*CheckTrackCoverageRequest)(nil),  // 23: routes.v1.CheckTrackCoverageRequest
-	(*CheckTrackCoverageResponse)(nil), // 24: routes.v1.CheckTrackCoverageResponse
-	(*GetRouteForecastRequest)(nil),    // 25: routes.v1.GetRouteForecastRequest
-	(*Path)(nil),                       // 26: routes.v1.Path
-	(*ForecastPoint)(nil),              // 27: routes.v1.ForecastPoint
-	(*GetRouteForecastResponse)(nil),   // 28: routes.v1.GetRouteForecastResponse
-	(v1.Terrain)(0),                    // 29: geo.v1.Terrain
-	(*v1.LatLng)(nil),                  // 30: geo.v1.LatLng
-	(*timestamppb.Timestamp)(nil),      // 31: google.protobuf.Timestamp
-	(*v1.AvalancheForecast)(nil),       // 32: geo.v1.AvalancheForecast
-	(*v1.TouringVerdict)(nil),          // 33: geo.v1.TouringVerdict
+	(*CoverDistance)(nil),              // 7: routes.v1.CoverDistance
+	(*CoverSection)(nil),               // 8: routes.v1.CoverSection
+	(*RouteStats)(nil),                 // 9: routes.v1.RouteStats
+	(*Route)(nil),                      // 10: routes.v1.Route
+	(*RouteWarning)(nil),               // 11: routes.v1.RouteWarning
+	(*PreviewRouteRequest)(nil),        // 12: routes.v1.PreviewRouteRequest
+	(*PreviewRouteResponse)(nil),       // 13: routes.v1.PreviewRouteResponse
+	(*Waypoints)(nil),                  // 14: routes.v1.Waypoints
+	(*CreateRouteRequest)(nil),         // 15: routes.v1.CreateRouteRequest
+	(*CreateRouteResponse)(nil),        // 16: routes.v1.CreateRouteResponse
+	(*GetRouteRequest)(nil),            // 17: routes.v1.GetRouteRequest
+	(*GetRouteResponse)(nil),           // 18: routes.v1.GetRouteResponse
+	(*ListRoutesRequest)(nil),          // 19: routes.v1.ListRoutesRequest
+	(*ListRoutesResponse)(nil),         // 20: routes.v1.ListRoutesResponse
+	(*UpdateRouteRequest)(nil),         // 21: routes.v1.UpdateRouteRequest
+	(*UpdateRouteResponse)(nil),        // 22: routes.v1.UpdateRouteResponse
+	(*DeleteRouteRequest)(nil),         // 23: routes.v1.DeleteRouteRequest
+	(*DeleteRouteResponse)(nil),        // 24: routes.v1.DeleteRouteResponse
+	(*CheckTrackCoverageRequest)(nil),  // 25: routes.v1.CheckTrackCoverageRequest
+	(*CheckTrackCoverageResponse)(nil), // 26: routes.v1.CheckTrackCoverageResponse
+	(*GetRouteForecastRequest)(nil),    // 27: routes.v1.GetRouteForecastRequest
+	(*Path)(nil),                       // 28: routes.v1.Path
+	(*ForecastPoint)(nil),              // 29: routes.v1.ForecastPoint
+	(*GetRouteForecastResponse)(nil),   // 30: routes.v1.GetRouteForecastResponse
+	(v1.Terrain)(0),                    // 31: geo.v1.Terrain
+	(v1.Cover)(0),                      // 32: geo.v1.Cover
+	(*v1.LatLng)(nil),                  // 33: geo.v1.LatLng
+	(*timestamppb.Timestamp)(nil),      // 34: google.protobuf.Timestamp
+	(*v1.AvalancheForecast)(nil),       // 35: geo.v1.AvalancheForecast
+	(*v1.TouringVerdict)(nil),          // 36: geo.v1.TouringVerdict
 }
 var file_routes_v1_routes_proto_depIdxs = []int32{
-	29, // 0: routes.v1.TerrainShare.terrain:type_name -> geo.v1.Terrain
-	6,  // 1: routes.v1.RouteStats.terrain:type_name -> routes.v1.TerrainShare
-	0,  // 2: routes.v1.Route.profile:type_name -> routes.v1.RoutingProfile
-	30, // 3: routes.v1.Route.waypoints:type_name -> geo.v1.LatLng
-	0,  // 4: routes.v1.Route.leg_profiles:type_name -> routes.v1.RoutingProfile
-	5,  // 5: routes.v1.Route.points:type_name -> routes.v1.RoutePoint
-	7,  // 6: routes.v1.Route.stats:type_name -> routes.v1.RouteStats
-	2,  // 7: routes.v1.Route.source:type_name -> routes.v1.RouteSource
-	31, // 8: routes.v1.Route.create_time:type_name -> google.protobuf.Timestamp
-	31, // 9: routes.v1.Route.update_time:type_name -> google.protobuf.Timestamp
-	9,  // 10: routes.v1.Route.warnings:type_name -> routes.v1.RouteWarning
-	3,  // 11: routes.v1.RouteWarning.kind:type_name -> routes.v1.RouteWarningKind
-	30, // 12: routes.v1.PreviewRouteRequest.waypoints:type_name -> geo.v1.LatLng
-	0,  // 13: routes.v1.PreviewRouteRequest.profile:type_name -> routes.v1.RoutingProfile
-	0,  // 14: routes.v1.PreviewRouteRequest.leg_profiles:type_name -> routes.v1.RoutingProfile
-	8,  // 15: routes.v1.PreviewRouteResponse.route:type_name -> routes.v1.Route
-	30, // 16: routes.v1.Waypoints.waypoints:type_name -> geo.v1.LatLng
-	0,  // 17: routes.v1.Waypoints.profile:type_name -> routes.v1.RoutingProfile
-	0,  // 18: routes.v1.Waypoints.leg_profiles:type_name -> routes.v1.RoutingProfile
-	12, // 19: routes.v1.CreateRouteRequest.waypoints:type_name -> routes.v1.Waypoints
-	1,  // 20: routes.v1.CreateRouteRequest.conversion:type_name -> routes.v1.TrackConversion
-	8,  // 21: routes.v1.CreateRouteResponse.route:type_name -> routes.v1.Route
-	8,  // 22: routes.v1.GetRouteResponse.route:type_name -> routes.v1.Route
-	8,  // 23: routes.v1.ListRoutesResponse.routes:type_name -> routes.v1.Route
-	12, // 24: routes.v1.UpdateRouteRequest.waypoints:type_name -> routes.v1.Waypoints
-	8,  // 25: routes.v1.UpdateRouteResponse.route:type_name -> routes.v1.Route
-	26, // 26: routes.v1.GetRouteForecastRequest.path:type_name -> routes.v1.Path
-	31, // 27: routes.v1.GetRouteForecastRequest.start_time:type_name -> google.protobuf.Timestamp
-	30, // 28: routes.v1.Path.points:type_name -> geo.v1.LatLng
-	4,  // 29: routes.v1.ForecastPoint.kind:type_name -> routes.v1.ForecastPointKind
-	31, // 30: routes.v1.ForecastPoint.time:type_name -> google.protobuf.Timestamp
-	30, // 31: routes.v1.ForecastPoint.location:type_name -> geo.v1.LatLng
-	27, // 32: routes.v1.GetRouteForecastResponse.points:type_name -> routes.v1.ForecastPoint
-	31, // 33: routes.v1.GetRouteForecastResponse.finish_time:type_name -> google.protobuf.Timestamp
-	5,  // 34: routes.v1.GetRouteForecastResponse.path:type_name -> routes.v1.RoutePoint
-	32, // 35: routes.v1.GetRouteForecastResponse.avalanche_forecast:type_name -> geo.v1.AvalancheForecast
-	33, // 36: routes.v1.GetRouteForecastResponse.touring_verdict:type_name -> geo.v1.TouringVerdict
-	10, // 37: routes.v1.RouteService.PreviewRoute:input_type -> routes.v1.PreviewRouteRequest
-	13, // 38: routes.v1.RouteService.CreateRoute:input_type -> routes.v1.CreateRouteRequest
-	15, // 39: routes.v1.RouteService.GetRoute:input_type -> routes.v1.GetRouteRequest
-	17, // 40: routes.v1.RouteService.ListRoutes:input_type -> routes.v1.ListRoutesRequest
-	19, // 41: routes.v1.RouteService.UpdateRoute:input_type -> routes.v1.UpdateRouteRequest
-	21, // 42: routes.v1.RouteService.DeleteRoute:input_type -> routes.v1.DeleteRouteRequest
-	23, // 43: routes.v1.RouteService.CheckTrackCoverage:input_type -> routes.v1.CheckTrackCoverageRequest
-	25, // 44: routes.v1.RouteService.GetRouteForecast:input_type -> routes.v1.GetRouteForecastRequest
-	11, // 45: routes.v1.RouteService.PreviewRoute:output_type -> routes.v1.PreviewRouteResponse
-	14, // 46: routes.v1.RouteService.CreateRoute:output_type -> routes.v1.CreateRouteResponse
-	16, // 47: routes.v1.RouteService.GetRoute:output_type -> routes.v1.GetRouteResponse
-	18, // 48: routes.v1.RouteService.ListRoutes:output_type -> routes.v1.ListRoutesResponse
-	20, // 49: routes.v1.RouteService.UpdateRoute:output_type -> routes.v1.UpdateRouteResponse
-	22, // 50: routes.v1.RouteService.DeleteRoute:output_type -> routes.v1.DeleteRouteResponse
-	24, // 51: routes.v1.RouteService.CheckTrackCoverage:output_type -> routes.v1.CheckTrackCoverageResponse
-	28, // 52: routes.v1.RouteService.GetRouteForecast:output_type -> routes.v1.GetRouteForecastResponse
-	45, // [45:53] is the sub-list for method output_type
-	37, // [37:45] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	31, // 0: routes.v1.TerrainShare.terrain:type_name -> geo.v1.Terrain
+	32, // 1: routes.v1.CoverDistance.cover:type_name -> geo.v1.Cover
+	32, // 2: routes.v1.CoverSection.cover:type_name -> geo.v1.Cover
+	6,  // 3: routes.v1.RouteStats.terrain:type_name -> routes.v1.TerrainShare
+	7,  // 4: routes.v1.RouteStats.cover:type_name -> routes.v1.CoverDistance
+	0,  // 5: routes.v1.Route.profile:type_name -> routes.v1.RoutingProfile
+	33, // 6: routes.v1.Route.waypoints:type_name -> geo.v1.LatLng
+	0,  // 7: routes.v1.Route.leg_profiles:type_name -> routes.v1.RoutingProfile
+	5,  // 8: routes.v1.Route.points:type_name -> routes.v1.RoutePoint
+	9,  // 9: routes.v1.Route.stats:type_name -> routes.v1.RouteStats
+	2,  // 10: routes.v1.Route.source:type_name -> routes.v1.RouteSource
+	34, // 11: routes.v1.Route.create_time:type_name -> google.protobuf.Timestamp
+	34, // 12: routes.v1.Route.update_time:type_name -> google.protobuf.Timestamp
+	11, // 13: routes.v1.Route.warnings:type_name -> routes.v1.RouteWarning
+	8,  // 14: routes.v1.Route.cover_sections:type_name -> routes.v1.CoverSection
+	3,  // 15: routes.v1.RouteWarning.kind:type_name -> routes.v1.RouteWarningKind
+	33, // 16: routes.v1.PreviewRouteRequest.waypoints:type_name -> geo.v1.LatLng
+	0,  // 17: routes.v1.PreviewRouteRequest.profile:type_name -> routes.v1.RoutingProfile
+	0,  // 18: routes.v1.PreviewRouteRequest.leg_profiles:type_name -> routes.v1.RoutingProfile
+	10, // 19: routes.v1.PreviewRouteResponse.route:type_name -> routes.v1.Route
+	33, // 20: routes.v1.Waypoints.waypoints:type_name -> geo.v1.LatLng
+	0,  // 21: routes.v1.Waypoints.profile:type_name -> routes.v1.RoutingProfile
+	0,  // 22: routes.v1.Waypoints.leg_profiles:type_name -> routes.v1.RoutingProfile
+	14, // 23: routes.v1.CreateRouteRequest.waypoints:type_name -> routes.v1.Waypoints
+	1,  // 24: routes.v1.CreateRouteRequest.conversion:type_name -> routes.v1.TrackConversion
+	10, // 25: routes.v1.CreateRouteResponse.route:type_name -> routes.v1.Route
+	10, // 26: routes.v1.GetRouteResponse.route:type_name -> routes.v1.Route
+	10, // 27: routes.v1.ListRoutesResponse.routes:type_name -> routes.v1.Route
+	14, // 28: routes.v1.UpdateRouteRequest.waypoints:type_name -> routes.v1.Waypoints
+	10, // 29: routes.v1.UpdateRouteResponse.route:type_name -> routes.v1.Route
+	28, // 30: routes.v1.GetRouteForecastRequest.path:type_name -> routes.v1.Path
+	34, // 31: routes.v1.GetRouteForecastRequest.start_time:type_name -> google.protobuf.Timestamp
+	33, // 32: routes.v1.Path.points:type_name -> geo.v1.LatLng
+	4,  // 33: routes.v1.ForecastPoint.kind:type_name -> routes.v1.ForecastPointKind
+	34, // 34: routes.v1.ForecastPoint.time:type_name -> google.protobuf.Timestamp
+	33, // 35: routes.v1.ForecastPoint.location:type_name -> geo.v1.LatLng
+	29, // 36: routes.v1.GetRouteForecastResponse.points:type_name -> routes.v1.ForecastPoint
+	34, // 37: routes.v1.GetRouteForecastResponse.finish_time:type_name -> google.protobuf.Timestamp
+	5,  // 38: routes.v1.GetRouteForecastResponse.path:type_name -> routes.v1.RoutePoint
+	35, // 39: routes.v1.GetRouteForecastResponse.avalanche_forecast:type_name -> geo.v1.AvalancheForecast
+	36, // 40: routes.v1.GetRouteForecastResponse.touring_verdict:type_name -> geo.v1.TouringVerdict
+	12, // 41: routes.v1.RouteService.PreviewRoute:input_type -> routes.v1.PreviewRouteRequest
+	15, // 42: routes.v1.RouteService.CreateRoute:input_type -> routes.v1.CreateRouteRequest
+	17, // 43: routes.v1.RouteService.GetRoute:input_type -> routes.v1.GetRouteRequest
+	19, // 44: routes.v1.RouteService.ListRoutes:input_type -> routes.v1.ListRoutesRequest
+	21, // 45: routes.v1.RouteService.UpdateRoute:input_type -> routes.v1.UpdateRouteRequest
+	23, // 46: routes.v1.RouteService.DeleteRoute:input_type -> routes.v1.DeleteRouteRequest
+	25, // 47: routes.v1.RouteService.CheckTrackCoverage:input_type -> routes.v1.CheckTrackCoverageRequest
+	27, // 48: routes.v1.RouteService.GetRouteForecast:input_type -> routes.v1.GetRouteForecastRequest
+	13, // 49: routes.v1.RouteService.PreviewRoute:output_type -> routes.v1.PreviewRouteResponse
+	16, // 50: routes.v1.RouteService.CreateRoute:output_type -> routes.v1.CreateRouteResponse
+	18, // 51: routes.v1.RouteService.GetRoute:output_type -> routes.v1.GetRouteResponse
+	20, // 52: routes.v1.RouteService.ListRoutes:output_type -> routes.v1.ListRoutesResponse
+	22, // 53: routes.v1.RouteService.UpdateRoute:output_type -> routes.v1.UpdateRouteResponse
+	24, // 54: routes.v1.RouteService.DeleteRoute:output_type -> routes.v1.DeleteRouteResponse
+	26, // 55: routes.v1.RouteService.CheckTrackCoverage:output_type -> routes.v1.CheckTrackCoverageResponse
+	30, // 56: routes.v1.RouteService.GetRouteForecast:output_type -> routes.v1.GetRouteForecastResponse
+	49, // [49:57] is the sub-list for method output_type
+	41, // [41:49] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_routes_v1_routes_proto_init() }
@@ -4152,22 +4460,22 @@ func file_routes_v1_routes_proto_init() {
 	if File_routes_v1_routes_proto != nil {
 		return
 	}
-	file_routes_v1_routes_proto_msgTypes[2].OneofWrappers = []any{}
 	file_routes_v1_routes_proto_msgTypes[4].OneofWrappers = []any{}
-	file_routes_v1_routes_proto_msgTypes[8].OneofWrappers = []any{
+	file_routes_v1_routes_proto_msgTypes[6].OneofWrappers = []any{}
+	file_routes_v1_routes_proto_msgTypes[10].OneofWrappers = []any{
 		(*createRouteRequest_Waypoints)(nil),
 		(*createRouteRequest_Gpx)(nil),
 		(*createRouteRequest_ActivityId)(nil),
 		(*createRouteRequest_RouteId)(nil),
 		(*createRouteRequest_StravaSegment)(nil),
 	}
-	file_routes_v1_routes_proto_msgTypes[14].OneofWrappers = []any{}
-	file_routes_v1_routes_proto_msgTypes[18].OneofWrappers = []any{
+	file_routes_v1_routes_proto_msgTypes[16].OneofWrappers = []any{}
+	file_routes_v1_routes_proto_msgTypes[20].OneofWrappers = []any{
 		(*checkTrackCoverageRequest_Gpx)(nil),
 		(*checkTrackCoverageRequest_ActivityId)(nil),
 		(*checkTrackCoverageRequest_RouteId)(nil),
 	}
-	file_routes_v1_routes_proto_msgTypes[20].OneofWrappers = []any{
+	file_routes_v1_routes_proto_msgTypes[22].OneofWrappers = []any{
 		(*getRouteForecastRequest_RouteId)(nil),
 		(*getRouteForecastRequest_Gpx)(nil),
 		(*getRouteForecastRequest_Path)(nil),
@@ -4178,7 +4486,7 @@ func file_routes_v1_routes_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_routes_v1_routes_proto_rawDesc), len(file_routes_v1_routes_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   24,
+			NumMessages:   26,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

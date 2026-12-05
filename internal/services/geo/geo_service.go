@@ -163,6 +163,8 @@ func (s *Service) FindTrails(ctx context.Context, req *geov1.FindTrailsRequest) 
 			MtbScale:                 way.MTBScale,
 			TrailVisibility:          way.TrailVisibility,
 			Informal:                 way.Informal,
+			ForestFraction:           math.Round(way.ForestFraction*100) / 100,
+			Cover:                    route.CoverToProto(way.Cover),
 			LengthMeters:             math.Round(length),
 			Start:                    latLng(points[0].Lat, points[0].Lng),
 			End:                      latLng(points[len(points)-1].Lat, points[len(points)-1].Lng),

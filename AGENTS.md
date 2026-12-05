@@ -14,13 +14,16 @@ Directories have their own AGENTS.md with the rules for their code: `api/`,
 - `api/<domain>/v1/*.proto`: the API, in Protocol Buffers.
 - `main.go`: the server, its flags and wiring. `import_osm.go`: the
   `import-osm` subcommand, which imports OpenStreetMap data for routing.
+  `backfill_cover.go`: the `backfill-cover` subcommand, which computes the
+  land cover along saved routes again.
 - `internal/<domain>/` (e.g. `races`, `plans`, `trips`): repositories over the
   database, with sqlc queries in `queries/`.
 - `internal/services/<name>/`: the Connect services implementing the API.
 - `internal/store/`: the database connection and migrations.
 - `internal/` also has clients for other services (`strava`, `livetrack`,
-  `mapdata`, `elevation`), routing (`routing`), geometry (`geo`), and
-  telemetry and error reporting (`telemetry`, `errreport`).
+  `mapdata`, `elevation`), routing (`routing`), land cover (`landcover`),
+  geometry (`geo`), and telemetry and error reporting (`telemetry`,
+  `errreport`).
 - `web/`: the React app. Its bundle in `web/dist/` is embedded in the server.
 - `infra/`: Terraform for Google Cloud.
 - `images/Dockerfile`: the container images the Makefile and CI run, like
