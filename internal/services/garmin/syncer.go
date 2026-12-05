@@ -41,6 +41,7 @@ type Client interface {
 	DeleteWorkout(ctx context.Context, accessToken string, id int64) error
 	ScheduleWorkout(ctx context.Context, accessToken string, workoutID int64, date time.Time) (int64, error)
 	CreateCourse(ctx context.Context, accessToken string, course *garmin.Course) (int64, error)
+	UpdateCourse(ctx context.Context, accessToken string, id int64, course *garmin.Course) error
 	DeleteCourse(ctx context.Context, accessToken string, id int64) error
 }
 
@@ -84,6 +85,7 @@ type PlanRepository interface {
 	RemoveGarminWorkouts(ctx context.Context, userID pgtype.UUID) error
 	ListGarminCourses(ctx context.Context, userID pgtype.UUID) ([]*plans.GarminCourse, error)
 	AddGarminCourse(ctx context.Context, userID pgtype.UUID, c *plans.GarminCourse) error
+	UpdateGarminCourse(ctx context.Context, userID pgtype.UUID, c *plans.GarminCourse) error
 	RemoveGarminCourse(ctx context.Context, userID, id pgtype.UUID) error
 	RemoveGarminCourses(ctx context.Context, userID pgtype.UUID) error
 	SetGarminCourseSent(ctx context.Context, userID, routeID pgtype.UUID, sent bool) error
@@ -497,7 +499,7 @@ func (s *Syncer) syncCalendar(ctx context.Context, conn *activities.GarminConnec
 	var courses map[pgtype.UUID]string
 	if slices.Contains(conn.Permissions, garmin.PermissionCourseImport) {
 		var message string
-		message, courses, err = s.syncCourses(ctx, conn, token, workouts)
+		message, courses, err = s.syncCourses(ctx, conn, token, today, workouts)
 		if err != nil {
 			return "", err
 		}

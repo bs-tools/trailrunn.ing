@@ -338,8 +338,11 @@ export const GetRouteGarminStatusResponseSchema: GenMessage<GetRouteGarminStatus
  * Once connected, the user's activities come straight from Garmin, with the
  * sets of strength workouts, alongside any from Strava: an activity on both
  * is one activity. The runs and strength workouts of the coming week are put
- * on the user's Garmin Connect calendar, and the routes of upcoming runs and
- * races are put on it as courses, which Garmin syncs to their watch. Workouts
+ * on the user's Garmin Connect calendar, and the routes of runs and races
+ * in the next two days are put on it as courses, which Garmin syncs to their
+ * watch. Courses are put on Garmin that late, and changed routes update their
+ * course in place, because watches keep every version of a course they
+ * synced, even once it's deleted from Garmin Connect. Workouts
  * are removed from Garmin a day after their date, and once done, so they
  * don't fill the watch, which holds a limited number. The account is
  * connected in the browser by visiting /garmin/connect.

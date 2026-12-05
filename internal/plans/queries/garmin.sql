@@ -60,3 +60,9 @@ where id = $1 and user_id = $2;
 -- name: DeleteGarminCourses :exec
 delete from garmin_courses
 where user_id = $1;
+
+-- name: UpdateGarminCourse :exec
+-- Records a course updated in place on Garmin, with what was sent and who
+-- sent it.
+update garmin_courses set content_hash = $3, sent = $4
+where id = $1 and user_id = $2;

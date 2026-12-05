@@ -79,6 +79,22 @@ func (c *Client) CreateCourse(ctx context.Context, accessToken string, course *C
 	return int64(out.CourseID), nil
 }
 
+// UpdateCourse replaces a course on the user's Garmin Connect account with
+// course, keeping its ID. Unlike deleting the course and creating it again,
+// which leaves the old one on watches it already synced to, this lets the
+// watch replace its copy. It returns ErrNotFound if the course no longer
+// exists, as when the user deleted it in Garmin Connect.
+func (c *Client) UpdateCourse(ctx context.Context, accessToken string, id int64, course *Course) error {
+	body := struct {
+		CourseID int64 `json:"courseId"`
+		*Course
+	}{CourseID: id, Course: course}
+	if err := c.do(ctx, accessToken, http.MethodPut, c.apiURL+"/training-api/courses/v1/course/"+strconv.FormatInt(id, 10), body, nil); err != nil {
+		return fmt.Errorf("failed to update course: %w", err)
+	}
+	return nil
+}
+
 // DeleteCourse deletes a course. A course that no longer exists isn't an
 // error.
 func (c *Client) DeleteCourse(ctx context.Context, accessToken string, id int64) error {

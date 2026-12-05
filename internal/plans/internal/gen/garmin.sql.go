@@ -245,3 +245,27 @@ func (q *Queries) SetGarminCourseSent(ctx context.Context, arg *SetGarminCourseS
 	}
 	return result.RowsAffected(), nil
 }
+
+const updateGarminCourse = `-- name: UpdateGarminCourse :exec
+update garmin_courses set content_hash = $3, sent = $4
+where id = $1 and user_id = $2
+`
+
+type UpdateGarminCourseParams struct {
+	ID          pgtype.UUID
+	UserID      pgtype.UUID
+	ContentHash string
+	Sent        bool
+}
+
+// Records a course updated in place on Garmin, with what was sent and who
+// sent it.
+func (q *Queries) UpdateGarminCourse(ctx context.Context, arg *UpdateGarminCourseParams) error {
+	_, err := q.db.Exec(ctx, updateGarminCourse,
+		arg.ID,
+		arg.UserID,
+		arg.ContentHash,
+		arg.Sent,
+	)
+	return err
+}
