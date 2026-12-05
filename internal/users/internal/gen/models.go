@@ -1530,6 +1530,12 @@ type RoutingEdge struct {
 	Surface            string
 	Forest             bool
 	MajorRoadCrossings float32
+	Oneway             int16
+	Foot               string
+	Bicycle            string
+	MtbScale           string
+	TrailVisibility    string
+	Informal           bool
 }
 
 type RoutingImport struct {
