@@ -71,17 +71,96 @@ type Way struct {
 	Terrain           geo.Terrain
 	// The tags that describe the way, for finding trails.
 	Name, Surface string
+	TrailTags
+}
+
+// TrailTags are the OpenStreetMap tags of a way that say how it may be
+// used, and how easy it is to follow: what matters for planning routes on
+// trails beyond the surface and difficulty.
+type TrailTags struct {
+	// The direction the way may be run in: OnewayForward only in the
+	// direction of its nodes, OnewayBackward only against it, and
+	// OnewayNone either way. Downhill-only mountain bike trails are tagged
+	// one way.
+	Oneway Oneway
+	// The foot tag: designated, permissive, discouraged or yes, empty if
+	// untagged.
+	Foot string
+	// The bicycle tag: designated for a mountain bike trail, empty if
+	// untagged.
+	Bicycle string
+	// The mountain bike difficulty, mtb:scale, 0 to 6, empty if untagged.
+	MTBScale string
+	// How well the trail can be seen on the ground, trail_visibility:
+	// excellent, good, intermediate, bad, horrible or no, empty if
+	// untagged.
+	TrailVisibility string
+	// Whether the trail is informal, a social trail no one maintains.
+	Informal bool
+}
+
+// Oneway is the direction a way may be run in.
+type Oneway int8
+
+const (
+	OnewayNone     Oneway = 0
+	OnewayForward  Oneway = 1
+	OnewayBackward Oneway = -1
+)
+
+// trailOnewayHighways are the highway types whose oneway tag applies to
+// people on foot. On roads, oneway is for vehicles, and people may walk
+// against it; on trails, it's mostly mountain bike trails ridden downhill,
+// which runners shouldn't go up.
+var trailOnewayHighways = map[string]bool{
+	"path": true, "footway": true, "track": true, "bridleway": true, "cycleway": true,
+}
+
+// footOneway returns the direction people on foot may use a way in, from
+// its tags: oneway:foot if set, else oneway on trails.
+func footOneway(tags map[string]string) Oneway {
+	parse := func(value string) (Oneway, bool) {
+		switch value {
+		case "yes", "true", "1":
+			return OnewayForward, true
+		case "-1", "reverse":
+			return OnewayBackward, true
+		case "no", "false", "0":
+			return OnewayNone, true
+		}
+		return OnewayNone, false
+	}
+	if o, ok := parse(tags["oneway:foot"]); ok {
+		return o
+	}
+	if !trailOnewayHighways[tags["highway"]] {
+		return OnewayNone
+	}
+	o, _ := parse(tags["oneway"])
+	return o
 }
 
 func wayFromOSM(w *osmpbf.Way) Way {
 	return Way{
-		ID:       w.ID,
-		Nodes:    w.NodeIDs,
-		Highway:  w.Tags["highway"],
-		SacScale: w.Tags["sac_scale"],
-		Terrain:  geo.ClassifyTerrain(w.Tags),
-		Name:     w.Tags["name"],
-		Surface:  w.Tags["surface"],
+		ID:        w.ID,
+		Nodes:     w.NodeIDs,
+		Highway:   w.Tags["highway"],
+		SacScale:  w.Tags["sac_scale"],
+		Terrain:   geo.ClassifyTerrain(w.Tags),
+		Name:      w.Tags["name"],
+		Surface:   w.Tags["surface"],
+		TrailTags: trailTagsFromOSM(w.Tags),
+	}
+}
+
+func trailTagsFromOSM(tags map[string]string) TrailTags {
+	return TrailTags{
+		Oneway:          footOneway(tags),
+		Foot:            tags["foot"],
+		Bicycle:         tags["bicycle"],
+		MTBScale:        tags["mtb:scale"],
+		TrailVisibility: tags["trail_visibility"],
+		Informal:        tags["informal"] == "yes",
 	}
 }
 
@@ -469,6 +548,7 @@ type Edge struct {
 	// The way the edge is a section of, and its tags.
 	WayID         int64
 	Name, Surface string
+	TrailTags
 	// How many times the edge crosses a major road at grade, see
 	// majorHighways: a node it shares with one counts once in its middle,
 	// and half at either end, as the edges on both sides of a junction
@@ -534,14 +614,15 @@ func buildEdges(ways []Way, nodes *Nodes, elevations []float64, majorRoadNodes [
 				continue
 			}
 			edge := Edge{
-				Source:   nodes.IDs[idxs[start]],
-				Target:   nodes.IDs[idxs[k]],
-				Highway:  w.Highway,
-				SacScale: w.SacScale,
-				Terrain:  w.Terrain,
-				WayID:    w.ID,
-				Name:     w.Name,
-				Surface:  w.Surface,
+				Source:    nodes.IDs[idxs[start]],
+				Target:    nodes.IDs[idxs[k]],
+				Highway:   w.Highway,
+				SacScale:  w.SacScale,
+				Terrain:   w.Terrain,
+				WayID:     w.ID,
+				Name:      w.Name,
+				Surface:   w.Surface,
+				TrailTags: w.TrailTags,
 			}
 			for n, i := range idxs[start : k+1] {
 				edge.Points = append(edge.Points, geo.Point{Lat: nodes.Lats[i], Lng: nodes.Lngs[i], Ele: elevations[i]})

@@ -157,6 +157,12 @@ func (s *Service) FindTrails(ctx context.Context, req *geov1.FindTrailsRequest) 
 			Surface:                  way.Surface,
 			SacScale:                 way.SacScale,
 			Terrain:                  route.TerrainToProto(way.Terrain),
+			OneWay:                   way.Oneway != routing.OnewayNone,
+			Foot:                     way.Foot,
+			Bicycle:                  way.Bicycle,
+			MtbScale:                 way.MTBScale,
+			TrailVisibility:          way.TrailVisibility,
+			Informal:                 way.Informal,
 			LengthMeters:             math.Round(length),
 			Start:                    latLng(points[0].Lat, points[0].Lng),
 			End:                      latLng(points[len(points)-1].Lat, points[len(points)-1].Lng),
@@ -432,13 +438,19 @@ func (s *Service) ListFamiliarTrails(ctx context.Context, req *geov1.ListFamilia
 	}
 	for _, way := range ways {
 		b := geov1.Trail_builder{
-			OsmId:        strconv.FormatInt(way.WayID, 10),
-			Name:         way.Name,
-			Highway:      way.Highway,
-			Surface:      way.Surface,
-			SacScale:     way.SacScale,
-			Terrain:      route.TerrainToProto(way.Terrain),
-			LengthMeters: math.Round(way.LengthMeters),
+			OsmId:           strconv.FormatInt(way.WayID, 10),
+			Name:            way.Name,
+			Highway:         way.Highway,
+			Surface:         way.Surface,
+			SacScale:        way.SacScale,
+			Terrain:         route.TerrainToProto(way.Terrain),
+			OneWay:          way.Oneway != routing.OnewayNone,
+			Foot:            way.Foot,
+			Bicycle:         way.Bicycle,
+			MtbScale:        way.MTBScale,
+			TrailVisibility: way.TrailVisibility,
+			Informal:        way.Informal,
+			LengthMeters:    math.Round(way.LengthMeters),
 		}
 		if n := len(way.Points); n > 0 {
 			b.Start = latLng(way.Points[0].Lat, way.Points[0].Lng)

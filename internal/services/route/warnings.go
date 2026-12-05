@@ -27,8 +27,9 @@ const (
 
 // routeWarnings returns what to check about a route: the sections that
 // retrace ground it already covered, the waypoints of routed legs off any
-// mapped path, and the routed legs that take a long detour between
-// waypoints close together. It needs the route's legs.
+// mapped path, the routed legs that take a long detour between waypoints
+// close together, and the sections going the wrong way along one way
+// trails. It needs the route's legs.
 func routeWarnings(route *routes.Route) []*routesv1.RouteWarning {
 	if len(route.Legs) == 0 {
 		return nil
@@ -41,11 +42,26 @@ func routeWarnings(route *routes.Route) []*routesv1.RouteWarning {
 	waypointAlong := map[int]float64{}
 	// The legs that take a long detour, with their length.
 	var detours []int
+	// The sections going the wrong way along one way trails, along the
+	// route.
+	var wrongWays []routes.OneWaySection
 	lengths := make([]float64, len(route.Legs))
 	for i, leg := range route.Legs {
 		waypointAlong[i] = along
 		if leg.FromOffMapMeters > offMapWarningMeters {
 			offMap[i] = max(offMap[i], leg.FromOffMapMeters)
+		}
+		for _, s := range leg.OneWays {
+			if !s.WrongWay {
+				continue
+			}
+			s.StartMeters, s.EndMeters = along+s.StartMeters, along+s.EndMeters
+			// A trail continuing past a waypoint is one section.
+			if n := len(wrongWays); n > 0 && wrongWays[n-1].Name == s.Name && s.StartMeters-wrongWays[n-1].EndMeters < 1 {
+				wrongWays[n-1].EndMeters = s.EndMeters
+				continue
+			}
+			wrongWays = append(wrongWays, s)
 		}
 		points := leg.GeoPoints()
 		if len(points) > 0 {
@@ -86,6 +102,19 @@ func routeWarnings(route *routes.Route) []*routesv1.RouteWarning {
 			StartDistanceMeters: start,
 			EndDistanceMeters:   end,
 			WaypointIndex:       new(int32(i)),
+		}.Build())
+	}
+	for _, s := range wrongWays {
+		trail := "a one way trail"
+		if s.Name != "" {
+			trail = s.Name + ", a one way trail,"
+		}
+		warnings = append(warnings, routesv1.RouteWarning_builder{
+			Kind: routesv1.RouteWarningKind_ROUTE_WARNING_KIND_WRONG_WAY,
+			Message: fmt.Sprintf("Km %.1f-%.1f goes along %s the wrong way. One way trails are mostly downhill mountain bike trails: "+
+				"watch for riders coming down, or run the loop the other way.", s.StartMeters/1000, s.EndMeters/1000, trail),
+			StartDistanceMeters: s.StartMeters,
+			EndDistanceMeters:   s.EndMeters,
 		}.Build())
 	}
 	path, _ := route.Path()

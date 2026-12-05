@@ -219,6 +219,11 @@ const (
 	// river without a bridge. Move a waypoint onto a path that connects, or
 	// make the leg STRAIGHT if there's a way through.
 	RouteWarningKind_ROUTE_WARNING_KIND_LONG_DETOUR RouteWarningKind = 3
+	// A section goes the wrong way along a one way trail, mostly up a
+	// downhill-only mountain bike trail, where riders come down fast. Going up
+	// can still be fine, like early or off season; otherwise run the loop the
+	// other way, or move a waypoint onto another trail.
+	RouteWarningKind_ROUTE_WARNING_KIND_WRONG_WAY RouteWarningKind = 4
 )
 
 // Enum value maps for RouteWarningKind.
@@ -228,12 +233,14 @@ var (
 		1: "ROUTE_WARNING_KIND_REPEATED_SECTION",
 		2: "ROUTE_WARNING_KIND_OFF_MAP_WAYPOINT",
 		3: "ROUTE_WARNING_KIND_LONG_DETOUR",
+		4: "ROUTE_WARNING_KIND_WRONG_WAY",
 	}
 	RouteWarningKind_value = map[string]int32{
 		"ROUTE_WARNING_KIND_UNSPECIFIED":      0,
 		"ROUTE_WARNING_KIND_REPEATED_SECTION": 1,
 		"ROUTE_WARNING_KIND_OFF_MAP_WAYPOINT": 2,
 		"ROUTE_WARNING_KIND_LONG_DETOUR":      3,
+		"ROUTE_WARNING_KIND_WRONG_WAY":        4,
 	}
 )
 
@@ -4015,12 +4022,13 @@ const file_routes_v1_routes_proto_rawDesc = "" +
 	"\x18ROUTE_SOURCE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16ROUTE_SOURCE_WAYPOINTS\x10\x01\x12\x14\n" +
 	"\x10ROUTE_SOURCE_GPX\x10\x02\x12\x19\n" +
-	"\x15ROUTE_SOURCE_ACTIVITY\x10\x03*\xac\x01\n" +
+	"\x15ROUTE_SOURCE_ACTIVITY\x10\x03*\xce\x01\n" +
 	"\x10RouteWarningKind\x12\"\n" +
 	"\x1eROUTE_WARNING_KIND_UNSPECIFIED\x10\x00\x12'\n" +
 	"#ROUTE_WARNING_KIND_REPEATED_SECTION\x10\x01\x12'\n" +
 	"#ROUTE_WARNING_KIND_OFF_MAP_WAYPOINT\x10\x02\x12\"\n" +
-	"\x1eROUTE_WARNING_KIND_LONG_DETOUR\x10\x03*\xbd\x01\n" +
+	"\x1eROUTE_WARNING_KIND_LONG_DETOUR\x10\x03\x12 \n" +
+	"\x1cROUTE_WARNING_KIND_WRONG_WAY\x10\x04*\xbd\x01\n" +
 	"\x11ForecastPointKind\x12#\n" +
 	"\x1fFORECAST_POINT_KIND_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19FORECAST_POINT_KIND_START\x10\x01\x12 \n" +

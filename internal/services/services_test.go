@@ -432,6 +432,10 @@ type fakeRouter struct {
 // near, routing to a point about 220 m north of them instead.
 const offMapLat = 0.0123
 
+// oneWayLng is the longitude of a one way trail, which the fake router routes
+// along between points both on it, and may only be run northward.
+const oneWayLng = 2.0
+
 // fakeRoutePath returns the points of a path that bows east by bow degrees
 // in the middle.
 func fakeRoutePath(from, to geo.Point, bow float64) []geo.Point {
@@ -471,6 +475,12 @@ func (f *fakeRouter) Route(_ context.Context, req routing.Request) (*routing.Pat
 		path.Terrains = append(path.Terrains, geo.TerrainTrail)
 	}
 	path.Terrains[10] = geo.TerrainUnknown
+	if req.From.Lng == oneWayLng && req.To.Lng == oneWayLng {
+		dists := geo.CumulativeDistances(path.Points)
+		path.OneWays = []routing.OneWaySection{{
+			EndMeters: dists[len(dists)-1], Name: "Pseudo-Tsuga", WrongWay: req.To.Lat < req.From.Lat,
+		}}
+	}
 	return path, nil
 }
 

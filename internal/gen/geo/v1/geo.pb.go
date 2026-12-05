@@ -870,6 +870,12 @@ type Trail struct {
 	xxx_hidden_NearestPoint             *LatLng                `protobuf:"bytes,10,opt,name=nearest_point,json=nearestPoint,proto3"`
 	xxx_hidden_DistanceFromCenterMeters float64                `protobuf:"fixed64,11,opt,name=distance_from_center_meters,json=distanceFromCenterMeters,proto3"`
 	xxx_hidden_Geometry                 *[]*LatLng             `protobuf:"bytes,12,rep,name=geometry,proto3"`
+	xxx_hidden_OneWay                   bool                   `protobuf:"varint,13,opt,name=one_way,json=oneWay,proto3"`
+	xxx_hidden_Foot                     string                 `protobuf:"bytes,14,opt,name=foot,proto3"`
+	xxx_hidden_Bicycle                  string                 `protobuf:"bytes,15,opt,name=bicycle,proto3"`
+	xxx_hidden_MtbScale                 string                 `protobuf:"bytes,16,opt,name=mtb_scale,json=mtbScale,proto3"`
+	xxx_hidden_TrailVisibility          string                 `protobuf:"bytes,17,opt,name=trail_visibility,json=trailVisibility,proto3"`
+	xxx_hidden_Informal                 bool                   `protobuf:"varint,18,opt,name=informal,proto3"`
 	unknownFields                       protoimpl.UnknownFields
 	sizeCache                           protoimpl.SizeCache
 }
@@ -985,6 +991,48 @@ func (x *Trail) GetGeometry() []*LatLng {
 	return nil
 }
 
+func (x *Trail) GetOneWay() bool {
+	if x != nil {
+		return x.xxx_hidden_OneWay
+	}
+	return false
+}
+
+func (x *Trail) GetFoot() string {
+	if x != nil {
+		return x.xxx_hidden_Foot
+	}
+	return ""
+}
+
+func (x *Trail) GetBicycle() string {
+	if x != nil {
+		return x.xxx_hidden_Bicycle
+	}
+	return ""
+}
+
+func (x *Trail) GetMtbScale() string {
+	if x != nil {
+		return x.xxx_hidden_MtbScale
+	}
+	return ""
+}
+
+func (x *Trail) GetTrailVisibility() string {
+	if x != nil {
+		return x.xxx_hidden_TrailVisibility
+	}
+	return ""
+}
+
+func (x *Trail) GetInformal() bool {
+	if x != nil {
+		return x.xxx_hidden_Informal
+	}
+	return false
+}
+
 func (x *Trail) SetOsmId(v string) {
 	x.xxx_hidden_OsmId = v
 }
@@ -1031,6 +1079,30 @@ func (x *Trail) SetDistanceFromCenterMeters(v float64) {
 
 func (x *Trail) SetGeometry(v []*LatLng) {
 	x.xxx_hidden_Geometry = &v
+}
+
+func (x *Trail) SetOneWay(v bool) {
+	x.xxx_hidden_OneWay = v
+}
+
+func (x *Trail) SetFoot(v string) {
+	x.xxx_hidden_Foot = v
+}
+
+func (x *Trail) SetBicycle(v string) {
+	x.xxx_hidden_Bicycle = v
+}
+
+func (x *Trail) SetMtbScale(v string) {
+	x.xxx_hidden_MtbScale = v
+}
+
+func (x *Trail) SetTrailVisibility(v string) {
+	x.xxx_hidden_TrailVisibility = v
+}
+
+func (x *Trail) SetInformal(v bool) {
+	x.xxx_hidden_Informal = v
 }
 
 func (x *Trail) HasStart() bool {
@@ -1095,6 +1167,34 @@ type Trail_builder struct {
 	DistanceFromCenterMeters float64
 	// The trail geometry. Only set if include_geometry was set.
 	Geometry []*LatLng
+	// Whether the trail may only be run one way, from start to end, which
+	// the geometry follows: mostly downhill-only mountain bike trails, which
+	// can be risky to go up against riders. Routing slightly prefers the
+	// trail's direction, and routes that go against it get a WRONG_WAY
+	// warning, so plan loops to run these in their direction where possible.
+	OneWay bool
+	// Whether people on foot may use the trail, from OpenStreetMap's foot
+	// tag: designated (built for them), permissive, yes, or discouraged
+	// (allowed but not advised, often busy mountain bike trails, which
+	// routing avoids). Empty if untagged.
+	Foot string
+	// Whether bikes may use the trail, from OpenStreetMap's bicycle tag:
+	// designated for a trail built for mountain bikes, shared with riders.
+	// Empty if untagged.
+	Bicycle string
+	// The mountain bike difficulty, OpenStreetMap's mtb:scale, from 0 (easy,
+	// smooth) to 6 (only for experts); trails rated 3 or more are steep, rocky
+	// or rooty enough to be technical on foot too. Empty if untagged.
+	MtbScale string
+	// How easy the trail is to see and follow on the ground, OpenStreetMap's
+	// trail_visibility: excellent, good, intermediate, bad (needs
+	// navigation), horrible or no (no trail to see, only a route). Routing
+	// avoids trails that are hard to follow. Empty if untagged.
+	TrailVisibility string
+	// Whether the trail is informal: a social trail no one maintains, which
+	// may be overgrown, eroded or closed for restoration. Routing slightly
+	// prefers other trails.
+	Informal bool
 }
 
 func (b0 Trail_builder) Build() *Trail {
@@ -1113,6 +1213,12 @@ func (b0 Trail_builder) Build() *Trail {
 	x.xxx_hidden_NearestPoint = b.NearestPoint
 	x.xxx_hidden_DistanceFromCenterMeters = b.DistanceFromCenterMeters
 	x.xxx_hidden_Geometry = &b.Geometry
+	x.xxx_hidden_OneWay = b.OneWay
+	x.xxx_hidden_Foot = b.Foot
+	x.xxx_hidden_Bicycle = b.Bicycle
+	x.xxx_hidden_MtbScale = b.MtbScale
+	x.xxx_hidden_TrailVisibility = b.TrailVisibility
+	x.xxx_hidden_Informal = b.Informal
 	return m0
 }
 
@@ -4471,7 +4577,7 @@ const file_geo_v1_geo_proto_rawDesc = "" +
 	"\rradius_meters\x18\x02 \x01(\x01R\fradiusMeters\x12\x14\n" +
 	"\x05limit\x18\x03 \x01(\x05R\x05limit\x12)\n" +
 	"\x10include_geometry\x18\x04 \x01(\bR\x0fincludeGeometry\x12:\n" +
-	"\x19geometry_tolerance_meters\x18\x05 \x01(\x01R\x17geometryToleranceMeters\"\xbb\x03\n" +
+	"\x19geometry_tolerance_meters\x18\x05 \x01(\x01R\x17geometryToleranceMeters\"\xe6\x04\n" +
 	"\x05Trail\x12\x15\n" +
 	"\x06osm_id\x18\x01 \x01(\tR\x05osmId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
@@ -4485,7 +4591,13 @@ const file_geo_v1_geo_proto_rawDesc = "" +
 	"\rnearest_point\x18\n" +
 	" \x01(\v2\x0e.geo.v1.LatLngR\fnearestPoint\x12=\n" +
 	"\x1bdistance_from_center_meters\x18\v \x01(\x01R\x18distanceFromCenterMeters\x12*\n" +
-	"\bgeometry\x18\f \x03(\v2\x0e.geo.v1.LatLngR\bgeometry\";\n" +
+	"\bgeometry\x18\f \x03(\v2\x0e.geo.v1.LatLngR\bgeometry\x12\x17\n" +
+	"\aone_way\x18\r \x01(\bR\x06oneWay\x12\x12\n" +
+	"\x04foot\x18\x0e \x01(\tR\x04foot\x12\x18\n" +
+	"\abicycle\x18\x0f \x01(\tR\abicycle\x12\x1b\n" +
+	"\tmtb_scale\x18\x10 \x01(\tR\bmtbScale\x12)\n" +
+	"\x10trail_visibility\x18\x11 \x01(\tR\x0ftrailVisibility\x12\x1a\n" +
+	"\binformal\x18\x12 \x01(\bR\binformal\";\n" +
 	"\x12FindTrailsResponse\x12%\n" +
 	"\x06trails\x18\x01 \x03(\v2\r.geo.v1.TrailR\x06trails\"\xb3\x01\n" +
 	"\x1bFindPointsOfInterestRequest\x12&\n" +

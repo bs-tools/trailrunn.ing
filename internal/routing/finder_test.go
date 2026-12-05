@@ -25,6 +25,8 @@ func TestFinder(t *testing.T) {
 		Lngs: append(slices.Clone(nodes.Lngs), 0.003),
 	}
 	ways = append(ways, routing.Way{ID: 15, Nodes: []int64{6, 9, 3}, Highway: "footway", Name: "Link"})
+	// The east trail may only be run from its end to its start.
+	ways[1].TrailTags = routing.TrailTags{Oneway: routing.OnewayBackward, Bicycle: "designated", MTBScale: "2", TrailVisibility: "good"}
 	elevations := make([]float64, len(nodes.IDs))
 	// Overlapping regions both have the trails and points of interest.
 	for _, region := range []string{"test", "overlap"} {
@@ -55,7 +57,11 @@ func TestFinder(t *testing.T) {
 	if east.Name != "East Trail" || east.Highway != "path" || east.Surface != "dirt" || east.Terrain != geo.TerrainTrail {
 		t.Errorf("got east trail %+v", east)
 	}
-	wantPoints := []geo.Point{{Lat: 0, Lng: 0}, {Lat: 0.005, Lng: 0.004}, {Lat: 0.01, Lng: 0}}
+	// It's returned in the direction it may be run in.
+	if want := (routing.TrailTags{Oneway: routing.OnewayForward, Bicycle: "designated", MTBScale: "2", TrailVisibility: "good"}); east.TrailTags != want {
+		t.Errorf("got east trail tags %+v, want %+v", east.TrailTags, want)
+	}
+	wantPoints := []geo.Point{{Lat: 0.01, Lng: 0}, {Lat: 0.005, Lng: 0.004}, {Lat: 0, Lng: 0}}
 	if !slices.EqualFunc(east.Points, wantPoints, func(a, b geo.Point) bool { return a.Lat == b.Lat && a.Lng == b.Lng }) {
 		t.Errorf("got east trail points %v, want %v", east.Points, wantPoints)
 	}

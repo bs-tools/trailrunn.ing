@@ -138,6 +138,7 @@ func (f *Finder) FamiliarWays(ctx context.Context, bounds geo.Bounds, tracks [][
 	var run []FamiliarWay
 	for _, w := range ways {
 		if w.ActivityCount > 0 {
+			w.orient()
 			run = append(run, w)
 		}
 	}
@@ -154,7 +155,8 @@ func (f *Finder) FamiliarWays(ctx context.Context, bounds geo.Bounds, tracks [][
 // in order, with the cells of their middle and quarter points. Overlapping
 // regions can both have a way, so each way's edges are taken from one.
 func (f *Finder) familiarEdges(ctx context.Context, bounds geo.Bounds, g familiarGrid) ([]FamiliarWay, []familiarEdge, error) {
-	rows, err := f.db.Query(ctx, `select way_id, region_id, ST_AsEncodedPolyline(geom), name, highway, surface, sac_scale, terrain, length_meters
+	rows, err := f.db.Query(ctx, `select way_id, region_id, ST_AsEncodedPolyline(geom), name, highway, surface, sac_scale, terrain, length_meters,
+		`+trailTagColumns+`
 	from routing_edges
 	where way_id is not null and geom && ST_MakeEnvelope($1, $2, $3, $4, 4326)
 	order by way_id, region_id, id`, bounds.MinLng, bounds.MinLat, bounds.MaxLng, bounds.MaxLat)
@@ -170,7 +172,8 @@ func (f *Finder) familiarEdges(ctx context.Context, bounds geo.Bounds, g familia
 		var regionID int64
 		var polyline, terrain string
 		var length float64
-		if err := rows.Scan(&w.WayID, &regionID, &polyline, &w.Name, &w.Highway, &w.Surface, &w.SacScale, &terrain, &length); err != nil {
+		dest := append([]any{&w.WayID, &regionID, &polyline, &w.Name, &w.Highway, &w.Surface, &w.SacScale, &terrain, &length}, trailTagDest(&w.TrailTags)...)
+		if err := rows.Scan(dest...); err != nil {
 			return nil, nil, fmt.Errorf("failed to find the trails: %w", err)
 		}
 		if n := len(ways); n == 0 || ways[n-1].WayID != w.WayID {

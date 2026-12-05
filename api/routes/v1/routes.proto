@@ -246,6 +246,11 @@ enum RouteWarningKind {
   // river without a bridge. Move a waypoint onto a path that connects, or
   // make the leg STRAIGHT if there's a way through.
   ROUTE_WARNING_KIND_LONG_DETOUR = 3;
+  // A section goes the wrong way along a one way trail, mostly up a
+  // downhill-only mountain bike trail, where riders come down fast. Going up
+  // can still be fine, like early or off season; otherwise run the loop the
+  // other way, or move a waypoint onto another trail.
+  ROUTE_WARNING_KIND_WRONG_WAY = 4;
 }
 
 message PreviewRouteRequest {

@@ -76,8 +76,12 @@ func featureElevations(ctx context.Context, features []Feature, dem *elevation.D
 	return features, nil
 }
 
-// osmMagic starts OpenStreetMap data files.
-const osmMagic = "TTOSM1"
+// osmMagic starts OpenStreetMap data files. Files of the first version,
+// osmMagicV1, have no trail tags, see TrailTags, and are still read.
+const (
+	osmMagic   = "TTOSM2"
+	osmMagicV1 = "TTOSM1"
+)
 
 // coordinateScale is the precision coordinates are stored with, about 10 cm.
 const coordinateScale = 1e6
@@ -126,6 +130,16 @@ func WriteOSM(w io.Writer, data *OSM) error {
 		str(string(way.Terrain))
 		str(way.Name)
 		str(way.Surface)
+		varint(int64(way.Oneway))
+		str(way.Foot)
+		str(way.Bicycle)
+		str(way.MTBScale)
+		str(way.TrailVisibility)
+		informal := int64(0)
+		if way.Informal {
+			informal = 1
+		}
+		varint(informal)
 		varint(int64(len(way.Nodes)))
 		for _, id := range way.Nodes {
 			index := int64(nodes.find(id))
@@ -176,9 +190,10 @@ func ReadOSM(r io.Reader) (*OSM, error) {
 	}
 	br := bufio.NewReader(zr)
 	magic := make([]byte, len(osmMagic))
-	if _, err := io.ReadFull(br, magic); err != nil || string(magic) != osmMagic {
+	if _, err := io.ReadFull(br, magic); err != nil || string(magic) != osmMagic && string(magic) != osmMagicV1 {
 		return nil, errors.New("not an OpenStreetMap data file")
 	}
+	trailTags := string(magic) != osmMagicV1
 	var readErr error
 	varint := func() int64 {
 		v, err := binary.ReadVarint(br)
@@ -223,6 +238,11 @@ func ReadOSM(r io.Reader) (*OSM, error) {
 	for i := range ways {
 		id += varint()
 		way := Way{ID: id, Highway: str(), SacScale: str(), Terrain: geo.Terrain(str()), Name: str(), Surface: str()}
+		if trailTags {
+			way.Oneway = Oneway(varint())
+			way.Foot, way.Bicycle, way.MTBScale, way.TrailVisibility = str(), str(), str(), str()
+			way.Informal = varint() != 0
+		}
 		way.Nodes = make([]int64, count())
 		for j := range way.Nodes {
 			index += varint()

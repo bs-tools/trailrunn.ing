@@ -129,3 +129,45 @@ func TestReadForests(t *testing.T) {
 		t.Errorf("got ways %+v, want none", data.Ways)
 	}
 }
+
+func TestReadTrailTags(t *testing.T) {
+	t.Parallel()
+	tagged := func(id int64, tags map[string]string) *osmpbf.Way {
+		return &osmpbf.Way{ID: id, NodeIDs: []int64{1, 2}, Tags: tags}
+	}
+	elements := []any{
+		&osmpbf.Node{ID: 1, Lat: 0.5, Lon: 0.5},
+		&osmpbf.Node{ID: 2, Lat: 0.6, Lon: 0.5},
+		// A downhill-only mountain bike trail.
+		tagged(20, map[string]string{
+			"highway": "path", "oneway": "yes", "incline": "down", "bicycle": "designated", "mtb:scale": "3",
+			"foot": "discouraged", "trail_visibility": "good",
+		}),
+		tagged(21, map[string]string{"highway": "path", "oneway": "-1", "informal": "yes", "trail_visibility": "bad"}),
+		// On roads, oneway is for vehicles.
+		tagged(22, map[string]string{"highway": "residential", "oneway": "yes"}),
+		// One way for bikes, but not for people on foot.
+		tagged(23, map[string]string{"highway": "path", "oneway": "yes", "oneway:foot": "no"}),
+		// One way for people on foot, even on a road.
+		tagged(24, map[string]string{"highway": "service", "oneway:foot": "-1"}),
+	}
+	data, err := routing.ReadElements(geo.Bounds{}, elements)
+	if err != nil {
+		t.Fatalf("ReadElements: %v", err)
+	}
+	want := map[int64]routing.TrailTags{
+		20: {Oneway: routing.OnewayForward, Foot: "discouraged", Bicycle: "designated", MTBScale: "3", TrailVisibility: "good"},
+		21: {Oneway: routing.OnewayBackward, TrailVisibility: "bad", Informal: true},
+		22: {},
+		23: {},
+		24: {Oneway: routing.OnewayBackward},
+	}
+	if len(data.Ways) != len(want) {
+		t.Fatalf("got %d ways, want %d", len(data.Ways), len(want))
+	}
+	for _, w := range data.Ways {
+		if w.TrailTags != want[w.ID] {
+			t.Errorf("way %d has trail tags %+v, want %+v", w.ID, w.TrailTags, want[w.ID])
+		}
+	}
+}

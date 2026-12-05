@@ -190,6 +190,54 @@ func TestRoute(t *testing.T) {
 	}
 }
 
+func TestRouteOneway(t *testing.T) {
+	t.Parallel()
+	db := storetest.New(t)
+	ctx := context.Background()
+	// The east trail, the cheapest from A to B, may only be run from B to
+	// A, like a downhill-only mountain bike trail.
+	ways, nodes, bounds := testGraph()
+	ways[1].Oneway = routing.OnewayBackward
+	edges := routing.BuildEdges(ways, nodes, make([]float64, len(nodes.IDs)), nil, bounds)
+	if _, err := routing.SaveRegion(ctx, db, "test", bounds, edges, nil, nil); err != nil {
+		t.Fatalf("SaveRegion: %v", err)
+	}
+	router := routing.NewRouter(db)
+	a, b := geo.Point{Lat: 0.0005}, geo.Point{Lat: 0.0095}
+
+	// From A to B, the west trail is taken instead.
+	up, err := router.Route(ctx, routing.Request{From: a, To: b, Profile: routing.ProfileTrail})
+	if err != nil {
+		t.Fatalf("Route: %v", err)
+	}
+	if west, east := lngRange(up); math.Abs(west+0.0045) > 0.0001 || east > 0.0001 {
+		t.Errorf("path from A to B spans longitudes %v to %v, want the west trail", west, east)
+	}
+	// From B to A, the east trail is taken, in its direction.
+	down, err := router.Route(ctx, routing.Request{From: b, To: a, Profile: routing.ProfileTrail})
+	if err != nil {
+		t.Fatalf("Route: %v", err)
+	}
+	if _, east := lngRange(down); math.Abs(east-0.004) > 0.0001 {
+		t.Errorf("path from B to A reaches longitude %v, want 0.004", east)
+	}
+	if len(up.OneWays) != 0 {
+		t.Errorf("got one way sections %+v on the west trail, want none", up.OneWays)
+	}
+	if s := down.OneWays; len(s) != 1 || s[0].Name != "East Trail" || s[0].WrongWay || s[0].StartMeters > 60 || s[0].EndMeters < 1300 {
+		t.Errorf("got one way sections %+v from B to A, want the east trail the right way", s)
+	}
+	// Points on the east trail are routed along it from A to B, the wrong
+	// way, rather than prevented.
+	along, err := router.Route(ctx, routing.Request{From: geo.Point{Lat: 0.001, Lng: 0.0008}, To: geo.Point{Lat: 0.009, Lng: 0.0008}, Profile: routing.ProfileTrail})
+	if err != nil {
+		t.Fatalf("Route: %v", err)
+	}
+	if s := along.OneWays; len(s) != 1 || !s[0].WrongWay || s[0].StartMeters != 0 || math.Abs(s[0].EndMeters-pathLength(along)) > 1 {
+		t.Errorf("got one way sections %+v along the east trail from A to B, want all of it the wrong way", s)
+	}
+}
+
 // loopRouter returns a router on a graph with a loop: a path north from A
 // (0, 0) to V (0.005, 0), and a square loop trail from V east to (0.005,
 // 0.002), north to (0.007, 0.002), west to (0.007, 0) and back south to V,
