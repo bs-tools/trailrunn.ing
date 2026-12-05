@@ -64,6 +64,21 @@ type Leg struct {
 	ToOffMapMeters   float64 `json:"to_off_map_meters,omitempty"`
 	// Whether the leg was routed avoiding crossing major roads at grade.
 	AvoidCrossings bool `json:"avoid_crossings,omitempty"`
+	// The sections along one way trails, in order. Nil for legs routed
+	// before they were recorded.
+	OneWays []OneWaySection `json:"one_ways,omitempty"`
+}
+
+// OneWaySection is a section of a leg along a one way trail, like a
+// downhill-only mountain bike trail.
+type OneWaySection struct {
+	// Where the section starts and ends, in meters along the leg.
+	StartMeters float64 `json:"start_meters"`
+	EndMeters   float64 `json:"end_meters"`
+	// The name of the trail, empty if it has none.
+	Name string `json:"name,omitempty"`
+	// Whether the section goes against the trail's direction.
+	WrongWay bool `json:"wrong_way,omitempty"`
 }
 
 // GeoPoints returns the leg's path as geo points.
@@ -85,6 +100,17 @@ func (l Leg) Reversed() Leg {
 	}
 	for i, p := range l.Points {
 		reversed.Points[n-1-i] = p
+	}
+	if len(l.OneWays) > 0 {
+		// The other way along the leg, each section is at the other end, and
+		// goes the other way along its trail.
+		length := geo.CumulativeDistances(l.GeoPoints())[n-1]
+		reversed.OneWays = make([]OneWaySection, len(l.OneWays))
+		for i, s := range l.OneWays {
+			reversed.OneWays[len(l.OneWays)-1-i] = OneWaySection{
+				StartMeters: length - s.EndMeters, EndMeters: length - s.StartMeters, Name: s.Name, WrongWay: !s.WrongWay,
+			}
+		}
 	}
 	if l.Terrains != nil {
 		// Terrains[i] is the terrain after Points[i], and the last entry is

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strings"
 
 	"github.com/bs-tools/trailrunn.ing/internal/geo"
 	"github.com/bs-tools/trailrunn.ing/internal/store"
@@ -65,10 +66,11 @@ const (
 	// crossing is still made where there's no way around it.
 	crossingCostMeters = 2000
 	// wrongWayCostFactor scales the cost of going the wrong way along a one
-	// way trail, like up a downhill-only mountain bike trail: it's only
-	// taken where going around is ten times longer, such as to reach a
-	// waypoint on it.
-	wrongWayCostFactor = 10
+	// way trail, like up a downhill-only mountain bike trail. Going up one
+	// can be fine, early in the morning or off season, so it's only a mild
+	// preference for the right way where the choice is close, and routes
+	// that go the wrong way are warned about instead, see Path.WrongWays.
+	wrongWayCostFactor = 1.5
 	// metersPerDegreeLat is the approximate length of a degree of latitude.
 	metersPerDegreeLat = 111320.0
 )
@@ -107,10 +109,10 @@ func costs(profile Profile, preferTolerance float64, avoidCrossings bool) (cost,
 		cost = "(" + trailCost + " + 8 * climb_meters + 2 * descent_meters)"
 		reverseCost = "(" + trailCost + " + 8 * descent_meters + 2 * climb_meters)"
 	}
-	// One way trails, mostly downhill mountain bike trails, are avoided the
-	// wrong way with every profile, as going against the traffic is unsafe.
-	cost += fmt.Sprintf(" * (case when oneway = %d then %d else 1 end)", OnewayBackward, wrongWayCostFactor)
-	reverseCost += fmt.Sprintf(" * (case when oneway = %d then %d else 1 end)", OnewayForward, wrongWayCostFactor)
+	// One way trails, mostly downhill mountain bike trails, are slightly
+	// avoided the wrong way with every profile.
+	cost += fmt.Sprintf(" * (case when oneway = %d then %g else 1 end)", OnewayBackward, wrongWayCostFactor)
+	reverseCost += fmt.Sprintf(" * (case when oneway = %d then %g else 1 end)", OnewayForward, wrongWayCostFactor)
 	if preferTolerance > 0 {
 		// An edge is on a preferred path if its middle and quarter points are
 		// near the paths. The tolerance is formatted into the query, as the
@@ -159,6 +161,20 @@ type Path struct {
 	// The terrain of each segment: Terrains[i] is the terrain between
 	// Points[i] and Points[i+1]. It has the same length as Points.
 	Terrains []geo.Terrain
+	// The sections along one way trails, in order.
+	OneWays []OneWaySection
+}
+
+// OneWaySection is a section of a path along a one way trail, like a
+// downhill-only mountain bike trail.
+type OneWaySection struct {
+	// Where the section starts and ends, as the distance along the path in
+	// meters.
+	StartMeters, EndMeters float64
+	// The name of the trail, empty if it has none.
+	Name string
+	// Whether the section goes against the trail's direction.
+	WrongWay bool
 }
 
 // Router routes paths on the routing graph.
@@ -196,6 +212,15 @@ type edge struct {
 	// The distance along the edge to each point, in meters.
 	dists   []float64
 	terrain geo.Terrain
+	// The direction the edge may be traveled in, and its trail's name.
+	oneway Oneway
+	name   string
+}
+
+// wrongWay reports whether going along the edge from one distance along it
+// to another goes against its one way direction.
+func (e *edge) wrongWay(from, to float64) bool {
+	return e.oneway == OnewayForward && to < from || e.oneway == OnewayBackward && to > from
 }
 
 // position is a point on an edge, as the distance along it in meters.
@@ -206,14 +231,20 @@ type position struct {
 	cost, reverseCost float64
 }
 
-// scanEdge scans an edge from a row's first columns, its id, source, target,
-// ST_AsGeoJSON(geom), elevations and terrain, followed by any extra columns.
+// edgeColumns are the columns of routing_edges scanEdge scans, prefixed by
+// the table's alias.
+func edgeColumns(alias string) string {
+	return strings.NewReplacer("$", alias).Replace(`$.id, $.source, $.target, ST_AsGeoJSON($.geom), $.elevations, $.terrain, $.oneway, $.name`)
+}
+
+// scanEdge scans an edge from a row's first columns, edgeColumns, followed by
+// any extra columns.
 func scanEdge(row pgx.Row, extra ...any) (*edge, error) {
 	var e edge
 	var geojson string
 	var elevations []float32
 	var terrain string
-	dest := append([]any{&e.id, &e.source, &e.target, &geojson, &elevations, &terrain}, extra...)
+	dest := append([]any{&e.id, &e.source, &e.target, &geojson, &elevations, &terrain, &e.oneway, &e.name}, extra...)
 	if err := row.Scan(dest...); err != nil {
 		return nil, err
 	}
@@ -294,11 +325,11 @@ func snap(ctx context.Context, db store.Querier, points []geo.Point, cost, rever
 	for i, p := range points {
 		lngs[i], lats[i] = p.Lng, p.Lat
 	}
-	rows, err := db.Query(ctx, `select e.id, e.source, e.target, ST_AsGeoJSON(e.geom), e.elevations, e.terrain,
+	rows, err := db.Query(ctx, `select `+edgeColumns("e")+`,
 		e.distance, e.cost, e.reverse_cost, pt.n
 	from unnest($1::double precision[], $2::double precision[]) with ordinality as pt(lng, lat, n)
 	cross join lateral (
-		select id, source, target, geom, elevations, terrain,
+		select id, source, target, geom, elevations, terrain, oneway, name,
 			ST_Distance(geom::geography, ST_SetSRID(ST_MakePoint(pt.lng, pt.lat), 4326)::geography) as distance,
 			`+cost+` as cost, `+reverseCost+` as reverse_cost
 		from routing_edges
@@ -476,7 +507,7 @@ func search(ctx context.Context, db store.Querier, from, to position, cost, reve
 		order by total, s.n, e.n
 		limit 1
 	)
-	select r.id, r.source, r.target, ST_AsGeoJSON(r.geom), r.elevations, r.terrain,
+	select `+edgeColumns("r")+`,
 		best.start_n, best.end_n, best.total, paths.node
 	from best
 	join paths on paths.start_vid = best.start_vid and paths.end_vid = best.end_vid
@@ -543,20 +574,20 @@ func search(ctx context.Context, db store.Querier, from, to position, cost, reve
 
 	b := &pathBuilder{}
 	if direct {
-		b.add(from.edge.piece(from.dist, to.dist), from.edge.terrain)
+		b.add(from.edge, from.dist, to.dist)
 		return b.path(), nil
 	}
 	// The path from the snapped point to the first vertex.
-	b.add(from.edge.piece(from.dist, bestStart.dist), from.edge.terrain)
+	b.add(from.edge, from.dist, bestStart.dist)
 	for _, s := range steps {
 		if s.node == s.edge.source {
-			b.add(s.edge.piece(0, s.edge.length()), s.edge.terrain)
+			b.add(s.edge, 0, s.edge.length())
 		} else {
-			b.add(s.edge.piece(s.edge.length(), 0), s.edge.terrain)
+			b.add(s.edge, s.edge.length(), 0)
 		}
 	}
 	// The path from the last vertex to the snapped point.
-	b.add(to.edge.piece(bestEnd.dist, to.dist), to.edge.terrain)
+	b.add(to.edge, bestEnd.dist, to.dist)
 	return b.path(), nil
 }
 
@@ -608,18 +639,40 @@ func (e *edge) at(dist float64) geo.Point {
 type pathBuilder struct {
 	points   []geo.Point
 	terrains []geo.Terrain
+	oneWays  []OneWaySection
+	// The length of the path so far, in meters.
+	length float64
 }
 
-func (b *pathBuilder) add(points []geo.Point, terrain geo.Terrain) {
-	for _, p := range points {
-		if n := len(b.points); n > 0 && b.points[n-1].Lat == p.Lat && b.points[n-1].Lng == p.Lng {
+// add adds the piece of an edge between two distances along it.
+func (b *pathBuilder) add(e *edge, from, to float64) {
+	start := b.length
+	for _, p := range e.piece(from, to) {
+		n := len(b.points)
+		if n > 0 && b.points[n-1].Lat == p.Lat && b.points[n-1].Lng == p.Lng {
 			// The segment after a joining point belongs to the new piece.
-			b.terrains[n-1] = terrain
+			b.terrains[n-1] = e.terrain
 			continue
 		}
+		if n > 0 {
+			b.length += geo.Distance(b.points[n-1], p)
+		}
 		b.points = append(b.points, p)
-		b.terrains = append(b.terrains, terrain)
+		b.terrains = append(b.terrains, e.terrain)
 	}
+	if e.oneway == OnewayNone || b.length == start {
+		return
+	}
+	section := OneWaySection{StartMeters: start, EndMeters: b.length, Name: e.name, WrongWay: e.wrongWay(from, to)}
+	// A trail split into edges at junctions is one section.
+	if n := len(b.oneWays); n > 0 {
+		last := &b.oneWays[n-1]
+		if last.EndMeters == start && last.Name == section.Name && last.WrongWay == section.WrongWay {
+			last.EndMeters = b.length
+			return
+		}
+	}
+	b.oneWays = append(b.oneWays, section)
 }
 
 func (b *pathBuilder) path() *Path {
@@ -630,7 +683,7 @@ func (b *pathBuilder) path() *Path {
 		terrains = append(terrains, terrains[0])
 	}
 	terrains[len(terrains)-1] = geo.TerrainUnknown
-	return &Path{Points: points, Terrains: terrains}
+	return &Path{Points: points, Terrains: terrains, OneWays: b.oneWays}
 }
 
 // padBounds grows bounds by about padding meters on each side.

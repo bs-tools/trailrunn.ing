@@ -326,9 +326,9 @@ export type Trail = Message<"geo.v1.Trail"> & {
   /**
    * Whether the trail may only be run one way, from start to end, which
    * the geometry follows: mostly downhill-only mountain bike trails, which
-   * are unsafe to go up against riders. Routing only goes against one where
-   * going around is ten times longer, such as to reach a waypoint on it, so
-   * plan loops to run these in their direction.
+   * can be risky to go up against riders. Routing slightly prefers the
+   * trail's direction, and routes that go against it get a WRONG_WAY
+   * warning, so plan loops to run these in their direction where possible.
    *
    * @generated from field: bool one_way = 13;
    */

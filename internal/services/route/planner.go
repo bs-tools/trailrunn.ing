@@ -245,6 +245,13 @@ func legFromPath(from, to routes.LatLng, profile routes.Profile, path *routing.P
 	points, terrains = dedupe(points, terrains)
 	leg := routes.NewLeg(from, to, profile, points, terrains)
 	leg.FromOffMapMeters = geo.Distance(geo.Point{Lat: from.Lat, Lng: from.Lng}, path.Points[0])
+	// The leg starts at the waypoint, before the path.
+	for _, s := range path.OneWays {
+		leg.OneWays = append(leg.OneWays, routes.OneWaySection{
+			StartMeters: leg.FromOffMapMeters + s.StartMeters, EndMeters: leg.FromOffMapMeters + s.EndMeters,
+			Name: s.Name, WrongWay: s.WrongWay,
+		})
+	}
 	leg.ToOffMapMeters = geo.Distance(geo.Point{Lat: to.Lat, Lng: to.Lng}, path.Points[len(path.Points)-1])
 	return leg
 }

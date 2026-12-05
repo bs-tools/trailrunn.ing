@@ -221,6 +221,21 @@ func TestRouteOneway(t *testing.T) {
 	if _, east := lngRange(down); math.Abs(east-0.004) > 0.0001 {
 		t.Errorf("path from B to A reaches longitude %v, want 0.004", east)
 	}
+	if len(up.OneWays) != 0 {
+		t.Errorf("got one way sections %+v on the west trail, want none", up.OneWays)
+	}
+	if s := down.OneWays; len(s) != 1 || s[0].Name != "East Trail" || s[0].WrongWay || s[0].StartMeters > 60 || s[0].EndMeters < 1300 {
+		t.Errorf("got one way sections %+v from B to A, want the east trail the right way", s)
+	}
+	// Points on the east trail are routed along it from A to B, the wrong
+	// way, rather than prevented.
+	along, err := router.Route(ctx, routing.Request{From: geo.Point{Lat: 0.001, Lng: 0.0008}, To: geo.Point{Lat: 0.009, Lng: 0.0008}, Profile: routing.ProfileTrail})
+	if err != nil {
+		t.Fatalf("Route: %v", err)
+	}
+	if s := along.OneWays; len(s) != 1 || !s[0].WrongWay || s[0].StartMeters != 0 || math.Abs(s[0].EndMeters-pathLength(along)) > 1 {
+		t.Errorf("got one way sections %+v along the east trail from A to B, want all of it the wrong way", s)
+	}
 }
 
 // loopRouter returns a router on a graph with a loop: a path north from A
