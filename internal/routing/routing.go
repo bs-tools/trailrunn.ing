@@ -64,13 +64,20 @@ const (
 	// to 2 km to an underpass, bridge or quieter road is taken, but a
 	// crossing is still made where there's no way around it.
 	crossingCostMeters = 2000
+	// wrongWayCostFactor scales the cost of going the wrong way along a one
+	// way trail, like up a downhill-only mountain bike trail: it's only
+	// taken where going around is ten times longer, such as to reach a
+	// waypoint on it.
+	wrongWayCostFactor = 10
 	// metersPerDegreeLat is the approximate length of a degree of latitude.
 	metersPerDegreeLat = 111320.0
 )
 
 // trailCost is the cost of traveling an edge forward with the trail profile:
 // its length, scaled by how pleasant it is to run on, plus the effort of
-// climbing, a climbed meter costing like 8 meters on the flat.
+// climbing, a climbed meter costing like 8 meters on the flat. Trails that
+// are hard to follow, informal social trails, and those where people on
+// foot are discouraged, often busy mountain bike trails, cost more.
 const trailCost = `length_meters * (case highway
 	when 'path' then 1.0 when 'footway' then 1.0 when 'bridleway' then 1.05 when 'track' then 1.05
 	when 'steps' then 1.3 when 'pedestrian' then 1.2 when 'living_street' then 1.3
@@ -82,7 +89,11 @@ const trailCost = `length_meters * (case highway
 	else 1.5 end)
 * (case when terrain = 'paved' and highway in ('path', 'footway', 'track', 'bridleway') then 1.2 else 1.0 end)
 * (case sac_scale when 'demanding_mountain_hiking' then 1.3 when 'alpine_hiking' then 1.8
-	when 'demanding_alpine_hiking' then 3.0 when 'difficult_alpine_hiking' then 5.0 else 1.0 end)`
+	when 'demanding_alpine_hiking' then 3.0 when 'difficult_alpine_hiking' then 5.0 else 1.0 end)
+* (case trail_visibility when 'intermediate' then 1.1 when 'bad' then 1.3 when 'horrible' then 1.8
+	when 'no' then 2.5 else 1.0 end)
+* (case when informal then 1.1 else 1.0 end)
+* (case when foot = 'discouraged' then 2.0 else 1.0 end)`
 
 // costs returns the SQL expressions for the cost of traveling edges forward
 // and backward with a profile. preferTolerance is how close in degrees an
@@ -96,6 +107,10 @@ func costs(profile Profile, preferTolerance float64, avoidCrossings bool) (cost,
 		cost = "(" + trailCost + " + 8 * climb_meters + 2 * descent_meters)"
 		reverseCost = "(" + trailCost + " + 8 * descent_meters + 2 * climb_meters)"
 	}
+	// One way trails, mostly downhill mountain bike trails, are avoided the
+	// wrong way with every profile, as going against the traffic is unsafe.
+	cost += fmt.Sprintf(" * (case when oneway = %d then %d else 1 end)", OnewayBackward, wrongWayCostFactor)
+	reverseCost += fmt.Sprintf(" * (case when oneway = %d then %d else 1 end)", OnewayForward, wrongWayCostFactor)
 	if preferTolerance > 0 {
 		// An edge is on a preferred path if its middle and quarter points are
 		// near the paths. The tolerance is formatted into the query, as the

@@ -12,6 +12,10 @@ import (
 
 func TestOSMRoundTrip(t *testing.T) {
 	ways, nodes, _ := testGraph()
+	ways[1].TrailTags = routing.TrailTags{
+		Oneway: routing.OnewayBackward, Foot: "discouraged", Bicycle: "designated", MTBScale: "2",
+		TrailVisibility: "intermediate", Informal: true,
+	}
 	features := testFeatures()
 	var buf bytes.Buffer
 	if err := routing.WriteOSM(&buf, &routing.OSM{Ways: ways, Nodes: nodes, Features: features}); err != nil {
@@ -40,7 +44,8 @@ func TestOSMRoundTrip(t *testing.T) {
 	for _, want := range ways {
 		got := byID[want.ID]
 		if got.Highway != want.Highway || got.SacScale != want.SacScale || got.Terrain != want.Terrain ||
-			got.Name != want.Name || got.Surface != want.Surface || !slices.Equal(got.Nodes, want.Nodes) {
+			got.Name != want.Name || got.Surface != want.Surface || got.TrailTags != want.TrailTags ||
+			!slices.Equal(got.Nodes, want.Nodes) {
 			t.Errorf("got way %+v, want %+v", got, want)
 		}
 	}

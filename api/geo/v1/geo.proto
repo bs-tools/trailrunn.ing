@@ -163,6 +163,34 @@ message Trail {
   double distance_from_center_meters = 11;
   // The trail geometry. Only set if include_geometry was set.
   repeated LatLng geometry = 12;
+  // Whether the trail may only be run one way, from start to end, which
+  // the geometry follows: mostly downhill-only mountain bike trails, which
+  // are unsafe to go up against riders. Routing only goes against one where
+  // going around is ten times longer, such as to reach a waypoint on it, so
+  // plan loops to run these in their direction.
+  bool one_way = 13;
+  // Whether people on foot may use the trail, from OpenStreetMap's foot
+  // tag: designated (built for them), permissive, yes, or discouraged
+  // (allowed but not advised, often busy mountain bike trails, which
+  // routing avoids). Empty if untagged.
+  string foot = 14;
+  // Whether bikes may use the trail, from OpenStreetMap's bicycle tag:
+  // designated for a trail built for mountain bikes, shared with riders.
+  // Empty if untagged.
+  string bicycle = 15;
+  // The mountain bike difficulty, OpenStreetMap's mtb:scale, from 0 (easy,
+  // smooth) to 6 (only for experts); trails rated 3 or more are steep, rocky
+  // or rooty enough to be technical on foot too. Empty if untagged.
+  string mtb_scale = 16;
+  // How easy the trail is to see and follow on the ground, OpenStreetMap's
+  // trail_visibility: excellent, good, intermediate, bad (needs
+  // navigation), horrible or no (no trail to see, only a route). Routing
+  // avoids trails that are hard to follow. Empty if untagged.
+  string trail_visibility = 17;
+  // Whether the trail is informal: a social trail no one maintains, which
+  // may be overgrown, eroded or closed for restoration. Routing slightly
+  // prefers other trails.
+  bool informal = 18;
 }
 
 // Terrain is a coarse classification of the surface underfoot.

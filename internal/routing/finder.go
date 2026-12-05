@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/bs-tools/trailrunn.ing/internal/geo"
@@ -29,8 +30,29 @@ type Trail struct {
 	WayID                            int64
 	Name, Highway, Surface, SacScale string
 	Terrain                          geo.Terrain
-	// The points of the trail, without elevations.
+	// The points of the trail, without elevations. A one way trail's are
+	// in the direction it may be run in, once oriented.
 	Points []geo.Point
+	TrailTags
+}
+
+// trailTagColumns are the columns of the trail tags of routing_edges, in
+// the order trailTagDest scans them.
+const trailTagColumns = `oneway, foot, bicycle, mtb_scale, trail_visibility, informal`
+
+// trailTagDest returns the destinations to scan trailTagColumns into.
+func trailTagDest(t *TrailTags) []any {
+	return []any{&t.Oneway, &t.Foot, &t.Bicycle, &t.MTBScale, &t.TrailVisibility, &t.Informal}
+}
+
+// orient puts the points of a one way trail in the direction it may be run
+// in, from its first point to its last, so the direction is always
+// OnewayForward or OnewayNone.
+func (t *Trail) orient() {
+	if t.Oneway == OnewayBackward {
+		slices.Reverse(t.Points)
+		t.Oneway = OnewayForward
+	}
 }
 
 // Finder finds trails and points of interest in the imported regions.
@@ -79,7 +101,8 @@ func (f *Finder) FindTrails(ctx context.Context, center geo.Point, radius float6
 		order by distance, way_id
 		limit $6
 	)
-	select e.way_id, e.source, e.target, ST_AsEncodedPolyline(e.geom), e.name, e.highway, e.surface, e.sac_scale, e.terrain
+	select e.way_id, e.source, e.target, ST_AsEncodedPolyline(e.geom), e.name, e.highway, e.surface, e.sac_scale, e.terrain,
+		`+trailTagColumns+`
 	from routing_edges e join near n on e.way_id = n.way_id and e.region_id = n.region_id
 	where e.highway in `+trailHighwaysSQL+`
 	order by n.distance, e.way_id, e.id`, append(searchArea(center, radius), limit)...)
@@ -93,7 +116,8 @@ func (f *Finder) FindTrails(ctx context.Context, center geo.Point, radius float6
 		var t Trail
 		var source, target int64
 		var polyline, terrain string
-		if err := rows.Scan(&t.WayID, &source, &target, &polyline, &t.Name, &t.Highway, &t.Surface, &t.SacScale, &terrain); err != nil {
+		dest := append([]any{&t.WayID, &source, &target, &polyline, &t.Name, &t.Highway, &t.Surface, &t.SacScale, &terrain}, trailTagDest(&t.TrailTags)...)
+		if err := rows.Scan(dest...); err != nil {
 			return nil, fmt.Errorf("failed to find trails: %w", err)
 		}
 		points, err := geo.DecodePolyline(polyline)
@@ -116,6 +140,9 @@ func (f *Finder) FindTrails(ctx context.Context, center geo.Point, radius float6
 	}
 	if len(trails) == 0 {
 		return nil, f.checkImported(ctx, center, radius)
+	}
+	for i := range trails {
+		trails[i].orient()
 	}
 	return trails, nil
 }
