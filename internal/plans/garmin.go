@@ -146,6 +146,16 @@ func (r *Repository) SetGarminCourseSent(ctx context.Context, userID, routeID pg
 	return nil
 }
 
+// UpdateGarminCourse records that a course was updated in place on the
+// user's Garmin account, with the hash of what was sent and whether the user
+// sent it themselves.
+func (r *Repository) UpdateGarminCourse(ctx context.Context, userID pgtype.UUID, c *GarminCourse) error {
+	if err := r.q.UpdateGarminCourse(ctx, &gen.UpdateGarminCourseParams{ID: c.ID, UserID: userID, ContentHash: c.ContentHash, Sent: c.Sent}); err != nil {
+		return fmt.Errorf("failed to update Garmin course: %w", err)
+	}
+	return nil
+}
+
 // RemoveGarminCourse forgets a course removed from the user's Garmin
 // account.
 func (r *Repository) RemoveGarminCourse(ctx context.Context, userID, id pgtype.UUID) error {

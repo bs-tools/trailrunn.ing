@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -51,6 +52,10 @@ type fakeGarmin struct {
 	deleted   []int64
 	// The courses on the account, by ID.
 	courses map[int64]*garmin.Course
+	// How many courses were updated in place, and whether updates fail as
+	// unsupported.
+	courseUpdates     int
+	rejectCourseEdits bool
 	// Whether the app was deregistered, after which tokens are rejected.
 	deregistered bool
 }
@@ -184,6 +189,23 @@ func (f *fakeGarmin) CreateCourse(_ context.Context, _ string, c *garmin.Course)
 	f.nextID++
 	f.courses[f.nextID] = c
 	return f.nextID, nil
+}
+
+func (f *fakeGarmin) UpdateCourse(_ context.Context, _ string, id int64, c *garmin.Course) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if err := f.check(); err != nil {
+		return err
+	}
+	if f.rejectCourseEdits {
+		return errors.New("unexpected status 405 from Garmin")
+	}
+	if _, ok := f.courses[id]; !ok {
+		return garmin.ErrNotFound
+	}
+	f.courses[id] = c
+	f.courseUpdates++
+	return nil
 }
 
 func (f *fakeGarmin) DeleteCourse(_ context.Context, _ string, id int64) error {
@@ -877,7 +899,7 @@ func TestGarminCourses(t *testing.T) {
 		t.Errorf("got %d courses after syncing again, want 1", got)
 	}
 	mask := &fieldmaskpb.FieldMask{Paths: []string{"date"}}
-	for id, date := range map[string]string{created.GetWorkouts()[1].GetId(): day(3), created.GetWorkouts()[0].GetId(): day(30)} {
+	for id, date := range map[string]string{created.GetWorkouts()[1].GetId(): day(1), created.GetWorkouts()[0].GetId(): day(30)} {
 		if _, err := e.plans.UpdateWorkout(ctx, plansv1.UpdateWorkoutRequest_builder{
 			Workout: plansv1.Workout_builder{Id: id, Date: date}.Build(), UpdateMask: mask,
 		}.Build()); err != nil {

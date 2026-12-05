@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"math"
 	"slices"
 	"strings"
@@ -26,27 +27,42 @@ type RouteRepository interface {
 	GetRoute(ctx context.Context, userID, routeID pgtype.UUID) (*routes.Route, error)
 }
 
+// courseLeadDays is how many days before a run its route is put on Garmin
+// as a course, and kept up to date there: on the day of the run and the two
+// before. Courses Garmin already synced to a watch stay there whatever the
+// app does, so routes still being planned would leave a version on the
+// watch for every change. The final route is sent shortly before the run
+// instead, which also leaves time for the watch to sync it.
+const courseLeadDays = 2
+
 // syncCourses puts the routes of the user's runs and races of the coming
-// days on their Garmin account as courses, which Garmin syncs to the watch
-// to navigate, replacing those whose route changed and removing those no
-// longer coming up. The courses the user sent themselves are kept, and
-// updated when their route changes. Routes that didn't change aren't sent
-// again. It returns what it did, and the names of the courses on Garmin
-// by route.
-func (s *Syncer) syncCourses(ctx context.Context, conn *activities.GarminConnection, token string, workouts []*plans.Workout) (string, map[pgtype.UUID]string, error) {
+// courseLeadDays on their Garmin account as courses, which Garmin syncs to
+// the watch to navigate, updating those whose route changed and removing
+// those no longer coming up. The courses of runs further away that are
+// already on Garmin are kept as they are until then. The courses the user
+// sent themselves are kept, and updated when their route changes. Routes
+// that didn't change aren't sent again. It returns what it did, and the
+// names of the courses on Garmin by route.
+func (s *Syncer) syncCourses(ctx context.Context, conn *activities.GarminConnection, token string, today time.Time, workouts []*plans.Workout) (string, map[pgtype.UUID]string, error) {
 	onGarmin, err := s.plans.ListGarminCourses(ctx, conn.UserID)
 	if err != nil {
 		return "", nil, err
 	}
 	byRoute := map[pgtype.UUID]*plans.GarminCourse{}
+	var orphaned []*plans.GarminCourse
 	for _, c := range onGarmin {
+		if !c.RouteID.Valid {
+			// The courses of deleted routes, which are all removed.
+			orphaned = append(orphaned, c)
+			continue
+		}
 		byRoute[c.RouteID] = c
 	}
 	// The routes coming up, in date order, then those the user sent.
-	upcoming := upcomingRoutes(workouts)
-	wanted := slices.Clone(upcoming)
+	firstRun := upcomingRouteDates(workouts)
+	wanted := upcomingRoutes(workouts)
 	seen := map[pgtype.UUID]bool{}
-	for _, id := range upcoming {
+	for _, id := range wanted {
 		seen[id] = true
 	}
 	for _, c := range onGarmin {
@@ -55,10 +71,27 @@ func (s *Syncer) syncCourses(ctx context.Context, conn *activities.GarminConnect
 			wanted = append(wanted, c.RouteID)
 		}
 	}
-	added, removed := 0, 0
+	lead := today.AddDate(0, 0, courseLeadDays)
+	var counts courseCounts
 	var skipped []string
 	names := map[pgtype.UUID]string{}
 	for _, routeID := range wanted {
+		existing := byRoute[routeID]
+		sent := existing != nil && existing.Sent
+		if date, ok := firstRun[routeID]; ok && !sent && date.After(lead) {
+			// The run is too far off to send its route yet. A course
+			// already on Garmin is kept as it is until then.
+			if existing != nil {
+				route, err := s.routes.GetRoute(ctx, conn.UserID, routeID)
+				if err != nil && !errors.Is(err, store.ErrNotFound) {
+					return "", nil, err
+				}
+				if route != nil {
+					names[routeID] = courseName(route)
+				}
+			}
+			continue
+		}
 		route, err := s.routes.GetRoute(ctx, conn.UserID, routeID)
 		if errors.Is(err, store.ErrNotFound) {
 			continue
@@ -66,8 +99,7 @@ func (s *Syncer) syncCourses(ctx context.Context, conn *activities.GarminConnect
 		if err != nil {
 			return "", nil, err
 		}
-		existing := byRoute[routeID]
-		changed, err := s.putCourse(ctx, conn.UserID, token, route, existing, existing != nil && existing.Sent)
+		change, err := s.putCourse(ctx, conn.UserID, token, route, existing, sent)
 		if errors.Is(err, errCourseTooLong) {
 			skipped = append(skipped, route.Name)
 			continue
@@ -76,31 +108,65 @@ func (s *Syncer) syncCourses(ctx context.Context, conn *activities.GarminConnect
 			return "", nil, err
 		}
 		names[routeID] = courseName(route)
-		if changed {
-			added++
-			if existing != nil {
-				removed++
-			}
-		}
+		counts.add(change)
 	}
 	// Courses of routes no longer coming up or sent, or deleted, are
-	// removed, so the watch only holds the courses about to be run.
+	// removed, so Garmin Connect only holds the courses about to be run.
 	for routeID, c := range byRoute {
 		if !seen[routeID] {
-			if err := s.removeCourse(ctx, conn.UserID, token, c); err != nil {
-				return "", nil, err
-			}
-			removed++
+			orphaned = append(orphaned, c)
 		}
 	}
-	var message string
-	if added > 0 || removed > 0 {
-		message = fmt.Sprintf("Put %d courses on Garmin and removed %d.", added, removed)
+	for _, c := range orphaned {
+		if err := s.removeCourse(ctx, conn.UserID, token, c); err != nil {
+			return "", nil, err
+		}
+		counts.removed++
 	}
+	message := counts.message()
 	if len(skipped) > 0 {
 		message = strings.TrimSpace(message + fmt.Sprintf(" Routes too long for a Garmin course: %s.", strings.Join(skipped, ", ")))
 	}
 	return message, names, nil
+}
+
+// courseCounts counts what a sync did to the courses on Garmin.
+type courseCounts struct {
+	added, updated, removed int
+}
+
+func (c *courseCounts) add(change courseChange) {
+	switch change {
+	case courseAdded:
+		c.added++
+	case courseUpdated:
+		c.updated++
+	case courseReplaced:
+		c.added++
+		c.removed++
+	case courseUnchanged:
+	}
+}
+
+func (c courseCounts) message() string {
+	var parts []string
+	if c.added > 0 {
+		parts = append(parts, fmt.Sprintf("put %d courses on Garmin", c.added))
+	}
+	if c.updated > 0 {
+		parts = append(parts, fmt.Sprintf("updated %d", c.updated))
+	}
+	if c.removed > 0 {
+		parts = append(parts, fmt.Sprintf("removed %d", c.removed))
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	message := strings.Join(parts, ", ")
+	if c.added == 0 {
+		message += " courses on Garmin"
+	}
+	return strings.ToUpper(message[:1]) + message[1:] + "."
 }
 
 // upcomingRoutes returns the routes of workouts not yet completed, in date
@@ -118,38 +184,92 @@ func upcomingRoutes(workouts []*plans.Workout) []pgtype.UUID {
 	return routes
 }
 
+// upcomingRouteDates returns the date of the first workout not yet
+// completed of each route.
+func upcomingRouteDates(workouts []*plans.Workout) map[pgtype.UUID]time.Time {
+	dates := map[pgtype.UUID]time.Time{}
+	for _, w := range workouts {
+		if !w.RouteID.Valid || w.CompletedActivityID.Valid {
+			continue
+		}
+		if d, ok := dates[w.RouteID]; !ok || w.Date.Before(d) {
+			dates[w.RouteID] = w.Date
+		}
+	}
+	return dates
+}
+
 // errCourseTooLong is returned for routes with more points than a Garmin
 // course takes.
 var errCourseTooLong = errors.New("the route is too long for a Garmin course")
 
-// putCourse puts a route's course on the user's Garmin account, replacing
-// existing, the route's course already there, if any, unless it's the
-// same. It returns whether it sent the course.
-func (s *Syncer) putCourse(ctx context.Context, userID pgtype.UUID, token string, route *routes.Route, existing *plans.GarminCourse, sent bool) (bool, error) {
+// courseChange is what putCourse did.
+type courseChange int
+
+const (
+	courseUnchanged courseChange = iota
+	courseAdded
+	courseUpdated
+	// The course was deleted and created again, as Garmin wouldn't update
+	// it.
+	courseReplaced
+)
+
+// putCourse puts a route's course on the user's Garmin account. If the
+// route's course is already there, existing, it's updated in place, unless
+// it's the same, so watches that synced it replace their copy rather than
+// keep the old one beside the new. If Garmin won't update it, it's deleted
+// and created again.
+func (s *Syncer) putCourse(ctx context.Context, userID pgtype.UUID, token string, route *routes.Route, existing *plans.GarminCourse, sent bool) (courseChange, error) {
 	course, ok := courseFromRoute(route)
 	if !ok {
-		return false, errCourseTooLong
+		return courseUnchanged, errCourseTooLong
 	}
 	hash := courseHash(course)
 	if existing != nil && existing.ContentHash == hash {
 		if existing.Sent != sent {
-			return false, s.plans.SetGarminCourseSent(ctx, userID, route.ID, sent)
+			return courseUnchanged, s.plans.SetGarminCourseSent(ctx, userID, route.ID, sent)
 		}
-		return false, nil
+		return courseUnchanged, nil
 	}
 	if existing != nil {
+		err := s.client.UpdateCourse(ctx, token, existing.GarminCourseID, course)
+		if err == nil {
+			updated := *existing
+			updated.ContentHash, updated.Sent = hash, sent
+			return courseUpdated, s.plans.UpdateGarminCourse(ctx, userID, &updated)
+		}
+		if !canReplaceCourse(ctx, err) {
+			return courseUnchanged, err
+		}
+		if !errors.Is(err, garmin.ErrNotFound) {
+			s.log.WarnContext(ctx, "Garmin wouldn't update a course, replacing it", slog.String("error", err.Error()))
+		}
+		// The course is gone, as the user deleted it in Garmin Connect, or
+		// Garmin wouldn't update it: it's created again.
 		if err := s.removeCourse(ctx, userID, token, existing); err != nil {
-			return false, err
+			return courseUnchanged, err
 		}
 	}
 	id, err := s.client.CreateCourse(ctx, token, course)
 	if err != nil {
-		return false, err
+		return courseUnchanged, err
 	}
 	if err := s.plans.AddGarminCourse(ctx, userID, &plans.GarminCourse{RouteID: route.ID, GarminCourseID: id, ContentHash: hash, Sent: sent}); err != nil {
-		return false, err
+		return courseUnchanged, err
 	}
-	return true, nil
+	if existing != nil {
+		return courseReplaced, nil
+	}
+	return courseAdded, nil
+}
+
+// canReplaceCourse reports whether a course Garmin failed to update with err
+// can be deleted and created again instead: not when the connection was
+// rejected, rate limited or cancelled, as those would fail too.
+func canReplaceCourse(ctx context.Context, err error) bool {
+	return ctx.Err() == nil && !errors.Is(err, garmin.ErrUnauthorized) &&
+		!errors.Is(err, garmin.ErrRateLimited) && !errors.Is(err, garmin.ErrPermissionDenied)
 }
 
 // ErrNotConnected is returned for users without a Garmin connection.
