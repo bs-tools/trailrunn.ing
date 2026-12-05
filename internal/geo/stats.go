@@ -148,6 +148,10 @@ type TrackStats struct {
 	// Distance in meters that retraces ground covered earlier, see
 	// RepeatedDistance. Nil for stats stored before it was computed.
 	RepeatedMeters *float64 `json:",omitempty"`
+	// The land cover along the track, in order, covering all of it. Nil
+	// for stats stored before cover was computed, and for stats computed
+	// from points alone, as cover is looked up in the map data.
+	CoverSections []CoverSection `json:",omitempty"`
 }
 
 // ComputeStats computes statistics for a track. terrains may be nil, or have

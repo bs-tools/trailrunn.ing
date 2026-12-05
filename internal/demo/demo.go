@@ -5,7 +5,8 @@
 // Squamish without importing or downloading anything.
 //
 // Regenerate the data with go generate, which downloads the Geofabrik
-// extract covering Squamish and elevation tiles.
+// extract covering Squamish, elevation tiles and land cover. Regenerate only
+// the land cover with go run ./gen -cover.
 package demo
 
 //go:generate go run ./gen
@@ -19,6 +20,7 @@ import (
 
 	"github.com/bs-tools/trailrunn.ing/internal/elevation"
 	"github.com/bs-tools/trailrunn.ing/internal/geo"
+	"github.com/bs-tools/trailrunn.ing/internal/landcover"
 	"github.com/bs-tools/trailrunn.ing/internal/routing"
 	"github.com/bs-tools/trailrunn.ing/internal/store"
 )
@@ -36,6 +38,9 @@ var (
 	osm []byte
 	//go:embed squamish-elevation.bin.gz
 	elevations []byte
+	// The land cover tiles are compressed already.
+	//go:embed squamish-cover.bin
+	cover []byte
 )
 
 // Elevation returns the elevations of Squamish.
@@ -47,6 +52,19 @@ func Elevation() (*elevation.Patch, error) {
 // its points of interest.
 func OSM() (*routing.OSM, error) {
 	return routing.ReadOSM(bytes.NewReader(osm))
+}
+
+// Cover returns the land cover tiles of Squamish.
+func Cover() (map[landcover.TileKey][]byte, error) {
+	return landcover.ReadTiles(bytes.NewReader(cover))
+}
+
+// embeddedCover builds the land cover of the import from the embedded
+// tiles, so importing doesn't download anything.
+type embeddedCover struct{}
+
+func (embeddedCover) Build(context.Context, geo.Bounds) (map[landcover.TileKey][]byte, error) {
+	return Cover()
 }
 
 // Load adds the elevations of Squamish to the DEM, and imports its trails
@@ -73,7 +91,7 @@ func Load(ctx context.Context, log *slog.Logger, db *store.DB, dem *elevation.DE
 		return fmt.Errorf("failed to read the trails: %w", err)
 	}
 	log.InfoContext(ctx, "Importing the trails of Squamish for the fake Strava")
-	if _, err := routing.ImportOSM(ctx, log, db, Region, Bounds, data, dem); err != nil {
+	if _, err := routing.ImportOSM(ctx, log, db, Region, Bounds, data, dem, embeddedCover{}); err != nil {
 		return fmt.Errorf("failed to import the trails: %w", err)
 	}
 	return nil

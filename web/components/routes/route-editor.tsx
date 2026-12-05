@@ -74,9 +74,11 @@ export interface RouteDraft {
   profile: RoutingProfile;
   // Whether routed legs avoid crossing major roads at grade.
   avoidMajorRoadCrossings: boolean;
+  // Whether routed legs prefer forest over clear cuts and open ground.
+  preferForest: boolean;
   /**
-   * Whether the waypoints, leg profiles or crossing setting changed from
-   * the initial values.
+   * Whether the waypoints, leg profiles or routing options changed from the
+   * initial values.
    */
   geometryChanged: boolean;
 }
@@ -175,6 +177,8 @@ interface PreviewResult {
   shape: RouteShape;
   // Whether the preview avoided crossing major roads.
   avoidCrossings: boolean;
+  // Whether the preview preferred forest.
+  preferForest: boolean;
   route: Route | undefined;
   error: string;
 }
@@ -221,10 +225,13 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
   const [mode, setMode] = useState<RoutingProfile>(initialProfile);
   const initialAvoidCrossings = route?.avoidMajorRoadCrossings ?? false;
   const [avoidCrossings, setAvoidCrossings] = useState(initialAvoidCrossings);
+  const initialPreferForest = route?.preferForest ?? false;
+  const [preferForest, setPreferForest] = useState(initialPreferForest);
   const [selected, setSelected] = useState<number | null>(null);
   const [result, setResult] = useState<PreviewResult>(() => ({
     avoidCrossings: initialAvoidCrossings,
     error: "",
+    preferForest: initialPreferForest,
     route,
     shape: initialShape,
   }));
@@ -249,7 +256,9 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
     requestRef.current += 1;
     const requestId = requestRef.current;
     if (
-      (shape === initialShape && avoidCrossings === initialAvoidCrossings) ||
+      (shape === initialShape &&
+        avoidCrossings === initialAvoidCrossings &&
+        preferForest === initialPreferForest) ||
       shape.waypoints.length < 2
     ) {
       return undefined;
@@ -260,6 +269,7 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
           avoidMajorRoadCrossings: avoidCrossings,
           includePoints: true,
           legProfiles: shape.legProfiles,
+          preferForest,
           routeId: route?.id ?? "",
           waypoints: shape.waypoints,
         })
@@ -268,6 +278,7 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
             setResult({
               avoidCrossings,
               error: "",
+              preferForest,
               route: response.route,
               shape,
             });
@@ -279,6 +290,7 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
             setResult((previous) => ({
               avoidCrossings,
               error: message,
+              preferForest,
               route: previous.route,
               shape,
             }));
@@ -293,6 +305,8 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
     shape,
     avoidCrossings,
     initialAvoidCrossings,
+    preferForest,
+    initialPreferForest,
     geometryEditable,
     initialShape,
     route?.id,
@@ -359,9 +373,13 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
   // Without two waypoints there is no route, whatever the last preview was.
   const hasRoute = !geometryEditable || shape.waypoints.length >= 2;
   const unchanged =
-    shape === initialShape && avoidCrossings === initialAvoidCrossings;
+    shape === initialShape &&
+    avoidCrossings === initialAvoidCrossings &&
+    preferForest === initialPreferForest;
   const resultCurrent =
-    result.shape === shape && result.avoidCrossings === avoidCrossings;
+    result.shape === shape &&
+    result.avoidCrossings === avoidCrossings &&
+    result.preferForest === preferForest;
   const preview = unchanged ? route : result.route;
   const shownPreview = hasRoute ? preview : undefined;
   const previewing = hasRoute && !unchanged && !resultCurrent;
@@ -419,10 +437,10 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
     onSave({
       avoidMajorRoadCrossings: avoidCrossings,
       description,
-      geometryChanged:
-        shape !== initialShape || avoidCrossings !== initialAvoidCrossings,
+      geometryChanged: !unchanged,
       legProfiles: shape.legProfiles,
       name: name.trim(),
+      preferForest,
       profile: mode,
       waypoints: shape.waypoints,
     });
@@ -615,6 +633,15 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
                   and main roads where there&apos;s a way around within about 2
                   km.
                 </p>
+                <CheckboxField
+                  label="Prefer forest"
+                  checked={preferForest}
+                  onChange={setPreferForest}
+                />
+                <p className="text-xs text-gray-500">
+                  Stays in the trees, around recent clear cuts and open ground,
+                  where the detour is short.
+                </p>
               </div>
             )}
             {validation !== "" && (
@@ -636,7 +663,10 @@ const RouteEditor: React.FC<RouteEditorProps> = ({
           </form>
         </Card>
         <Card title="Statistics">
-          <RouteStatsPanel stats={shownPreview?.stats} />
+          <RouteStatsPanel
+            stats={shownPreview?.stats}
+            coverSections={shownPreview?.coverSections}
+          />
         </Card>
         {points.length > 1 && (
           <Card title="Ski tour planning">

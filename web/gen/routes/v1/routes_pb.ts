@@ -4,7 +4,7 @@
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
-import type { AvalancheForecast, LatLng, Terrain, TouringVerdict } from "../../geo/v1/geo_pb";
+import type { AvalancheForecast, Cover, LatLng, Terrain, TouringVerdict } from "../../geo/v1/geo_pb";
 import { file_geo_v1_geo } from "../../geo/v1/geo_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file routes/v1/routes.proto.
  */
 export const file_routes_v1_routes: GenFile = /*@__PURE__*/
-  fileDesc("ChZyb3V0ZXMvdjEvcm91dGVzLnByb3RvEglyb3V0ZXMudjEiWQoKUm91dGVQb2ludBILCgNsYXQYASABKAESCwoDbG5nGAIgASgBEhgKEGVsZXZhdGlvbl9tZXRlcnMYAyABKAESFwoPZGlzdGFuY2VfbWV0ZXJzGAQgASgBIlsKDFRlcnJhaW5TaGFyZRIgCgd0ZXJyYWluGAEgASgOMg8uZ2VvLnYxLlRlcnJhaW4SFwoPZGlzdGFuY2VfbWV0ZXJzGAIgASgBEhAKCGZyYWN0aW9uGAMgASgBItECCgpSb3V0ZVN0YXRzEhcKD2Rpc3RhbmNlX21ldGVycxgBIAEoARIdChVlbGV2YXRpb25fZ2Fpbl9tZXRlcnMYAiABKAESHQoVZWxldmF0aW9uX2xvc3NfbWV0ZXJzGAMgASgBEhwKFG1pbl9lbGV2YXRpb25fbWV0ZXJzGAQgASgBEhwKFG1heF9lbGV2YXRpb25fbWV0ZXJzGAUgASgBEh8KF21heF9jbGltYl9ncmFkZV9wZXJjZW50GAYgASgBEiEKGW1heF9kZXNjZW50X2dyYWRlX3BlcmNlbnQYByABKAESKAoHdGVycmFpbhgIIAMoCzIXLnJvdXRlcy52MS5UZXJyYWluU2hhcmUSJQoYcmVwZWF0ZWRfZGlzdGFuY2VfbWV0ZXJzGAkgASgBSACIAQFCGwoZX3JlcGVhdGVkX2Rpc3RhbmNlX21ldGVycyKkBAoFUm91dGUSEgoCaWQYASABKAlCBqqfGQIIARIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEioKB3Byb2ZpbGUYBCABKA4yGS5yb3V0ZXMudjEuUm91dGluZ1Byb2ZpbGUSIQoJd2F5cG9pbnRzGAUgAygLMg4uZ2VvLnYxLkxhdExuZxI3CgxsZWdfcHJvZmlsZXMYCyADKA4yGS5yb3V0ZXMudjEuUm91dGluZ1Byb2ZpbGVCBqqfGQIIARItCgZwb2ludHMYBiADKAsyFS5yb3V0ZXMudjEuUm91dGVQb2ludEIGqp8ZAggBEiwKBXN0YXRzGAcgASgLMhUucm91dGVzLnYxLlJvdXRlU3RhdHNCBqqfGQIIARIuCgZzb3VyY2UYCCABKA4yFi5yb3V0ZXMudjEuUm91dGVTb3VyY2VCBqqfGQIIARI3CgtjcmVhdGVfdGltZRgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBqqfGQIIARI3Cgt1cGRhdGVfdGltZRgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBqqfGQIIARIxCgh3YXJuaW5ncxgMIAMoCzIXLnJvdXRlcy52MS5Sb3V0ZVdhcm5pbmdCBqqfGQIIARIqChphdm9pZF9tYWpvcl9yb2FkX2Nyb3NzaW5ncxgNIAEoCEIGqp8ZAggBIs4CCgxSb3V0ZVdhcm5pbmcSKQoEa2luZBgBIAEoDjIbLnJvdXRlcy52MS5Sb3V0ZVdhcm5pbmdLaW5kEg8KB21lc3NhZ2UYAiABKAkSHQoVc3RhcnRfZGlzdGFuY2VfbWV0ZXJzGAMgASgBEhsKE2VuZF9kaXN0YW5jZV9tZXRlcnMYBCABKAESGwoOd2F5cG9pbnRfaW5kZXgYBSABKAVIAIgBARIqCh1lYXJsaWVyX3N0YXJ0X2Rpc3RhbmNlX21ldGVycxgGIAEoAUgBiAEBEigKG2VhcmxpZXJfZW5kX2Rpc3RhbmNlX21ldGVycxgHIAEoAUgCiAEBQhEKD193YXlwb2ludF9pbmRleEIgCh5fZWFybGllcl9zdGFydF9kaXN0YW5jZV9tZXRlcnNCHgocX2VhcmxpZXJfZW5kX2Rpc3RhbmNlX21ldGVycyLjAQoTUHJldmlld1JvdXRlUmVxdWVzdBIhCgl3YXlwb2ludHMYASADKAsyDi5nZW8udjEuTGF0TG5nEioKB3Byb2ZpbGUYAiABKA4yGS5yb3V0ZXMudjEuUm91dGluZ1Byb2ZpbGUSFgoOaW5jbHVkZV9wb2ludHMYAyABKAgSLwoMbGVnX3Byb2ZpbGVzGAQgAygOMhkucm91dGVzLnYxLlJvdXRpbmdQcm9maWxlEhAKCHJvdXRlX2lkGAUgASgJEiIKGmF2b2lkX21ham9yX3JvYWRfY3Jvc3NpbmdzGAYgASgIIjcKFFByZXZpZXdSb3V0ZVJlc3BvbnNlEh8KBXJvdXRlGAEgASgLMhAucm91dGVzLnYxLlJvdXRlIq8BCglXYXlwb2ludHMSIQoJd2F5cG9pbnRzGAEgAygLMg4uZ2VvLnYxLkxhdExuZxIqCgdwcm9maWxlGAIgASgOMhkucm91dGVzLnYxLlJvdXRpbmdQcm9maWxlEi8KDGxlZ19wcm9maWxlcxgDIAMoDjIZLnJvdXRlcy52MS5Sb3V0aW5nUHJvZmlsZRIiChphdm9pZF9tYWpvcl9yb2FkX2Nyb3NzaW5ncxgEIAEoCCKIAgoSQ3JlYXRlUm91dGVSZXF1ZXN0EgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSKQoJd2F5cG9pbnRzGAMgASgLMhQucm91dGVzLnYxLldheXBvaW50c0gAEg0KA2dweBgEIAEoCUgAEhUKC2FjdGl2aXR5X2lkGAUgASgJSAASEgoIcm91dGVfaWQYCCABKAlIABIYCg5zdHJhdmFfc2VnbWVudBgJIAEoCUgAEhYKDmluY2x1ZGVfcG9pbnRzGAYgASgIEi4KCmNvbnZlcnNpb24YByABKA4yGi5yb3V0ZXMudjEuVHJhY2tDb252ZXJzaW9uQggKBnNvdXJjZSJPChNDcmVhdGVSb3V0ZVJlc3BvbnNlEh8KBXJvdXRlGAEgASgLMhAucm91dGVzLnYxLlJvdXRlEhcKB3dhcm5pbmcYAiABKAlCBqqfGQIIASI1Cg9HZXRSb3V0ZVJlcXVlc3QSCgoCaWQYASABKAkSFgoOaW5jbHVkZV9wb2ludHMYAiABKAgiMwoQR2V0Um91dGVSZXNwb25zZRIfCgVyb3V0ZRgBIAEoCzIQLnJvdXRlcy52MS5Sb3V0ZSITChFMaXN0Um91dGVzUmVxdWVzdCI2ChJMaXN0Um91dGVzUmVzcG9uc2USIAoGcm91dGVzGAEgAygLMhAucm91dGVzLnYxLlJvdXRlIqcBChJVcGRhdGVSb3V0ZVJlcXVlc3QSCgoCaWQYASABKAkSEQoEbmFtZRgCIAEoCUgAiAEBEhgKC2Rlc2NyaXB0aW9uGAMgASgJSAGIAQESJwoJd2F5cG9pbnRzGAQgASgLMhQucm91dGVzLnYxLldheXBvaW50cxIWCg5pbmNsdWRlX3BvaW50cxgFIAEoCEIHCgVfbmFtZUIOCgxfZGVzY3JpcHRpb24iNgoTVXBkYXRlUm91dGVSZXNwb25zZRIfCgVyb3V0ZRgBIAEoCzIQLnJvdXRlcy52MS5Sb3V0ZSIgChJEZWxldGVSb3V0ZVJlcXVlc3QSCgoCaWQYASABKAkiFQoTRGVsZXRlUm91dGVSZXNwb25zZSJfChlDaGVja1RyYWNrQ292ZXJhZ2VSZXF1ZXN0Eg0KA2dweBgBIAEoCUgAEhUKC2FjdGl2aXR5X2lkGAIgASgJSAASEgoIcm91dGVfaWQYAyABKAlIAEIICgZzb3VyY2UiNgoaQ2hlY2tUcmFja0NvdmVyYWdlUmVzcG9uc2USGAoQY292ZXJlZF9mcmFjdGlvbhgBIAEoASL1AQoXR2V0Um91dGVGb3JlY2FzdFJlcXVlc3QSEgoIcm91dGVfaWQYASABKAlIABINCgNncHgYAiABKAlIABIfCgRwYXRoGAMgASgLMg8ucm91dGVzLnYxLlBhdGhIABIuCgpzdGFydF90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIRCglzcGVlZF9rbWgYBSABKAESHQoVY2xpbWJfbWV0ZXJzX3Blcl9ob3VyGAYgASgBEhgKEGludGVydmFsX21pbnV0ZXMYByABKAUSEAoIc2tpX3RvdXIYCCABKAhCCAoGc291cmNlIiYKBFBhdGgSHgoGcG9pbnRzGAEgAygLMg4uZ2VvLnYxLkxhdExuZyLyBAoNRm9yZWNhc3RQb2ludBIqCgRraW5kGAEgASgOMhwucm91dGVzLnYxLkZvcmVjYXN0UG9pbnRLaW5kEigKBHRpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhcKD2Rpc3RhbmNlX21ldGVycxgDIAEoARIgCghsb2NhdGlvbhgEIAEoCzIOLmdlby52MS5MYXRMbmcSGAoQZWxldmF0aW9uX21ldGVycxgFIAEoARIbChN0ZW1wZXJhdHVyZV9jZWxzaXVzGAYgASgBEiQKHGFwcGFyZW50X3RlbXBlcmF0dXJlX2NlbHNpdXMYByABKAESKQohcHJlY2lwaXRhdGlvbl9wcm9iYWJpbGl0eV9wZXJjZW50GAggASgFEhgKEHByZWNpcGl0YXRpb25fbW0YCSABKAESEwoLc25vd2ZhbGxfY20YCiABKAESFgoOd2luZF9zcGVlZF9rbWgYCyABKAESFgoOd2luZF9ndXN0c19rbWgYDCABKAESHgoWd2luZF9kaXJlY3Rpb25fZGVncmVlcxgNIAEoBRIbChNjbG91ZF9jb3Zlcl9wZXJjZW50GA4gASgFEh0KFWZyZWV6aW5nX2xldmVsX21ldGVycxgPIAEoARIQCgh1dl9pbmRleBgQIAEoARIOCgZpc19kYXkYESABKAgSFAoMd2VhdGhlcl9jb2RlGBIgASgFEhsKE3dlYXRoZXJfZGVzY3JpcHRpb24YEyABKAkSFQoNc25vd19kZXB0aF9jbRgUIAEoARIhChlzbm93ZmFsbF9wYXN0XzcyX2hvdXJzX2NtGBUgASgBIuYCChhHZXRSb3V0ZUZvcmVjYXN0UmVzcG9uc2USKAoGcG9pbnRzGAEgAygLMhgucm91dGVzLnYxLkZvcmVjYXN0UG9pbnQSLwoLZmluaXNoX3RpbWUYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhgKEGR1cmF0aW9uX3NlY29uZHMYAyABKAUSFwoPZGlzdGFuY2VfbWV0ZXJzGAQgASgBEh0KFWVsZXZhdGlvbl9nYWluX21ldGVycxgFIAEoARIQCgh3YXJuaW5ncxgGIAMoCRIjCgRwYXRoGAcgAygLMhUucm91dGVzLnYxLlJvdXRlUG9pbnQSNQoSYXZhbGFuY2hlX2ZvcmVjYXN0GAggASgLMhkuZ2VvLnYxLkF2YWxhbmNoZUZvcmVjYXN0Ei8KD3RvdXJpbmdfdmVyZGljdBgJIAEoCzIWLmdlby52MS5Ub3VyaW5nVmVyZGljdCqlAQoOUm91dGluZ1Byb2ZpbGUSHwobUk9VVElOR19QUk9GSUxFX1VOU1BFQ0lGSUVEEAASGQoVUk9VVElOR19QUk9GSUxFX1RSQUlMEAESHAoYUk9VVElOR19QUk9GSUxFX1NIT1JURVNUEAISHAoYUk9VVElOR19QUk9GSUxFX1NUUkFJR0hUEAMSGwoXUk9VVElOR19QUk9GSUxFX0hFQVRNQVAQBCpqCg9UcmFja0NvbnZlcnNpb24SIAocVFJBQ0tfQ09OVkVSU0lPTl9VTlNQRUNJRklFRBAAEhoKFlRSQUNLX0NPTlZFUlNJT05fRVhBQ1QQARIZChVUUkFDS19DT05WRVJTSU9OX1NOQVAQAip4CgtSb3V0ZVNvdXJjZRIcChhST1VURV9TT1VSQ0VfVU5TUEVDSUZJRUQQABIaChZST1VURV9TT1VSQ0VfV0FZUE9JTlRTEAESFAoQUk9VVEVfU09VUkNFX0dQWBACEhkKFVJPVVRFX1NPVVJDRV9BQ1RJVklUWRADKs4BChBSb3V0ZVdhcm5pbmdLaW5kEiIKHlJPVVRFX1dBUk5JTkdfS0lORF9VTlNQRUNJRklFRBAAEicKI1JPVVRFX1dBUk5JTkdfS0lORF9SRVBFQVRFRF9TRUNUSU9OEAESJwojUk9VVEVfV0FSTklOR19LSU5EX09GRl9NQVBfV0FZUE9JTlQQAhIiCh5ST1VURV9XQVJOSU5HX0tJTkRfTE9OR19ERVRPVVIQAxIgChxST1VURV9XQVJOSU5HX0tJTkRfV1JPTkdfV0FZEAQqvQEKEUZvcmVjYXN0UG9pbnRLaW5kEiMKH0ZPUkVDQVNUX1BPSU5UX0tJTkRfVU5TUEVDSUZJRUQQABIdChlGT1JFQ0FTVF9QT0lOVF9LSU5EX1NUQVJUEAESIAocRk9SRUNBU1RfUE9JTlRfS0lORF9JTlRFUlZBTBACEiIKHkZPUkVDQVNUX1BPSU5UX0tJTkRfSElHSF9QT0lOVBADEh4KGkZPUkVDQVNUX1BPSU5UX0tJTkRfRklOSVNIEAQyngUKDFJvdXRlU2VydmljZRJPCgxQcmV2aWV3Um91dGUSHi5yb3V0ZXMudjEuUHJldmlld1JvdXRlUmVxdWVzdBofLnJvdXRlcy52MS5QcmV2aWV3Um91dGVSZXNwb25zZRJMCgtDcmVhdGVSb3V0ZRIdLnJvdXRlcy52MS5DcmVhdGVSb3V0ZVJlcXVlc3QaHi5yb3V0ZXMudjEuQ3JlYXRlUm91dGVSZXNwb25zZRJDCghHZXRSb3V0ZRIaLnJvdXRlcy52MS5HZXRSb3V0ZVJlcXVlc3QaGy5yb3V0ZXMudjEuR2V0Um91dGVSZXNwb25zZRJJCgpMaXN0Um91dGVzEhwucm91dGVzLnYxLkxpc3RSb3V0ZXNSZXF1ZXN0Gh0ucm91dGVzLnYxLkxpc3RSb3V0ZXNSZXNwb25zZRJMCgtVcGRhdGVSb3V0ZRIdLnJvdXRlcy52MS5VcGRhdGVSb3V0ZVJlcXVlc3QaHi5yb3V0ZXMudjEuVXBkYXRlUm91dGVSZXNwb25zZRJMCgtEZWxldGVSb3V0ZRIdLnJvdXRlcy52MS5EZWxldGVSb3V0ZVJlcXVlc3QaHi5yb3V0ZXMudjEuRGVsZXRlUm91dGVSZXNwb25zZRJmChJDaGVja1RyYWNrQ292ZXJhZ2USJC5yb3V0ZXMudjEuQ2hlY2tUcmFja0NvdmVyYWdlUmVxdWVzdBolLnJvdXRlcy52MS5DaGVja1RyYWNrQ292ZXJhZ2VSZXNwb25zZSIDkAIBElsKEEdldFJvdXRlRm9yZWNhc3QSIi5yb3V0ZXMudjEuR2V0Um91dGVGb3JlY2FzdFJlcXVlc3QaIy5yb3V0ZXMudjEuR2V0Um91dGVGb3JlY2FzdFJlc3BvbnNlQqQBCg1jb20ucm91dGVzLnYxQgtSb3V0ZXNQcm90b1ABWkFnaXRodWIuY29tL2JzLXRvb2xzL3RyYWlscnVubi5pbmcvaW50ZXJuYWwvZ2VuL3JvdXRlcy92MTtyb3V0ZXN2MaICA1JYWKoCCVJvdXRlcy5WMcoCCVJvdXRlc1xWMeICFVJvdXRlc1xWMVxHUEJNZXRhZGF0YeoCClJvdXRlczo6VjFiBnByb3RvMw", [file_geo_v1_geo, file_google_protobuf_timestamp, file_mcp_v1_options]);
+  fileDesc("ChZyb3V0ZXMvdjEvcm91dGVzLnByb3RvEglyb3V0ZXMudjEiWQoKUm91dGVQb2ludBILCgNsYXQYASABKAESCwoDbG5nGAIgASgBEhgKEGVsZXZhdGlvbl9tZXRlcnMYAyABKAESFwoPZGlzdGFuY2VfbWV0ZXJzGAQgASgBIlsKDFRlcnJhaW5TaGFyZRIgCgd0ZXJyYWluGAEgASgOMg8uZ2VvLnYxLlRlcnJhaW4SFwoPZGlzdGFuY2VfbWV0ZXJzGAIgASgBEhAKCGZyYWN0aW9uGAMgASgBIlgKDUNvdmVyRGlzdGFuY2USHAoFY292ZXIYASABKA4yDS5nZW8udjEuQ292ZXISFwoPZGlzdGFuY2VfbWV0ZXJzGAIgASgBEhAKCGZyYWN0aW9uGAMgASgBInoKDENvdmVyU2VjdGlvbhIdChVzdGFydF9kaXN0YW5jZV9tZXRlcnMYASABKAESGwoTZW5kX2Rpc3RhbmNlX21ldGVycxgCIAEoARIcCgVjb3ZlchgDIAEoDjINLmdlby52MS5Db3ZlchIQCghjdXRfeWVhchgEIAEoBSL6AgoKUm91dGVTdGF0cxIXCg9kaXN0YW5jZV9tZXRlcnMYASABKAESHQoVZWxldmF0aW9uX2dhaW5fbWV0ZXJzGAIgASgBEh0KFWVsZXZhdGlvbl9sb3NzX21ldGVycxgDIAEoARIcChRtaW5fZWxldmF0aW9uX21ldGVycxgEIAEoARIcChRtYXhfZWxldmF0aW9uX21ldGVycxgFIAEoARIfChdtYXhfY2xpbWJfZ3JhZGVfcGVyY2VudBgGIAEoARIhChltYXhfZGVzY2VudF9ncmFkZV9wZXJjZW50GAcgASgBEigKB3RlcnJhaW4YCCADKAsyFy5yb3V0ZXMudjEuVGVycmFpblNoYXJlEiUKGHJlcGVhdGVkX2Rpc3RhbmNlX21ldGVycxgJIAEoAUgAiAEBEicKBWNvdmVyGAogAygLMhgucm91dGVzLnYxLkNvdmVyRGlzdGFuY2VCGwoZX3JlcGVhdGVkX2Rpc3RhbmNlX21ldGVycyL8BAoFUm91dGUSEgoCaWQYASABKAlCBqqfGQIIARIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEioKB3Byb2ZpbGUYBCABKA4yGS5yb3V0ZXMudjEuUm91dGluZ1Byb2ZpbGUSIQoJd2F5cG9pbnRzGAUgAygLMg4uZ2VvLnYxLkxhdExuZxI3CgxsZWdfcHJvZmlsZXMYCyADKA4yGS5yb3V0ZXMudjEuUm91dGluZ1Byb2ZpbGVCBqqfGQIIARItCgZwb2ludHMYBiADKAsyFS5yb3V0ZXMudjEuUm91dGVQb2ludEIGqp8ZAggBEiwKBXN0YXRzGAcgASgLMhUucm91dGVzLnYxLlJvdXRlU3RhdHNCBqqfGQIIARIuCgZzb3VyY2UYCCABKA4yFi5yb3V0ZXMudjEuUm91dGVTb3VyY2VCBqqfGQIIARI3CgtjcmVhdGVfdGltZRgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBqqfGQIIARI3Cgt1cGRhdGVfdGltZRgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCBqqfGQIIARIxCgh3YXJuaW5ncxgMIAMoCzIXLnJvdXRlcy52MS5Sb3V0ZVdhcm5pbmdCBqqfGQIIARIqChphdm9pZF9tYWpvcl9yb2FkX2Nyb3NzaW5ncxgNIAEoCEIGqp8ZAggBEjcKDmNvdmVyX3NlY3Rpb25zGA4gAygLMhcucm91dGVzLnYxLkNvdmVyU2VjdGlvbkIGqp8ZAggBEh0KDXByZWZlcl9mb3Jlc3QYDyABKAhCBqqfGQIIASLOAgoMUm91dGVXYXJuaW5nEikKBGtpbmQYASABKA4yGy5yb3V0ZXMudjEuUm91dGVXYXJuaW5nS2luZBIPCgdtZXNzYWdlGAIgASgJEh0KFXN0YXJ0X2Rpc3RhbmNlX21ldGVycxgDIAEoARIbChNlbmRfZGlzdGFuY2VfbWV0ZXJzGAQgASgBEhsKDndheXBvaW50X2luZGV4GAUgASgFSACIAQESKgodZWFybGllcl9zdGFydF9kaXN0YW5jZV9tZXRlcnMYBiABKAFIAYgBARIoChtlYXJsaWVyX2VuZF9kaXN0YW5jZV9tZXRlcnMYByABKAFIAogBAUIRCg9fd2F5cG9pbnRfaW5kZXhCIAoeX2VhcmxpZXJfc3RhcnRfZGlzdGFuY2VfbWV0ZXJzQh4KHF9lYXJsaWVyX2VuZF9kaXN0YW5jZV9tZXRlcnMi+gEKE1ByZXZpZXdSb3V0ZVJlcXVlc3QSIQoJd2F5cG9pbnRzGAEgAygLMg4uZ2VvLnYxLkxhdExuZxIqCgdwcm9maWxlGAIgASgOMhkucm91dGVzLnYxLlJvdXRpbmdQcm9maWxlEhYKDmluY2x1ZGVfcG9pbnRzGAMgASgIEi8KDGxlZ19wcm9maWxlcxgEIAMoDjIZLnJvdXRlcy52MS5Sb3V0aW5nUHJvZmlsZRIQCghyb3V0ZV9pZBgFIAEoCRIiChphdm9pZF9tYWpvcl9yb2FkX2Nyb3NzaW5ncxgGIAEoCBIVCg1wcmVmZXJfZm9yZXN0GAcgASgIIjcKFFByZXZpZXdSb3V0ZVJlc3BvbnNlEh8KBXJvdXRlGAEgASgLMhAucm91dGVzLnYxLlJvdXRlIsYBCglXYXlwb2ludHMSIQoJd2F5cG9pbnRzGAEgAygLMg4uZ2VvLnYxLkxhdExuZxIqCgdwcm9maWxlGAIgASgOMhkucm91dGVzLnYxLlJvdXRpbmdQcm9maWxlEi8KDGxlZ19wcm9maWxlcxgDIAMoDjIZLnJvdXRlcy52MS5Sb3V0aW5nUHJvZmlsZRIiChphdm9pZF9tYWpvcl9yb2FkX2Nyb3NzaW5ncxgEIAEoCBIVCg1wcmVmZXJfZm9yZXN0GAUgASgIIogCChJDcmVhdGVSb3V0ZVJlcXVlc3QSDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRIpCgl3YXlwb2ludHMYAyABKAsyFC5yb3V0ZXMudjEuV2F5cG9pbnRzSAASDQoDZ3B4GAQgASgJSAASFQoLYWN0aXZpdHlfaWQYBSABKAlIABISCghyb3V0ZV9pZBgIIAEoCUgAEhgKDnN0cmF2YV9zZWdtZW50GAkgASgJSAASFgoOaW5jbHVkZV9wb2ludHMYBiABKAgSLgoKY29udmVyc2lvbhgHIAEoDjIaLnJvdXRlcy52MS5UcmFja0NvbnZlcnNpb25CCAoGc291cmNlIk8KE0NyZWF0ZVJvdXRlUmVzcG9uc2USHwoFcm91dGUYASABKAsyEC5yb3V0ZXMudjEuUm91dGUSFwoHd2FybmluZxgCIAEoCUIGqp8ZAggBIjUKD0dldFJvdXRlUmVxdWVzdBIKCgJpZBgBIAEoCRIWCg5pbmNsdWRlX3BvaW50cxgCIAEoCCIzChBHZXRSb3V0ZVJlc3BvbnNlEh8KBXJvdXRlGAEgASgLMhAucm91dGVzLnYxLlJvdXRlIhMKEUxpc3RSb3V0ZXNSZXF1ZXN0IjYKEkxpc3RSb3V0ZXNSZXNwb25zZRIgCgZyb3V0ZXMYASADKAsyEC5yb3V0ZXMudjEuUm91dGUipwEKElVwZGF0ZVJvdXRlUmVxdWVzdBIKCgJpZBgBIAEoCRIRCgRuYW1lGAIgASgJSACIAQESGAoLZGVzY3JpcHRpb24YAyABKAlIAYgBARInCgl3YXlwb2ludHMYBCABKAsyFC5yb3V0ZXMudjEuV2F5cG9pbnRzEhYKDmluY2x1ZGVfcG9pbnRzGAUgASgIQgcKBV9uYW1lQg4KDF9kZXNjcmlwdGlvbiI2ChNVcGRhdGVSb3V0ZVJlc3BvbnNlEh8KBXJvdXRlGAEgASgLMhAucm91dGVzLnYxLlJvdXRlIiAKEkRlbGV0ZVJvdXRlUmVxdWVzdBIKCgJpZBgBIAEoCSIVChNEZWxldGVSb3V0ZVJlc3BvbnNlIl8KGUNoZWNrVHJhY2tDb3ZlcmFnZVJlcXVlc3QSDQoDZ3B4GAEgASgJSAASFQoLYWN0aXZpdHlfaWQYAiABKAlIABISCghyb3V0ZV9pZBgDIAEoCUgAQggKBnNvdXJjZSI2ChpDaGVja1RyYWNrQ292ZXJhZ2VSZXNwb25zZRIYChBjb3ZlcmVkX2ZyYWN0aW9uGAEgASgBIvUBChdHZXRSb3V0ZUZvcmVjYXN0UmVxdWVzdBISCghyb3V0ZV9pZBgBIAEoCUgAEg0KA2dweBgCIAEoCUgAEh8KBHBhdGgYAyABKAsyDy5yb3V0ZXMudjEuUGF0aEgAEi4KCnN0YXJ0X3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXNwZWVkX2ttaBgFIAEoARIdChVjbGltYl9tZXRlcnNfcGVyX2hvdXIYBiABKAESGAoQaW50ZXJ2YWxfbWludXRlcxgHIAEoBRIQCghza2lfdG91chgIIAEoCEIICgZzb3VyY2UiJgoEUGF0aBIeCgZwb2ludHMYASADKAsyDi5nZW8udjEuTGF0TG5nIvIECg1Gb3JlY2FzdFBvaW50EioKBGtpbmQYASABKA4yHC5yb3V0ZXMudjEuRm9yZWNhc3RQb2ludEtpbmQSKAoEdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFwoPZGlzdGFuY2VfbWV0ZXJzGAMgASgBEiAKCGxvY2F0aW9uGAQgASgLMg4uZ2VvLnYxLkxhdExuZxIYChBlbGV2YXRpb25fbWV0ZXJzGAUgASgBEhsKE3RlbXBlcmF0dXJlX2NlbHNpdXMYBiABKAESJAocYXBwYXJlbnRfdGVtcGVyYXR1cmVfY2Vsc2l1cxgHIAEoARIpCiFwcmVjaXBpdGF0aW9uX3Byb2JhYmlsaXR5X3BlcmNlbnQYCCABKAUSGAoQcHJlY2lwaXRhdGlvbl9tbRgJIAEoARITCgtzbm93ZmFsbF9jbRgKIAEoARIWCg53aW5kX3NwZWVkX2ttaBgLIAEoARIWCg53aW5kX2d1c3RzX2ttaBgMIAEoARIeChZ3aW5kX2RpcmVjdGlvbl9kZWdyZWVzGA0gASgFEhsKE2Nsb3VkX2NvdmVyX3BlcmNlbnQYDiABKAUSHQoVZnJlZXppbmdfbGV2ZWxfbWV0ZXJzGA8gASgBEhAKCHV2X2luZGV4GBAgASgBEg4KBmlzX2RheRgRIAEoCBIUCgx3ZWF0aGVyX2NvZGUYEiABKAUSGwoTd2VhdGhlcl9kZXNjcmlwdGlvbhgTIAEoCRIVCg1zbm93X2RlcHRoX2NtGBQgASgBEiEKGXNub3dmYWxsX3Bhc3RfNzJfaG91cnNfY20YFSABKAEi5gIKGEdldFJvdXRlRm9yZWNhc3RSZXNwb25zZRIoCgZwb2ludHMYASADKAsyGC5yb3V0ZXMudjEuRm9yZWNhc3RQb2ludBIvCgtmaW5pc2hfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQZHVyYXRpb25fc2Vjb25kcxgDIAEoBRIXCg9kaXN0YW5jZV9tZXRlcnMYBCABKAESHQoVZWxldmF0aW9uX2dhaW5fbWV0ZXJzGAUgASgBEhAKCHdhcm5pbmdzGAYgAygJEiMKBHBhdGgYByADKAsyFS5yb3V0ZXMudjEuUm91dGVQb2ludBI1ChJhdmFsYW5jaGVfZm9yZWNhc3QYCCABKAsyGS5nZW8udjEuQXZhbGFuY2hlRm9yZWNhc3QSLwoPdG91cmluZ192ZXJkaWN0GAkgASgLMhYuZ2VvLnYxLlRvdXJpbmdWZXJkaWN0KqUBCg5Sb3V0aW5nUHJvZmlsZRIfChtST1VUSU5HX1BST0ZJTEVfVU5TUEVDSUZJRUQQABIZChVST1VUSU5HX1BST0ZJTEVfVFJBSUwQARIcChhST1VUSU5HX1BST0ZJTEVfU0hPUlRFU1QQAhIcChhST1VUSU5HX1BST0ZJTEVfU1RSQUlHSFQQAxIbChdST1VUSU5HX1BST0ZJTEVfSEVBVE1BUBAEKmoKD1RyYWNrQ29udmVyc2lvbhIgChxUUkFDS19DT05WRVJTSU9OX1VOU1BFQ0lGSUVEEAASGgoWVFJBQ0tfQ09OVkVSU0lPTl9FWEFDVBABEhkKFVRSQUNLX0NPTlZFUlNJT05fU05BUBACKngKC1JvdXRlU291cmNlEhwKGFJPVVRFX1NPVVJDRV9VTlNQRUNJRklFRBAAEhoKFlJPVVRFX1NPVVJDRV9XQVlQT0lOVFMQARIUChBST1VURV9TT1VSQ0VfR1BYEAISGQoVUk9VVEVfU09VUkNFX0FDVElWSVRZEAMqzgEKEFJvdXRlV2FybmluZ0tpbmQSIgoeUk9VVEVfV0FSTklOR19LSU5EX1VOU1BFQ0lGSUVEEAASJwojUk9VVEVfV0FSTklOR19LSU5EX1JFUEVBVEVEX1NFQ1RJT04QARInCiNST1VURV9XQVJOSU5HX0tJTkRfT0ZGX01BUF9XQVlQT0lOVBACEiIKHlJPVVRFX1dBUk5JTkdfS0lORF9MT05HX0RFVE9VUhADEiAKHFJPVVRFX1dBUk5JTkdfS0lORF9XUk9OR19XQVkQBCq9AQoRRm9yZWNhc3RQb2ludEtpbmQSIwofRk9SRUNBU1RfUE9JTlRfS0lORF9VTlNQRUNJRklFRBAAEh0KGUZPUkVDQVNUX1BPSU5UX0tJTkRfU1RBUlQQARIgChxGT1JFQ0FTVF9QT0lOVF9LSU5EX0lOVEVSVkFMEAISIgoeRk9SRUNBU1RfUE9JTlRfS0lORF9ISUdIX1BPSU5UEAMSHgoaRk9SRUNBU1RfUE9JTlRfS0lORF9GSU5JU0gQBDKeBQoMUm91dGVTZXJ2aWNlEk8KDFByZXZpZXdSb3V0ZRIeLnJvdXRlcy52MS5QcmV2aWV3Um91dGVSZXF1ZXN0Gh8ucm91dGVzLnYxLlByZXZpZXdSb3V0ZVJlc3BvbnNlEkwKC0NyZWF0ZVJvdXRlEh0ucm91dGVzLnYxLkNyZWF0ZVJvdXRlUmVxdWVzdBoeLnJvdXRlcy52MS5DcmVhdGVSb3V0ZVJlc3BvbnNlEkMKCEdldFJvdXRlEhoucm91dGVzLnYxLkdldFJvdXRlUmVxdWVzdBobLnJvdXRlcy52MS5HZXRSb3V0ZVJlc3BvbnNlEkkKCkxpc3RSb3V0ZXMSHC5yb3V0ZXMudjEuTGlzdFJvdXRlc1JlcXVlc3QaHS5yb3V0ZXMudjEuTGlzdFJvdXRlc1Jlc3BvbnNlEkwKC1VwZGF0ZVJvdXRlEh0ucm91dGVzLnYxLlVwZGF0ZVJvdXRlUmVxdWVzdBoeLnJvdXRlcy52MS5VcGRhdGVSb3V0ZVJlc3BvbnNlEkwKC0RlbGV0ZVJvdXRlEh0ucm91dGVzLnYxLkRlbGV0ZVJvdXRlUmVxdWVzdBoeLnJvdXRlcy52MS5EZWxldGVSb3V0ZVJlc3BvbnNlEmYKEkNoZWNrVHJhY2tDb3ZlcmFnZRIkLnJvdXRlcy52MS5DaGVja1RyYWNrQ292ZXJhZ2VSZXF1ZXN0GiUucm91dGVzLnYxLkNoZWNrVHJhY2tDb3ZlcmFnZVJlc3BvbnNlIgOQAgESWwoQR2V0Um91dGVGb3JlY2FzdBIiLnJvdXRlcy52MS5HZXRSb3V0ZUZvcmVjYXN0UmVxdWVzdBojLnJvdXRlcy52MS5HZXRSb3V0ZUZvcmVjYXN0UmVzcG9uc2VCpAEKDWNvbS5yb3V0ZXMudjFCC1JvdXRlc1Byb3RvUAFaQWdpdGh1Yi5jb20vYnMtdG9vbHMvdHJhaWxydW5uLmluZy9pbnRlcm5hbC9nZW4vcm91dGVzL3YxO3JvdXRlc3YxogIDUlhYqgIJUm91dGVzLlYxygIJUm91dGVzXFYx4gIVUm91dGVzXFYxXEdQQk1ldGFkYXRh6gIKUm91dGVzOjpWMWIGcHJvdG8z", [file_geo_v1_geo, file_google_protobuf_timestamp, file_mcp_v1_options]);
 
 /**
  * A point along a route path.
@@ -95,6 +95,83 @@ export const TerrainShareSchema: GenMessage<TerrainShare> = /*@__PURE__*/
   messageDesc(file_routes_v1_routes, 1);
 
 /**
+ * The distance covered on a single land cover.
+ *
+ * @generated from message routes.v1.CoverDistance
+ */
+export type CoverDistance = Message<"routes.v1.CoverDistance"> & {
+  /**
+   * The cover. UNSPECIFIED where it isn't known.
+   *
+   * @generated from field: geo.v1.Cover cover = 1;
+   */
+  cover: Cover;
+
+  /**
+   * The distance in meters.
+   *
+   * @generated from field: double distance_meters = 2;
+   */
+  distanceMeters: number;
+
+  /**
+   * The fraction of the total route distance, between 0 and 1.
+   *
+   * @generated from field: double fraction = 3;
+   */
+  fraction: number;
+};
+
+/**
+ * Describes the message routes.v1.CoverDistance.
+ * Use `create(CoverDistanceSchema)` to create a new message.
+ */
+export const CoverDistanceSchema: GenMessage<CoverDistance> = /*@__PURE__*/
+  messageDesc(file_routes_v1_routes, 2);
+
+/**
+ * A section of a route on a single land cover.
+ *
+ * @generated from message routes.v1.CoverSection
+ */
+export type CoverSection = Message<"routes.v1.CoverSection"> & {
+  /**
+   * Where the section starts and ends, in meters from the start of the
+   * route.
+   *
+   * @generated from field: double start_distance_meters = 1;
+   */
+  startDistanceMeters: number;
+
+  /**
+   * @generated from field: double end_distance_meters = 2;
+   */
+  endDistanceMeters: number;
+
+  /**
+   * The cover. UNSPECIFIED where it isn't known.
+   *
+   * @generated from field: geo.v1.Cover cover = 3;
+   */
+  cover: Cover;
+
+  /**
+   * For CLEARCUT, the year the area was logged or the forest was lost, if
+   * known, so how recent the cut is can be judged. 0 if not.
+   *
+   * @generated from field: int32 cut_year = 4;
+   */
+  cutYear: number;
+};
+
+/**
+ * Describes the message routes.v1.CoverSection.
+ * Use `create(CoverSectionSchema)` to create a new message.
+ */
+export const CoverSectionSchema: GenMessage<CoverSection> = /*@__PURE__*/
+  messageDesc(file_routes_v1_routes, 3);
+
+/**
  * Statistics computed from a route's path.
  *
  * @generated from message routes.v1.RouteStats
@@ -168,6 +245,16 @@ export type RouteStats = Message<"routes.v1.RouteStats"> & {
    * @generated from field: optional double repeated_distance_meters = 9;
    */
   repeatedDistanceMeters?: number | undefined;
+
+  /**
+   * Distance by land cover: how much of the route is in forest, in recent
+   * clear cuts or on open ground, see geo.v1.Cover. The fractions add up to
+   * 1, with UNSPECIFIED for the distance whose cover isn't known. Empty in
+   * ListRoutes for routes saved before cover was computed.
+   *
+   * @generated from field: repeated routes.v1.CoverDistance cover = 10;
+   */
+  cover: CoverDistance[];
 };
 
 /**
@@ -175,7 +262,7 @@ export type RouteStats = Message<"routes.v1.RouteStats"> & {
  * Use `create(RouteStatsSchema)` to create a new message.
  */
 export const RouteStatsSchema: GenMessage<RouteStats> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 2);
+  messageDesc(file_routes_v1_routes, 4);
 
 /**
  * A route between waypoints.
@@ -283,6 +370,24 @@ export type Route = Message<"routes.v1.Route"> & {
    * @generated from field: bool avoid_major_road_crossings = 13;
    */
   avoidMajorRoadCrossings: boolean;
+
+  /**
+   * Where along the route each land cover is, in order, from start to
+   * finish, see RouteStats.cover. Sections shorter than about 50 m are
+   * merged into those around them. Unlike the path, they're set without
+   * include_points, as a route has a few dozen at most. Not set by
+   * ListRoutes.
+   *
+   * @generated from field: repeated routes.v1.CoverSection cover_sections = 14;
+   */
+  coverSections: CoverSection[];
+
+  /**
+   * Whether routed legs prefer forest, see Waypoints.prefer_forest.
+   *
+   * @generated from field: bool prefer_forest = 15;
+   */
+  preferForest: boolean;
 };
 
 /**
@@ -290,7 +395,7 @@ export type Route = Message<"routes.v1.Route"> & {
  * Use `create(RouteSchema)` to create a new message.
  */
 export const RouteSchema: GenMessage<Route> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 3);
+  messageDesc(file_routes_v1_routes, 5);
 
 /**
  * Something to check about a route.
@@ -355,7 +460,7 @@ export type RouteWarning = Message<"routes.v1.RouteWarning"> & {
  * Use `create(RouteWarningSchema)` to create a new message.
  */
 export const RouteWarningSchema: GenMessage<RouteWarning> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 4);
+  messageDesc(file_routes_v1_routes, 6);
 
 /**
  * @generated from message routes.v1.PreviewRouteRequest
@@ -413,6 +518,13 @@ export type PreviewRouteRequest = Message<"routes.v1.PreviewRouteRequest"> & {
    * @generated from field: bool avoid_major_road_crossings = 6;
    */
   avoidMajorRoadCrossings: boolean;
+
+  /**
+   * Route legs preferring forest, as in Waypoints.prefer_forest.
+   *
+   * @generated from field: bool prefer_forest = 7;
+   */
+  preferForest: boolean;
 };
 
 /**
@@ -420,7 +532,7 @@ export type PreviewRouteRequest = Message<"routes.v1.PreviewRouteRequest"> & {
  * Use `create(PreviewRouteRequestSchema)` to create a new message.
  */
 export const PreviewRouteRequestSchema: GenMessage<PreviewRouteRequest> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 5);
+  messageDesc(file_routes_v1_routes, 7);
 
 /**
  * @generated from message routes.v1.PreviewRouteResponse
@@ -439,7 +551,7 @@ export type PreviewRouteResponse = Message<"routes.v1.PreviewRouteResponse"> & {
  * Use `create(PreviewRouteResponseSchema)` to create a new message.
  */
 export const PreviewRouteResponseSchema: GenMessage<PreviewRouteResponse> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 6);
+  messageDesc(file_routes_v1_routes, 8);
 
 /**
  * Waypoints to route between.
@@ -488,6 +600,19 @@ export type Waypoints = Message<"routes.v1.Waypoints"> & {
    * @generated from field: bool avoid_major_road_crossings = 4;
    */
   avoidMajorRoadCrossings: boolean;
+
+  /**
+   * Prefer forest: trails through forest cost less, and those through
+   * recent clear cuts and open ground cost more, so routed legs stay in the
+   * trees where they reasonably can, taking a detour of up to about a
+   * third longer. Use it when the runner wants to run in the woods, for
+   * shade on hot days or shelter from wind and rain. Cover is only known in
+   * regions whose map data was imported since cover was added; see
+   * RouteStats.cover and Route.cover_sections for the result.
+   *
+   * @generated from field: bool prefer_forest = 5;
+   */
+  preferForest: boolean;
 };
 
 /**
@@ -495,7 +620,7 @@ export type Waypoints = Message<"routes.v1.Waypoints"> & {
  * Use `create(WaypointsSchema)` to create a new message.
  */
 export const WaypointsSchema: GenMessage<Waypoints> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 7);
+  messageDesc(file_routes_v1_routes, 9);
 
 /**
  * @generated from message routes.v1.CreateRouteRequest
@@ -590,7 +715,7 @@ export type CreateRouteRequest = Message<"routes.v1.CreateRouteRequest"> & {
  * Use `create(CreateRouteRequestSchema)` to create a new message.
  */
 export const CreateRouteRequestSchema: GenMessage<CreateRouteRequest> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 8);
+  messageDesc(file_routes_v1_routes, 10);
 
 /**
  * @generated from message routes.v1.CreateRouteResponse
@@ -618,7 +743,7 @@ export type CreateRouteResponse = Message<"routes.v1.CreateRouteResponse"> & {
  * Use `create(CreateRouteResponseSchema)` to create a new message.
  */
 export const CreateRouteResponseSchema: GenMessage<CreateRouteResponse> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 9);
+  messageDesc(file_routes_v1_routes, 11);
 
 /**
  * @generated from message routes.v1.GetRouteRequest
@@ -645,7 +770,7 @@ export type GetRouteRequest = Message<"routes.v1.GetRouteRequest"> & {
  * Use `create(GetRouteRequestSchema)` to create a new message.
  */
 export const GetRouteRequestSchema: GenMessage<GetRouteRequest> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 10);
+  messageDesc(file_routes_v1_routes, 12);
 
 /**
  * @generated from message routes.v1.GetRouteResponse
@@ -664,7 +789,7 @@ export type GetRouteResponse = Message<"routes.v1.GetRouteResponse"> & {
  * Use `create(GetRouteResponseSchema)` to create a new message.
  */
 export const GetRouteResponseSchema: GenMessage<GetRouteResponse> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 11);
+  messageDesc(file_routes_v1_routes, 13);
 
 /**
  * @generated from message routes.v1.ListRoutesRequest
@@ -677,7 +802,7 @@ export type ListRoutesRequest = Message<"routes.v1.ListRoutesRequest"> & {
  * Use `create(ListRoutesRequestSchema)` to create a new message.
  */
 export const ListRoutesRequestSchema: GenMessage<ListRoutesRequest> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 12);
+  messageDesc(file_routes_v1_routes, 14);
 
 /**
  * @generated from message routes.v1.ListRoutesResponse
@@ -696,7 +821,7 @@ export type ListRoutesResponse = Message<"routes.v1.ListRoutesResponse"> & {
  * Use `create(ListRoutesResponseSchema)` to create a new message.
  */
 export const ListRoutesResponseSchema: GenMessage<ListRoutesResponse> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 13);
+  messageDesc(file_routes_v1_routes, 15);
 
 /**
  * @generated from message routes.v1.UpdateRouteRequest
@@ -744,7 +869,7 @@ export type UpdateRouteRequest = Message<"routes.v1.UpdateRouteRequest"> & {
  * Use `create(UpdateRouteRequestSchema)` to create a new message.
  */
 export const UpdateRouteRequestSchema: GenMessage<UpdateRouteRequest> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 14);
+  messageDesc(file_routes_v1_routes, 16);
 
 /**
  * @generated from message routes.v1.UpdateRouteResponse
@@ -763,7 +888,7 @@ export type UpdateRouteResponse = Message<"routes.v1.UpdateRouteResponse"> & {
  * Use `create(UpdateRouteResponseSchema)` to create a new message.
  */
 export const UpdateRouteResponseSchema: GenMessage<UpdateRouteResponse> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 15);
+  messageDesc(file_routes_v1_routes, 17);
 
 /**
  * @generated from message routes.v1.DeleteRouteRequest
@@ -782,7 +907,7 @@ export type DeleteRouteRequest = Message<"routes.v1.DeleteRouteRequest"> & {
  * Use `create(DeleteRouteRequestSchema)` to create a new message.
  */
 export const DeleteRouteRequestSchema: GenMessage<DeleteRouteRequest> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 16);
+  messageDesc(file_routes_v1_routes, 18);
 
 /**
  * @generated from message routes.v1.DeleteRouteResponse
@@ -795,7 +920,7 @@ export type DeleteRouteResponse = Message<"routes.v1.DeleteRouteResponse"> & {
  * Use `create(DeleteRouteResponseSchema)` to create a new message.
  */
 export const DeleteRouteResponseSchema: GenMessage<DeleteRouteResponse> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 17);
+  messageDesc(file_routes_v1_routes, 19);
 
 /**
  * @generated from message routes.v1.CheckTrackCoverageRequest
@@ -839,7 +964,7 @@ export type CheckTrackCoverageRequest = Message<"routes.v1.CheckTrackCoverageReq
  * Use `create(CheckTrackCoverageRequestSchema)` to create a new message.
  */
 export const CheckTrackCoverageRequestSchema: GenMessage<CheckTrackCoverageRequest> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 18);
+  messageDesc(file_routes_v1_routes, 20);
 
 /**
  * @generated from message routes.v1.CheckTrackCoverageResponse
@@ -859,7 +984,7 @@ export type CheckTrackCoverageResponse = Message<"routes.v1.CheckTrackCoverageRe
  * Use `create(CheckTrackCoverageResponseSchema)` to create a new message.
  */
 export const CheckTrackCoverageResponseSchema: GenMessage<CheckTrackCoverageResponse> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 19);
+  messageDesc(file_routes_v1_routes, 21);
 
 /**
  * @generated from message routes.v1.GetRouteForecastRequest
@@ -944,7 +1069,7 @@ export type GetRouteForecastRequest = Message<"routes.v1.GetRouteForecastRequest
  * Use `create(GetRouteForecastRequestSchema)` to create a new message.
  */
 export const GetRouteForecastRequestSchema: GenMessage<GetRouteForecastRequest> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 20);
+  messageDesc(file_routes_v1_routes, 22);
 
 /**
  * A path as a list of coordinates.
@@ -965,7 +1090,7 @@ export type Path = Message<"routes.v1.Path"> & {
  * Use `create(PathSchema)` to create a new message.
  */
 export const PathSchema: GenMessage<Path> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 21);
+  messageDesc(file_routes_v1_routes, 23);
 
 /**
  * The weather forecast at a point along the route at the time the runner is
@@ -1132,7 +1257,7 @@ export type ForecastPoint = Message<"routes.v1.ForecastPoint"> & {
  * Use `create(ForecastPointSchema)` to create a new message.
  */
 export const ForecastPointSchema: GenMessage<ForecastPoint> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 22);
+  messageDesc(file_routes_v1_routes, 24);
 
 /**
  * @generated from message routes.v1.GetRouteForecastResponse
@@ -1216,7 +1341,7 @@ export type GetRouteForecastResponse = Message<"routes.v1.GetRouteForecastRespon
  * Use `create(GetRouteForecastResponseSchema)` to create a new message.
  */
 export const GetRouteForecastResponseSchema: GenMessage<GetRouteForecastResponse> = /*@__PURE__*/
-  messageDesc(file_routes_v1_routes, 23);
+  messageDesc(file_routes_v1_routes, 25);
 
 /**
  * RoutingProfile controls how a leg between two waypoints is computed.

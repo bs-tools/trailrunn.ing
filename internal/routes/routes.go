@@ -64,6 +64,8 @@ type Leg struct {
 	ToOffMapMeters   float64 `json:"to_off_map_meters,omitempty"`
 	// Whether the leg was routed avoiding crossing major roads at grade.
 	AvoidCrossings bool `json:"avoid_crossings,omitempty"`
+	// Whether the leg was routed preferring forest.
+	PreferForest bool `json:"prefer_forest,omitempty"`
 	// The sections along one way trails, in order. Nil for legs routed
 	// before they were recorded.
 	OneWays []OneWaySection `json:"one_ways,omitempty"`
@@ -96,6 +98,7 @@ func (l Leg) Reversed() Leg {
 	reversed := Leg{
 		From: l.To, To: l.From, Profile: l.Profile, Points: make([][3]float64, n),
 		AvoidCrossings:   l.AvoidCrossings,
+		PreferForest:     l.PreferForest,
 		FromOffMapMeters: l.ToOffMapMeters, ToOffMapMeters: l.FromOffMapMeters,
 	}
 	for i, p := range l.Points {
@@ -154,8 +157,11 @@ type Route struct {
 	// Whether routed legs avoid crossing major roads at grade. Each leg
 	// stores whether it was routed avoiding them.
 	AvoidMajorRoadCrossings bool
-	Source                  Source
-	Waypoints               []LatLng
+	// Whether routed legs prefer forest. Each leg stores whether it was
+	// routed so.
+	PreferForest bool
+	Source       Source
+	Waypoints    []LatLng
 	// The legs between waypoints. Not set when listing routes.
 	Legs       []Leg
 	Stats      geo.TrackStats
@@ -212,6 +218,7 @@ func (r *Repository) CreateRoute(ctx context.Context, route *Route) (*Route, err
 		Description:             route.Description,
 		Profile:                 gen.RoutingProfile(route.Profile),
 		AvoidMajorRoadCrossings: route.AvoidMajorRoadCrossings,
+		PreferForest:            route.PreferForest,
 		Source:                  gen.RouteSource(route.Source),
 		Waypoints:               waypoints,
 		Legs:                    legs,
@@ -220,7 +227,7 @@ func (r *Repository) CreateRoute(ctx context.Context, route *Route) (*Route, err
 	if err != nil {
 		return nil, fmt.Errorf("failed to create route: %w", err)
 	}
-	return routeFromDB(dbRoute.ID, dbRoute.UserID, dbRoute.Name, dbRoute.Description, dbRoute.Profile, dbRoute.AvoidMajorRoadCrossings,
+	return routeFromDB(dbRoute.ID, dbRoute.UserID, dbRoute.Name, dbRoute.Description, dbRoute.Profile, dbRoute.AvoidMajorRoadCrossings, dbRoute.PreferForest,
 		dbRoute.Source, dbRoute.Waypoints, dbRoute.Legs, dbRoute.Stats, dbRoute.CreateTime, dbRoute.UpdateTime)
 }
 
@@ -233,7 +240,7 @@ func (r *Repository) GetRoute(ctx context.Context, userID, routeID pgtype.UUID) 
 		}
 		return nil, fmt.Errorf("failed to get route: %w", err)
 	}
-	return routeFromDB(dbRoute.ID, dbRoute.UserID, dbRoute.Name, dbRoute.Description, dbRoute.Profile, dbRoute.AvoidMajorRoadCrossings,
+	return routeFromDB(dbRoute.ID, dbRoute.UserID, dbRoute.Name, dbRoute.Description, dbRoute.Profile, dbRoute.AvoidMajorRoadCrossings, dbRoute.PreferForest,
 		dbRoute.Source, dbRoute.Waypoints, dbRoute.Legs, dbRoute.Stats, dbRoute.CreateTime, dbRoute.UpdateTime)
 }
 
@@ -246,7 +253,7 @@ func (r *Repository) ListRoutes(ctx context.Context, userID pgtype.UUID) ([]*Rou
 	}
 	routes := make([]*Route, 0, len(rows))
 	for _, row := range rows {
-		route, err := routeFromDB(row.ID, row.UserID, row.Name, row.Description, row.Profile, row.AvoidMajorRoadCrossings,
+		route, err := routeFromDB(row.ID, row.UserID, row.Name, row.Description, row.Profile, row.AvoidMajorRoadCrossings, row.PreferForest,
 			row.Source, row.Waypoints, nil, row.Stats, row.CreateTime, row.UpdateTime)
 		if err != nil {
 			return nil, err
@@ -269,6 +276,7 @@ func (r *Repository) UpdateRoute(ctx context.Context, route *Route) (*Route, err
 		Description:             route.Description,
 		Profile:                 gen.RoutingProfile(route.Profile),
 		AvoidMajorRoadCrossings: route.AvoidMajorRoadCrossings,
+		PreferForest:            route.PreferForest,
 		Waypoints:               waypoints,
 		Legs:                    legs,
 		Stats:                   stats,
@@ -279,8 +287,49 @@ func (r *Repository) UpdateRoute(ctx context.Context, route *Route) (*Route, err
 		}
 		return nil, fmt.Errorf("failed to update route: %w", err)
 	}
-	return routeFromDB(dbRoute.ID, dbRoute.UserID, dbRoute.Name, dbRoute.Description, dbRoute.Profile, dbRoute.AvoidMajorRoadCrossings,
+	return routeFromDB(dbRoute.ID, dbRoute.UserID, dbRoute.Name, dbRoute.Description, dbRoute.Profile, dbRoute.AvoidMajorRoadCrossings, dbRoute.PreferForest,
 		dbRoute.Source, dbRoute.Waypoints, dbRoute.Legs, dbRoute.Stats, dbRoute.CreateTime, dbRoute.UpdateTime)
+}
+
+// ListRoutesAfter lists up to limit routes of every user, including their
+// legs, with IDs after the given one, in the order of their IDs, for jobs
+// that go through all routes a page at a time. A zero ID starts from the
+// first.
+func (r *Repository) ListRoutesAfter(ctx context.Context, after pgtype.UUID, limit int) ([]*Route, error) {
+	if !after.Valid {
+		after = pgtype.UUID{Valid: true}
+	}
+	rows, err := r.q.ListRoutesAfter(ctx, &gen.ListRoutesAfterParams{ID: after, Limit: int32(limit)})
+	if err != nil {
+		return nil, fmt.Errorf("failed to list routes: %w", err)
+	}
+	routes := make([]*Route, 0, len(rows))
+	for _, row := range rows {
+		route, err := routeFromDB(row.ID, row.UserID, row.Name, row.Description, row.Profile, row.AvoidMajorRoadCrossings, row.PreferForest,
+			row.Source, row.Waypoints, row.Legs, row.Stats, row.CreateTime, row.UpdateTime)
+		if err != nil {
+			return nil, err
+		}
+		routes = append(routes, route)
+	}
+	return routes, nil
+}
+
+// UpdateStats replaces a route's statistics, leaving its update time, as
+// the route itself is unchanged.
+func (r *Repository) UpdateStats(ctx context.Context, route *Route) error {
+	stats, err := json.Marshal(route.Stats)
+	if err != nil {
+		return fmt.Errorf("failed to marshal stats: %w", err)
+	}
+	n, err := r.q.UpdateRouteStats(ctx, &gen.UpdateRouteStatsParams{ID: route.ID, Stats: stats})
+	if err != nil {
+		return fmt.Errorf("failed to update the route's stats: %w", err)
+	}
+	if n == 0 {
+		return store.ErrNotFound
+	}
+	return nil
 }
 
 // DeleteRoute deletes one of the user's routes.
@@ -315,7 +364,7 @@ func routeFromDB(
 	id, userID pgtype.UUID,
 	name, description string,
 	profile gen.RoutingProfile,
-	avoidCrossings bool,
+	avoidCrossings, preferForest bool,
 	source gen.RouteSource,
 	waypoints, legs, stats []byte,
 	createTime, updateTime pgtype.Timestamptz,
@@ -327,6 +376,7 @@ func routeFromDB(
 		Description:             description,
 		Profile:                 Profile(profile),
 		AvoidMajorRoadCrossings: avoidCrossings,
+		PreferForest:            preferForest,
 		Source:                  Source(source),
 		CreateTime:              createTime.Time,
 		UpdateTime:              updateTime.Time,

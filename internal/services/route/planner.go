@@ -50,6 +50,9 @@ type Router interface {
 	// TrackTerrains returns the terrain of each segment of each track, from
 	// the mapped paths it follows, unknown where it follows none.
 	TrackTerrains(ctx context.Context, tracks [][]geo.Point) ([][]geo.Terrain, error)
+	// CoverSections returns the land cover along each path, in sections of
+	// a single cover.
+	CoverSections(ctx context.Context, paths [][]geo.Point) ([][]geo.CoverSection, error)
 }
 
 // MapData provides elevation and weather data.
@@ -67,10 +70,9 @@ var errInvalidRoute = errors.New("invalid route")
 // waypoints[i+1]. Existing legs with the same endpoints are reused, unless
 // they were routed with a different profile, and so are legs recently
 // routed for the user. Legs are also reused in the opposite direction, e.g.
-// for the way back of an out and back route. avoidCrossings routes legs
-// avoiding crossing major roads at grade, and only reuses legs routed the
-// same way.
-func (s *Service) buildLegs(ctx context.Context, userID pgtype.UUID, waypoints []routes.LatLng, profiles []routes.Profile, avoidCrossings bool, existing []routes.Leg) ([]routes.Leg, error) {
+// for the way back of an out and back route. Legs are routed with the
+// route's options, and only legs routed with the same options are reused.
+func (s *Service) buildLegs(ctx context.Context, userID pgtype.UUID, waypoints []routes.LatLng, profiles []routes.Profile, options legOptions, existing []routes.Leg) ([]routes.Leg, error) {
 	if len(waypoints) < 2 {
 		return nil, fmt.Errorf("%w: at least 2 waypoints are required", errInvalidRoute)
 	}
@@ -94,12 +96,12 @@ func (s *Service) buildLegs(ctx context.Context, userID pgtype.UUID, waypoints [
 	var heatmapEnds []geo.Point
 	for i := range legs {
 		from, to, profile := waypoints[i], waypoints[i+1], profiles[i]
-		avoid := avoids(profile, avoidCrossings)
-		if leg, ok := findLeg(existing, from, to, profile, avoid); ok {
+		opts := options.forProfile(profile)
+		if leg, ok := findLeg(existing, from, to, profile, opts); ok {
 			legs[i] = leg
 			continue
 		}
-		if leg, ok := s.legs.get(userID, from, to, profile, avoid); ok {
+		if leg, ok := s.legs.get(userID, from, to, profile, opts); ok {
 			legs[i] = leg
 			continue
 		}
@@ -130,7 +132,7 @@ func (s *Service) buildLegs(ctx context.Context, userID pgtype.UUID, waypoints [
 	for _, i := range toRoute {
 		from, to, profile := waypoints[i], waypoints[i+1], profiles[i]
 		g.Go(func() error {
-			leg, err := s.routeLeg(ctx, heat, from, to, profile, avoids(profile, avoidCrossings))
+			leg, err := s.routeLeg(ctx, heat, from, to, profile, options.forProfile(profile))
 			if err != nil {
 				return fmt.Errorf("could not compute the leg from waypoint %d to %d: %w", i+1, i+2, err)
 			}
@@ -167,20 +169,35 @@ func findRepeat(toRoute []int, waypoints []routes.LatLng, profiles []routes.Prof
 	return 0, false
 }
 
-// avoids reports whether a leg with a profile is routed avoiding crossing
-// major roads at grade, when the route avoids them: straight legs don't
-// follow the map, so they can't.
-func avoids(profile routes.Profile, avoidCrossings bool) bool {
-	return avoidCrossings && profile != routes.ProfileStraight
+// legOptions are the options legs are routed with, besides the profile.
+type legOptions struct {
+	// Avoid crossing major roads at grade.
+	AvoidCrossings bool
+	// Prefer forest over clear cuts and open ground.
+	PreferForest bool
+}
+
+// forProfile returns the options a leg with a profile is routed with:
+// straight legs don't follow the map, so they have none.
+func (o legOptions) forProfile(profile routes.Profile) legOptions {
+	if profile == routes.ProfileStraight {
+		return legOptions{}
+	}
+	return o
+}
+
+// legOptionsOf returns the options a leg was routed with.
+func legOptionsOf(leg routes.Leg) legOptions {
+	return legOptions{AvoidCrossings: leg.AvoidCrossings, PreferForest: leg.PreferForest}
 }
 
 // findLeg returns the existing leg between two waypoints routed with a
-// profile, and avoiding crossings or not, in either direction.
-func findLeg(existing []routes.Leg, from, to routes.LatLng, profile routes.Profile, avoidCrossings bool) (routes.Leg, bool) {
+// profile and options, in either direction.
+func findLeg(existing []routes.Leg, from, to routes.LatLng, profile routes.Profile, opts legOptions) (routes.Leg, bool) {
 	for _, leg := range existing {
 		// Imported legs have no profile and are kept until their endpoints
 		// move.
-		if leg.Profile != "" && (leg.Profile != profile || leg.AvoidCrossings != avoidCrossings) {
+		if leg.Profile != "" && (leg.Profile != profile || legOptionsOf(leg) != opts) {
 			continue
 		}
 		if leg.From == from && leg.To == to {
@@ -193,10 +210,9 @@ func findLeg(existing []routes.Leg, from, to routes.LatLng, profile routes.Profi
 	return routes.Leg{}, false
 }
 
-// routeLeg computes a leg with a profile, avoiding crossing major roads at
-// grade if avoidCrossings is set. heat is the user's heatmap, used by the
-// heatmap profile.
-func (s *Service) routeLeg(ctx context.Context, heat *heatmap, from, to routes.LatLng, profile routes.Profile, avoidCrossings bool) (routes.Leg, error) {
+// routeLeg computes a leg with a profile and options. heat is the user's
+// heatmap, used by the heatmap profile.
+func (s *Service) routeLeg(ctx context.Context, heat *heatmap, from, to routes.LatLng, profile routes.Profile, opts legOptions) (routes.Leg, error) {
 	fromPoint := geo.Point{Lat: from.Lat, Lng: from.Lng}
 	toPoint := geo.Point{Lat: to.Lat, Lng: to.Lng}
 	var path *routing.Path
@@ -209,13 +225,20 @@ func (s *Service) routeLeg(ctx context.Context, heat *heatmap, from, to routes.L
 		}
 		return routes.NewLeg(from, to, profile, points, nil), nil
 	case routes.ProfileTrail:
-		path, err = s.router.Route(ctx, routing.Request{From: fromPoint, To: toPoint, Profile: routing.ProfileTrail, AvoidMajorRoadCrossings: avoidCrossings})
+		path, err = s.router.Route(ctx, routing.Request{
+			From: fromPoint, To: toPoint, Profile: routing.ProfileTrail,
+			AvoidMajorRoadCrossings: opts.AvoidCrossings, PreferForest: opts.PreferForest,
+		})
 	case routes.ProfileShortest:
-		path, err = s.router.Route(ctx, routing.Request{From: fromPoint, To: toPoint, Profile: routing.ProfileShortest, AvoidMajorRoadCrossings: avoidCrossings})
+		path, err = s.router.Route(ctx, routing.Request{
+			From: fromPoint, To: toPoint, Profile: routing.ProfileShortest,
+			AvoidMajorRoadCrossings: opts.AvoidCrossings, PreferForest: opts.PreferForest,
+		})
 	case routes.ProfileHeatmap:
 		// Prefer the paths of the user's activities near the leg, if any.
 		path, err = s.router.Route(ctx, routing.Request{
-			From: fromPoint, To: toPoint, Profile: routing.ProfileTrail, Prefer: heat.near(fromPoint, toPoint), AvoidMajorRoadCrossings: avoidCrossings,
+			From: fromPoint, To: toPoint, Profile: routing.ProfileTrail, Prefer: heat.near(fromPoint, toPoint),
+			AvoidMajorRoadCrossings: opts.AvoidCrossings, PreferForest: opts.PreferForest,
 		})
 	default:
 		return routes.Leg{}, fmt.Errorf("%w: unknown profile %q", errInvalidRoute, profile)
@@ -229,7 +252,7 @@ func (s *Service) routeLeg(ctx context.Context, heat *heatmap, from, to routes.L
 		return routes.Leg{}, err
 	}
 	leg := legFromPath(from, to, profile, path)
-	leg.AvoidCrossings = avoidCrossings
+	leg.AvoidCrossings, leg.PreferForest = opts.AvoidCrossings, opts.PreferForest
 	return leg, nil
 }
 
@@ -323,8 +346,21 @@ func (s *Service) matchTerrains(ctx context.Context, legs []routes.Leg) {
 	}
 }
 
-// computeStats computes the statistics of a route's path.
-func computeStats(route *routes.Route) {
+// computeStats computes the statistics of a route's path, with the land
+// cover along it. If the cover can't be looked up, the stats have none, as
+// the route is still right without it.
+func (s *Service) computeStats(ctx context.Context, route *routes.Route) {
 	points, terrains := route.Path()
 	route.Stats = geo.ComputeStats(points, terrains)
+	if len(points) == 0 {
+		return
+	}
+	sections, err := s.router.CoverSections(ctx, [][]geo.Point{points})
+	if err != nil {
+		if ctx.Err() == nil {
+			s.report.Report(ctx, "Failed to look up the land cover of a route", err)
+		}
+		return
+	}
+	route.Stats.CoverSections = sections[0]
 }

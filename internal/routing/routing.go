@@ -101,8 +101,9 @@ const trailCost = `length_meters * (case highway
 // and backward with a profile. preferTolerance is how close in degrees an
 // edge must be to the preferred paths saved by savePreferred to count as on
 // them, or 0 without preferred paths. avoidCrossings adds the cost of
-// crossing major roads at grade.
-func costs(profile Profile, preferTolerance float64, avoidCrossings bool) (cost, reverseCost string) {
+// crossing major roads at grade, and preferForest scales edges by their land
+// cover, see coverCostFactor.
+func costs(profile Profile, preferTolerance float64, avoidCrossings, preferForest bool) (cost, reverseCost string) {
 	if profile == ProfileShortest {
 		cost, reverseCost = "length_meters", "length_meters"
 	} else {
@@ -131,6 +132,10 @@ func costs(profile Profile, preferTolerance float64, avoidCrossings bool) (cost,
 			near(0.5), near(0.25), near(0.75), preferCostFactor)
 		cost, reverseCost = cost+" * "+factor, reverseCost+" * "+factor
 	}
+	if preferForest {
+		factor := coverCostFactor()
+		cost, reverseCost = cost+" * "+factor, reverseCost+" * "+factor
+	}
 	if avoidCrossings {
 		// Added after the preferred paths' factor, so a crossing on a path
 		// the user has run before costs as much as any other.
@@ -151,6 +156,10 @@ type Request struct {
 	// like a detour of crossingCostMeters, so paths take underpasses,
 	// bridges and quieter roads where they can.
 	AvoidMajorRoadCrossings bool
+	// PreferForest makes edges in forest cost less, and those in clear cuts
+	// and on open ground more, so paths stay in the trees where they
+	// reasonably can.
+	PreferForest bool
 }
 
 // Path is a routed path.
@@ -297,7 +306,7 @@ func (r *Router) route(ctx context.Context, req Request) (*Path, error) {
 			return nil, err
 		}
 	}
-	cost, reverseCost := costs(req.Profile, preferTolerance, req.AvoidMajorRoadCrossings)
+	cost, reverseCost := costs(req.Profile, preferTolerance, req.AvoidMajorRoadCrossings, req.PreferForest)
 	ends, err := snap(ctx, tx, []geo.Point{req.From, req.To}, cost, reverseCost)
 	if err != nil {
 		return nil, err

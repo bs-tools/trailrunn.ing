@@ -35,7 +35,7 @@ func TestWindWarnings(t *testing.T) {
 		{Lat: 9.99, Lng: 9.99}, {Lat: 9.99, Lng: 10.01}, {Lat: 10.03, Lng: 10.01}, {Lat: 10.03, Lng: 9.99}, {Lat: 9.99, Lng: 9.99},
 	}}
 	bounds := geo.Bounds{MinLat: 9.9, MinLng: 9.9, MaxLat: 10.1, MaxLng: 11.1}
-	if _, err := routing.SaveRegion(ctx, e.db, "forest", bounds, slices.Values([]routing.Edge{trail(1, 10), trail(3, 11)}), nil, []routing.Forest{forest}); err != nil {
+	if _, err := routing.SaveRegion(ctx, e.db, "forest", bounds, slices.Values([]routing.Edge{trail(1, 10), trail(3, 11)}), nil, []routing.Forest{forest}, nil); err != nil {
 		t.Fatalf("SaveRegion: %v", err)
 	}
 

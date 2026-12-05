@@ -34,6 +34,51 @@ type Trail struct {
 	// in the direction it may be run in, once oriented.
 	Points []geo.Point
 	TrailTags
+	// The trail's most common land cover, unknown if no cover is known,
+	// and the fraction of its length in forest. Set by FindTrails only.
+	Cover          geo.Cover
+	ForestFraction float64
+	// The length in meters of each cover, while reading the trail's edges.
+	coverMeters map[geo.Cover]float64
+	length      float64
+}
+
+// addEdgeCover adds the cover of an edge to the trail's. Edges of regions
+// imported before land cover was take the forests mapped on OpenStreetMap.
+func (t *Trail) addEdgeCover(length float64, ec EdgeCover, osmForest bool) {
+	if t.coverMeters == nil {
+		t.coverMeters = map[geo.Cover]float64{}
+	}
+	t.length += length
+	if ec.Cover == geo.CoverUnknown {
+		if osmForest {
+			t.coverMeters[geo.CoverForest] += length
+		}
+		return
+	}
+	t.coverMeters[geo.CoverForest] += length * ec.ForestFraction
+	t.coverMeters[geo.CoverClearcut] += length * ec.ClearcutFraction
+	t.coverMeters[geo.CoverOpen] += length * ec.OpenFraction
+	switch ec.Cover {
+	case geo.CoverForest, geo.CoverClearcut, geo.CoverOpen:
+	default:
+		// The rest of the edge, mostly its main cover.
+		t.coverMeters[ec.Cover] += length * max(0, 1-ec.ForestFraction-ec.ClearcutFraction-ec.OpenFraction)
+	}
+}
+
+// finishCover sets the trail's cover from its edges'.
+func (t *Trail) finishCover() {
+	if t.length > 0 {
+		t.ForestFraction = min(1, t.coverMeters[geo.CoverForest]/t.length)
+	}
+	most := 0.0
+	for c, m := range t.coverMeters {
+		if m > most || m == most && m > 0 && c < t.Cover {
+			t.Cover, most = c, m
+		}
+	}
+	t.coverMeters = nil
 }
 
 // trailTagColumns are the columns of the trail tags of routing_edges, in
@@ -102,7 +147,7 @@ func (f *Finder) FindTrails(ctx context.Context, center geo.Point, radius float6
 		limit $6
 	)
 	select e.way_id, e.source, e.target, ST_AsEncodedPolyline(e.geom), e.name, e.highway, e.surface, e.sac_scale, e.terrain,
-		`+trailTagColumns+`
+		`+trailTagColumns+`, e.length_meters, e.cover, e.forest_fraction, e.clearcut_fraction, e.open_fraction, e.forest
 	from routing_edges e join near n on e.way_id = n.way_id and e.region_id = n.region_id
 	where e.highway in `+trailHighwaysSQL+`
 	order by n.distance, e.way_id, e.id`, append(searchArea(center, radius), limit)...)
@@ -116,7 +161,11 @@ func (f *Finder) FindTrails(ctx context.Context, center geo.Point, radius float6
 		var t Trail
 		var source, target int64
 		var polyline, terrain string
+		var length, forestFraction, clearcutFraction, openFraction float32
+		var cover string
+		var osmForest bool
 		dest := append([]any{&t.WayID, &source, &target, &polyline, &t.Name, &t.Highway, &t.Surface, &t.SacScale, &terrain}, trailTagDest(&t.TrailTags)...)
+		dest = append(dest, &length, &cover, &forestFraction, &clearcutFraction, &openFraction, &osmForest)
 		if err := rows.Scan(dest...); err != nil {
 			return nil, fmt.Errorf("failed to find trails: %w", err)
 		}
@@ -133,6 +182,10 @@ func (f *Finder) FindTrails(ctx context.Context, center geo.Point, radius float6
 			t.Points = points
 			trails = append(trails, t)
 		}
+		trails[len(trails)-1].addEdgeCover(float64(length), EdgeCover{
+			Cover: geo.Cover(cover), ForestFraction: float64(forestFraction),
+			ClearcutFraction: float64(clearcutFraction), OpenFraction: float64(openFraction),
+		}, osmForest)
 		lastTarget = target
 	}
 	if err := rows.Err(); err != nil {
@@ -143,6 +196,7 @@ func (f *Finder) FindTrails(ctx context.Context, center geo.Point, radius float6
 	}
 	for i := range trails {
 		trails[i].orient()
+		trails[i].finishCover()
 	}
 	return trails, nil
 }

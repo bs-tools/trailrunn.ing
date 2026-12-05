@@ -1,4 +1,4 @@
-import { Terrain } from "gen/geo/v1/geo_pb";
+import { Cover, Terrain } from "gen/geo/v1/geo_pb";
 import type { Workout } from "gen/plans/v1/plans_pb";
 import { CrossTrainingSport, WorkoutType } from "gen/plans/v1/plans_pb";
 import { ContingencyScenario, RuleStatus } from "gen/races/v1/race_plans_pb";
@@ -124,6 +124,32 @@ export const terrainStyle = (terrain: Terrain): TerrainStyle => {
     }
   }
   return { color: "#cbd5e1", label: "Unknown", terrain };
+};
+
+export interface CoverStyle {
+  cover: Cover;
+  label: string;
+  // A hex color, used in charts.
+  color: string;
+}
+
+export const COVER_STYLES: CoverStyle[] = [
+  { color: "#166534", cover: Cover.FOREST, label: "Forest" },
+  { color: "#b45309", cover: Cover.CLEARCUT, label: "Clear cut" },
+  { color: "#a3e635", cover: Cover.OPEN, label: "Open" },
+  { color: "#64748b", cover: Cover.BUILT_UP, label: "Built up" },
+  { color: "#e0f2fe", cover: Cover.SNOW_ICE, label: "Snow and ice" },
+  { color: "#3b82f6", cover: Cover.WATER, label: "Water" },
+  { color: "#cbd5e1", cover: Cover.UNSPECIFIED, label: "Unknown" },
+];
+
+export const coverStyle = (cover: Cover): CoverStyle => {
+  for (const style of COVER_STYLES) {
+    if (style.cover === cover) {
+      return style;
+    }
+  }
+  return { color: "#cbd5e1", cover, label: "Unknown" };
 };
 
 export interface PriorityOption {

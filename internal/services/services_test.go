@@ -426,6 +426,8 @@ type fakeRouter struct {
 	mu         sync.Mutex
 	routeCalls int
 	prefer     [][]geo.Point
+	// Whether the last leg routed preferred forest.
+	preferForest bool
 }
 
 // offMapLat is the latitude of points the fake router finds no mapped path
@@ -454,6 +456,7 @@ func (f *fakeRouter) Route(_ context.Context, req routing.Request) (*routing.Pat
 	f.mu.Lock()
 	f.routeCalls++
 	f.prefer = req.Prefer
+	f.preferForest = req.PreferForest
 	f.mu.Unlock()
 	if req.From.Lat > 80 {
 		return nil, fmt.Errorf("%w: there is no mapped path near the point", routing.ErrNotRoutable)
@@ -503,6 +506,22 @@ func (f *fakeRouter) TrackTerrains(_ context.Context, tracks [][]geo.Point) ([][
 		}
 	}
 	return terrains, nil
+}
+
+// CoverSections finds every path in forest from end to end.
+func (f *fakeRouter) CoverSections(_ context.Context, paths [][]geo.Point) ([][]geo.CoverSection, error) {
+	sections := make([][]geo.CoverSection, len(paths))
+	for i, path := range paths {
+		dists := geo.CumulativeDistances(path)
+		sections[i] = []geo.CoverSection{{EndMeters: dists[len(dists)-1], Cover: geo.CoverForest}}
+	}
+	return sections, nil
+}
+
+func (f *fakeRouter) lastPreferForest() bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.preferForest
 }
 
 func (f *fakeRouter) routeCallCount() int {

@@ -140,6 +140,29 @@ message TerrainShare {
   double fraction = 3;
 }
 
+// The distance covered on a single land cover.
+message CoverDistance {
+  // The cover. UNSPECIFIED where it isn't known.
+  geo.v1.Cover cover = 1;
+  // The distance in meters.
+  double distance_meters = 2;
+  // The fraction of the total route distance, between 0 and 1.
+  double fraction = 3;
+}
+
+// A section of a route on a single land cover.
+message CoverSection {
+  // Where the section starts and ends, in meters from the start of the
+  // route.
+  double start_distance_meters = 1;
+  double end_distance_meters = 2;
+  // The cover. UNSPECIFIED where it isn't known.
+  geo.v1.Cover cover = 3;
+  // For CLEARCUT, the year the area was logged or the forest was lost, if
+  // known, so how recent the cut is can be judged. 0 if not.
+  int32 cut_year = 4;
+}
+
 // Statistics computed from a route's path.
 message RouteStats {
   // Total distance in meters.
@@ -166,6 +189,11 @@ message RouteStats {
   // within about 15 m of each other count as the same. Unset in ListRoutes
   // for routes saved before it was computed.
   optional double repeated_distance_meters = 9;
+  // Distance by land cover: how much of the route is in forest, in recent
+  // clear cuts or on open ground, see geo.v1.Cover. The fractions add up to
+  // 1, with UNSPECIFIED for the distance whose cover isn't known. Empty in
+  // ListRoutes for routes saved before cover was computed.
+  repeated CoverDistance cover = 10;
 }
 
 // A route between waypoints.
@@ -206,6 +234,14 @@ message Route {
   // Whether routed legs avoid crossing major roads at grade, see
   // Waypoints.avoid_major_road_crossings.
   bool avoid_major_road_crossings = 13 [(mcp.v1.field).output_only = true];
+  // Where along the route each land cover is, in order, from start to
+  // finish, see RouteStats.cover. Sections shorter than about 50 m are
+  // merged into those around them. Unlike the path, they're set without
+  // include_points, as a route has a few dozen at most. Not set by
+  // ListRoutes.
+  repeated CoverSection cover_sections = 14 [(mcp.v1.field).output_only = true];
+  // Whether routed legs prefer forest, see Waypoints.prefer_forest.
+  bool prefer_forest = 15 [(mcp.v1.field).output_only = true];
 }
 
 // Something to check about a route.
@@ -277,6 +313,8 @@ message PreviewRouteRequest {
   // Route legs avoiding crossing major roads at grade, as in
   // Waypoints.avoid_major_road_crossings.
   bool avoid_major_road_crossings = 6;
+  // Route legs preferring forest, as in Waypoints.prefer_forest.
+  bool prefer_forest = 7;
 }
 
 message PreviewRouteResponse {
@@ -308,6 +346,14 @@ message Waypoints {
   // whose map data was imported since this option was added; elsewhere,
   // routes don't change until the map data is imported again.
   bool avoid_major_road_crossings = 4;
+  // Prefer forest: trails through forest cost less, and those through
+  // recent clear cuts and open ground cost more, so routed legs stay in the
+  // trees where they reasonably can, taking a detour of up to about a
+  // third longer. Use it when the runner wants to run in the woods, for
+  // shade on hot days or shelter from wind and rain. Cover is only known in
+  // regions whose map data was imported since cover was added; see
+  // RouteStats.cover and Route.cover_sections for the result.
+  bool prefer_forest = 5;
 }
 
 message CreateRouteRequest {

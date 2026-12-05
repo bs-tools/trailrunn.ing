@@ -191,6 +191,36 @@ message Trail {
   // may be overgrown, eroded or closed for restoration. Routing slightly
   // prefers other trails.
   bool informal = 18;
+  // The fraction of the trail's length in forest, from 0 to 1. Prefer
+  // trails with a high fraction for runs in the woods, which are shaded and
+  // sheltered from wind and rain.
+  double forest_fraction = 19;
+  // The trail's most common land cover. See Cover for where it comes from.
+  Cover cover = 20;
+}
+
+// Cover is what covers the ground: forest, a recent clear cut or open
+// ground. It's classified from ESA WorldCover 2021 (10 m), Hansen et al.'s
+// Global Forest Change (forest loss by year, 30 m) and, in British Columbia,
+// DataBC's harvested areas (cut blocks), in the regions whose map data was
+// imported since cover was added. Elsewhere, forest comes from the forests
+// mapped on OpenStreetMap, and the rest is UNSPECIFIED.
+enum Cover {
+  COVER_UNSPECIFIED = 0;
+  // Tree cover: forest or woods.
+  COVER_FOREST = 1;
+  // Recently logged: a cut block or forest loss within the last 20 years.
+  // Younger cuts are open and exposed, and older ones regrow into dense
+  // young forest; trails through them are often rerouted or closed.
+  COVER_CLEARCUT = 2;
+  // Open ground: grassland, shrubland, bare rock, alpine or wetland.
+  COVER_OPEN = 3;
+  // Built-up: towns, roads and buildings.
+  COVER_BUILT_UP = 4;
+  // Snow and ice, like glaciers.
+  COVER_SNOW_ICE = 5;
+  // Water.
+  COVER_WATER = 6;
 }
 
 // Terrain is a coarse classification of the surface underfoot.

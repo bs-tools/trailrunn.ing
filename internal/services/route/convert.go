@@ -2,6 +2,7 @@ package route
 
 import (
 	"fmt"
+	"math"
 
 	geov1 "github.com/bs-tools/trailrunn.ing/internal/gen/geo/v1"
 	routesv1 "github.com/bs-tools/trailrunn.ing/internal/gen/routes/v1"
@@ -104,6 +105,46 @@ func TerrainFromProto(t geov1.Terrain) geo.Terrain {
 	}
 }
 
+// CoverToProto converts a land cover to its API representation.
+func CoverToProto(c geo.Cover) geov1.Cover {
+	switch c {
+	case geo.CoverForest:
+		return geov1.Cover_COVER_FOREST
+	case geo.CoverClearcut:
+		return geov1.Cover_COVER_CLEARCUT
+	case geo.CoverOpen:
+		return geov1.Cover_COVER_OPEN
+	case geo.CoverBuiltUp:
+		return geov1.Cover_COVER_BUILT_UP
+	case geo.CoverSnowIce:
+		return geov1.Cover_COVER_SNOW_ICE
+	case geo.CoverWater:
+		return geov1.Cover_COVER_WATER
+	default:
+		return geov1.Cover_COVER_UNSPECIFIED
+	}
+}
+
+// coverOrder is the order cover distances are listed in.
+var coverOrder = []geo.Cover{
+	geo.CoverForest, geo.CoverClearcut, geo.CoverOpen, geo.CoverBuiltUp, geo.CoverSnowIce, geo.CoverWater, geo.CoverUnknown,
+}
+
+// coverSectionsToProto converts cover sections to their API
+// representation.
+func coverSectionsToProto(sections []geo.CoverSection) []*routesv1.CoverSection {
+	result := make([]*routesv1.CoverSection, len(sections))
+	for i, s := range sections {
+		result[i] = routesv1.CoverSection_builder{
+			StartDistanceMeters: math.Round(s.StartMeters*10) / 10,
+			EndDistanceMeters:   math.Round(s.EndMeters*10) / 10,
+			Cover:               CoverToProto(s.Cover),
+			CutYear:             int32(s.CutYear),
+		}.Build()
+	}
+	return result
+}
+
 // terrainOrder is the order terrain shares are listed in.
 var terrainOrder = []geo.Terrain{geo.TerrainPaved, geo.TerrainGravel, geo.TerrainTrail, geo.TerrainTechnical, geo.TerrainUnknown}
 
@@ -125,7 +166,23 @@ func StatsToProto(stats geo.TrackStats) *routesv1.RouteStats {
 			Fraction:       fraction,
 		}.Build())
 	}
+	var cover []*routesv1.CoverDistance
+	if stats.CoverSections != nil {
+		meters := geo.CoverMeters(stats.CoverSections)
+		total := 0.0
+		for _, m := range meters {
+			total += m
+		}
+		for _, c := range coverOrder {
+			if d := meters[c]; d > 0 {
+				cover = append(cover, routesv1.CoverDistance_builder{
+					Cover: CoverToProto(c), DistanceMeters: d, Fraction: d / total,
+				}.Build())
+			}
+		}
+	}
 	return routesv1.RouteStats_builder{
+		Cover:                  cover,
 		DistanceMeters:         stats.DistanceMeters,
 		ElevationGainMeters:    stats.ElevationGainMeters,
 		ElevationLossMeters:    stats.ElevationLossMeters,
@@ -176,6 +233,11 @@ func routeToProto(route *routes.Route, includePoints bool) *routesv1.Route {
 		Source:                  sourceToProto(route.Source),
 		Warnings:                routeWarnings(route),
 		AvoidMajorRoadCrossings: route.AvoidMajorRoadCrossings,
+		PreferForest:            route.PreferForest,
+	}
+	if route.Legs != nil {
+		// Listed routes have no legs, and their sections aren't sent.
+		b.CoverSections = coverSectionsToProto(route.Stats.CoverSections)
 	}
 	if !route.CreateTime.IsZero() {
 		b.CreateTime = timestamppb.New(route.CreateTime)
