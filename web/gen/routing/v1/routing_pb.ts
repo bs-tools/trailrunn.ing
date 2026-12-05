@@ -15,7 +15,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file routing/v1/routing.proto.
  */
 export const file_routing_v1_routing: GenFile = /*@__PURE__*/
-  fileDesc("Chhyb3V0aW5nL3YxL3JvdXRpbmcucHJvdG8SCnJvdXRpbmcudjEiTgoEQXJlYRIiCgpzb3V0aF93ZXN0GAEgASgLMg4uZ2VvLnYxLkxhdExuZxIiCgpub3J0aF9lYXN0GAIgASgLMg4uZ2VvLnYxLkxhdExuZyKPAQoGUmVnaW9uEgwKBG5hbWUYASABKAkSHgoEYXJlYRgCIAEoCzIQLnJvdXRpbmcudjEuQXJlYRISCgplZGdlX2NvdW50GAMgASgFEhIKCnNpemVfYnl0ZXMYBCABKAMSLwoLaW1wb3J0X3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIooCCgZJbXBvcnQSCgoCaWQYASABKAkSDgoGcmVnaW9uGAIgASgJEh4KBGFyZWEYAyABKAsyEC5yb3V0aW5nLnYxLkFyZWESFQoNZXh0cmFjdF9uYW1lcxgEIAMoCRImCgVzdGF0ZRgFIAEoDjIXLnJvdXRpbmcudjEuSW1wb3J0U3RhdGUSDwoHbWVzc2FnZRgGIAEoCRISCgplZGdlX2NvdW50GAcgASgFEi8KC2NyZWF0ZV90aW1lGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtmaW5pc2hfdGltZRgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiEwoRR2V0TWFwRGF0YVJlcXVlc3QiewoSR2V0TWFwRGF0YVJlc3BvbnNlEiMKB3JlZ2lvbnMYASADKAsyEi5yb3V0aW5nLnYxLlJlZ2lvbhIjCgdpbXBvcnRzGAIgAygLMhIucm91dGluZy52MS5JbXBvcnQSGwoTZGF0YWJhc2Vfc2l6ZV9ieXRlcxgDIAEoAyI1ChNGaW5kRXh0cmFjdHNSZXF1ZXN0Eh4KBGFyZWEYASABKAsyEC5yb3V0aW5nLnYxLkFyZWEiLQoURmluZEV4dHJhY3RzUmVzcG9uc2USFQoNZXh0cmFjdF9uYW1lcxgBIAMoCSJEChJTdGFydEltcG9ydFJlcXVlc3QSDgoGcmVnaW9uGAEgASgJEh4KBGFyZWEYAiABKAsyEC5yb3V0aW5nLnYxLkFyZWEiOQoTU3RhcnRJbXBvcnRSZXNwb25zZRIiCgZpbXBvcnQYASABKAsyEi5yb3V0aW5nLnYxLkltcG9ydCIjChNEZWxldGVSZWdpb25SZXF1ZXN0EgwKBG5hbWUYASABKAkiFgoURGVsZXRlUmVnaW9uUmVzcG9uc2UqjgEKC0ltcG9ydFN0YXRlEhwKGElNUE9SVF9TVEFURV9VTlNQRUNJRklFRBAAEhcKE0lNUE9SVF9TVEFURV9RVUVVRUQQARIYChRJTVBPUlRfU1RBVEVfUlVOTklORxACEhUKEUlNUE9SVF9TVEFURV9ET05FEAMSFwoTSU1QT1JUX1NUQVRFX0ZBSUxFRBAEMvMCCg5NYXBEYXRhU2VydmljZRJTCgpHZXRNYXBEYXRhEh0ucm91dGluZy52MS5HZXRNYXBEYXRhUmVxdWVzdBoeLnJvdXRpbmcudjEuR2V0TWFwRGF0YVJlc3BvbnNlIgainxkCCAESWQoMRmluZEV4dHJhY3RzEh8ucm91dGluZy52MS5GaW5kRXh0cmFjdHNSZXF1ZXN0GiAucm91dGluZy52MS5GaW5kRXh0cmFjdHNSZXNwb25zZSIGop8ZAggBElYKC1N0YXJ0SW1wb3J0Eh4ucm91dGluZy52MS5TdGFydEltcG9ydFJlcXVlc3QaHy5yb3V0aW5nLnYxLlN0YXJ0SW1wb3J0UmVzcG9uc2UiBqKfGQIIARJZCgxEZWxldGVSZWdpb24SHy5yb3V0aW5nLnYxLkRlbGV0ZVJlZ2lvblJlcXVlc3QaIC5yb3V0aW5nLnYxLkRlbGV0ZVJlZ2lvblJlc3BvbnNlIgainxkCCAFCrAEKDmNvbS5yb3V0aW5nLnYxQgxSb3V0aW5nUHJvdG9QAVpDZ2l0aHViLmNvbS9icy10b29scy90cmFpbHJ1bm4uaW5nL2ludGVybmFsL2dlbi9yb3V0aW5nL3YxO3JvdXRpbmd2MaICA1JYWKoCClJvdXRpbmcuVjHKAgpSb3V0aW5nXFYx4gIWUm91dGluZ1xWMVxHUEJNZXRhZGF0YeoCC1JvdXRpbmc6OlYxYgZwcm90bzM", [file_geo_v1_geo, file_google_protobuf_timestamp, file_mcp_v1_options]);
+  fileDesc("Chhyb3V0aW5nL3YxL3JvdXRpbmcucHJvdG8SCnJvdXRpbmcudjEiTgoEQXJlYRIiCgpzb3V0aF93ZXN0GAEgASgLMg4uZ2VvLnYxLkxhdExuZxIiCgpub3J0aF9lYXN0GAIgASgLMg4uZ2VvLnYxLkxhdExuZyKPAQoGUmVnaW9uEgwKBG5hbWUYASABKAkSHgoEYXJlYRgCIAEoCzIQLnJvdXRpbmcudjEuQXJlYRISCgplZGdlX2NvdW50GAMgASgFEhIKCnNpemVfYnl0ZXMYBCABKAMSLwoLaW1wb3J0X3RpbWUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIooCCgZJbXBvcnQSCgoCaWQYASABKAkSDgoGcmVnaW9uGAIgASgJEh4KBGFyZWEYAyABKAsyEC5yb3V0aW5nLnYxLkFyZWESFQoNZXh0cmFjdF9uYW1lcxgEIAMoCRImCgVzdGF0ZRgFIAEoDjIXLnJvdXRpbmcudjEuSW1wb3J0U3RhdGUSDwoHbWVzc2FnZRgGIAEoCRISCgplZGdlX2NvdW50GAcgASgFEi8KC2NyZWF0ZV90aW1lGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtmaW5pc2hfdGltZRgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiEwoRR2V0TWFwRGF0YVJlcXVlc3QiewoSR2V0TWFwRGF0YVJlc3BvbnNlEiMKB3JlZ2lvbnMYASADKAsyEi5yb3V0aW5nLnYxLlJlZ2lvbhIjCgdpbXBvcnRzGAIgAygLMhIucm91dGluZy52MS5JbXBvcnQSGwoTZGF0YWJhc2Vfc2l6ZV9ieXRlcxgDIAEoAyI1ChNGaW5kRXh0cmFjdHNSZXF1ZXN0Eh4KBGFyZWEYASABKAsyEC5yb3V0aW5nLnYxLkFyZWEiLQoURmluZEV4dHJhY3RzUmVzcG9uc2USFQoNZXh0cmFjdF9uYW1lcxgBIAMoCSJEChJTdGFydEltcG9ydFJlcXVlc3QSDgoGcmVnaW9uGAEgASgJEh4KBGFyZWEYAiABKAsyEC5yb3V0aW5nLnYxLkFyZWEiOQoTU3RhcnRJbXBvcnRSZXNwb25zZRIiCgZpbXBvcnQYASABKAsyEi5yb3V0aW5nLnYxLkltcG9ydCInChZSZWltcG9ydFJlZ2lvbnNSZXF1ZXN0Eg0KBW5hbWVzGAEgAygJIj4KF1JlaW1wb3J0UmVnaW9uc1Jlc3BvbnNlEiMKB2ltcG9ydHMYASADKAsyEi5yb3V0aW5nLnYxLkltcG9ydCIjChNEZWxldGVSZWdpb25SZXF1ZXN0EgwKBG5hbWUYASABKAkiFgoURGVsZXRlUmVnaW9uUmVzcG9uc2UqjgEKC0ltcG9ydFN0YXRlEhwKGElNUE9SVF9TVEFURV9VTlNQRUNJRklFRBAAEhcKE0lNUE9SVF9TVEFURV9RVUVVRUQQARIYChRJTVBPUlRfU1RBVEVfUlVOTklORxACEhUKEUlNUE9SVF9TVEFURV9ET05FEAMSFwoTSU1QT1JUX1NUQVRFX0ZBSUxFRBAEMtcDCg5NYXBEYXRhU2VydmljZRJTCgpHZXRNYXBEYXRhEh0ucm91dGluZy52MS5HZXRNYXBEYXRhUmVxdWVzdBoeLnJvdXRpbmcudjEuR2V0TWFwRGF0YVJlc3BvbnNlIgainxkCCAESWQoMRmluZEV4dHJhY3RzEh8ucm91dGluZy52MS5GaW5kRXh0cmFjdHNSZXF1ZXN0GiAucm91dGluZy52MS5GaW5kRXh0cmFjdHNSZXNwb25zZSIGop8ZAggBElYKC1N0YXJ0SW1wb3J0Eh4ucm91dGluZy52MS5TdGFydEltcG9ydFJlcXVlc3QaHy5yb3V0aW5nLnYxLlN0YXJ0SW1wb3J0UmVzcG9uc2UiBqKfGQIIARJiCg9SZWltcG9ydFJlZ2lvbnMSIi5yb3V0aW5nLnYxLlJlaW1wb3J0UmVnaW9uc1JlcXVlc3QaIy5yb3V0aW5nLnYxLlJlaW1wb3J0UmVnaW9uc1Jlc3BvbnNlIgainxkCCAESWQoMRGVsZXRlUmVnaW9uEh8ucm91dGluZy52MS5EZWxldGVSZWdpb25SZXF1ZXN0GiAucm91dGluZy52MS5EZWxldGVSZWdpb25SZXNwb25zZSIGop8ZAggBQqwBCg5jb20ucm91dGluZy52MUIMUm91dGluZ1Byb3RvUAFaQ2dpdGh1Yi5jb20vYnMtdG9vbHMvdHJhaWxydW5uLmluZy9pbnRlcm5hbC9nZW4vcm91dGluZy92MTtyb3V0aW5ndjGiAgNSWFiqAgpSb3V0aW5nLlYxygIKUm91dGluZ1xWMeICFlJvdXRpbmdcVjFcR1BCTWV0YWRhdGHqAgtSb3V0aW5nOjpWMWIGcHJvdG8z", [file_geo_v1_geo, file_google_protobuf_timestamp, file_mcp_v1_options]);
 
 /**
  * A rectangular area, by its corners.
@@ -152,7 +152,7 @@ export type Import = Message<"routing.v1.Import"> & {
   edgeCount: number;
 
   /**
-   * When the import was started.
+   * When the import was queued.
    *
    * @generated from field: google.protobuf.Timestamp create_time = 8;
    */
@@ -305,6 +305,47 @@ export const StartImportResponseSchema: GenMessage<StartImportResponse> = /*@__P
   messageDesc(file_routing_v1_routing, 8);
 
 /**
+ * @generated from message routing.v1.ReimportRegionsRequest
+ */
+export type ReimportRegionsRequest = Message<"routing.v1.ReimportRegionsRequest"> & {
+  /**
+   * The names of the regions to import again. Empty imports again every
+   * region imported from OpenStreetMap extracts, leaving out regions loaded
+   * otherwise, like the demo region. Regions already queued or importing are
+   * left out.
+   *
+   * @generated from field: repeated string names = 1;
+   */
+  names: string[];
+};
+
+/**
+ * Describes the message routing.v1.ReimportRegionsRequest.
+ * Use `create(ReimportRegionsRequestSchema)` to create a new message.
+ */
+export const ReimportRegionsRequestSchema: GenMessage<ReimportRegionsRequest> = /*@__PURE__*/
+  messageDesc(file_routing_v1_routing, 9);
+
+/**
+ * @generated from message routing.v1.ReimportRegionsResponse
+ */
+export type ReimportRegionsResponse = Message<"routing.v1.ReimportRegionsResponse"> & {
+  /**
+   * The imports queued, in the order they run.
+   *
+   * @generated from field: repeated routing.v1.Import imports = 1;
+   */
+  imports: Import[];
+};
+
+/**
+ * Describes the message routing.v1.ReimportRegionsResponse.
+ * Use `create(ReimportRegionsResponseSchema)` to create a new message.
+ */
+export const ReimportRegionsResponseSchema: GenMessage<ReimportRegionsResponse> = /*@__PURE__*/
+  messageDesc(file_routing_v1_routing, 10);
+
+/**
  * @generated from message routing.v1.DeleteRegionRequest
  */
 export type DeleteRegionRequest = Message<"routing.v1.DeleteRegionRequest"> & {
@@ -321,7 +362,7 @@ export type DeleteRegionRequest = Message<"routing.v1.DeleteRegionRequest"> & {
  * Use `create(DeleteRegionRequestSchema)` to create a new message.
  */
 export const DeleteRegionRequestSchema: GenMessage<DeleteRegionRequest> = /*@__PURE__*/
-  messageDesc(file_routing_v1_routing, 9);
+  messageDesc(file_routing_v1_routing, 11);
 
 /**
  * @generated from message routing.v1.DeleteRegionResponse
@@ -334,7 +375,7 @@ export type DeleteRegionResponse = Message<"routing.v1.DeleteRegionResponse"> & 
  * Use `create(DeleteRegionResponseSchema)` to create a new message.
  */
 export const DeleteRegionResponseSchema: GenMessage<DeleteRegionResponse> = /*@__PURE__*/
-  messageDesc(file_routing_v1_routing, 10);
+  messageDesc(file_routing_v1_routing, 12);
 
 /**
  * ImportState is the state of an import.
@@ -411,8 +452,8 @@ export const MapDataService: GenService<{
     output: typeof FindExtractsResponseSchema;
   },
   /**
-   * Start importing an area into a region, replacing any earlier import of
-   * the region. Only one import runs at a time.
+   * Queue importing an area into a region, replacing any earlier import of
+   * the region. Imports run one at a time, in the order they were queued.
    *
    * @generated from rpc routing.v1.MapDataService.StartImport
    */
@@ -420,6 +461,17 @@ export const MapDataService: GenService<{
     methodKind: "unary";
     input: typeof StartImportRequestSchema;
     output: typeof StartImportResponseSchema;
+  },
+  /**
+   * Queue importing regions again with the latest OpenStreetMap data of
+   * their areas, after the imports already queued.
+   *
+   * @generated from rpc routing.v1.MapDataService.ReimportRegions
+   */
+  reimportRegions: {
+    methodKind: "unary";
+    input: typeof ReimportRegionsRequestSchema;
+    output: typeof ReimportRegionsResponseSchema;
   },
   /**
    * Delete a region and its part of the routing graph, to free space.

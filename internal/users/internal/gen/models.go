@@ -1554,6 +1554,7 @@ type RoutingImport struct {
 	CreateTime   pgtype.Timestamptz
 	StartTime    pgtype.Timestamptz
 	FinishTime   pgtype.Timestamptz
+	DispatchTime pgtype.Timestamptz
 }
 
 type RoutingRegion struct {

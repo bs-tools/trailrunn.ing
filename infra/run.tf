@@ -115,7 +115,8 @@ resource "google_cloud_run_v2_service" "app" {
 
 # Imports OpenStreetMap data into the routing graph, started from the map
 # data page. Imports need more memory than the service has, so the service
-# runs them as executions of this job, passing the import's ID.
+# runs them as executions of this job, passing the import's ID. Imports are
+# queued and run one at a time: each execution starts the next.
 resource "google_cloud_run_v2_job" "import" {
   count    = var.service_enabled ? 1 : 0
   name     = "${local.service_name}-import"
@@ -195,6 +196,17 @@ resource "google_cloud_run_v2_job_iam_member" "import" {
   location = var.region
   role     = "roles/run.jobsExecutorWithOverrides"
   member   = google_service_account.run.member
+}
+
+# Each execution of the import job starts the next queued import as a new
+# execution, so a queue, like importing every region again, runs through
+# while the service is scaled to zero, each import within the job's timeout.
+resource "google_cloud_run_v2_job_iam_member" "import_next" {
+  count    = var.service_enabled ? 1 : 0
+  name     = google_cloud_run_v2_job.import[0].name
+  location = var.region
+  role     = "roles/run.jobsExecutorWithOverrides"
+  member   = google_service_account.import.member
 }
 
 # The app handles its own authentication.

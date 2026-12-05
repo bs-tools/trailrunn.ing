@@ -507,7 +507,7 @@ type Import_builder struct {
 	Message string
 	// The number of edges imported.
 	EdgeCount int32
-	// When the import was started.
+	// When the import was queued.
 	CreateTime *timestamppb.Timestamp
 	// When the import finished, if it has.
 	FinishTime *timestamppb.Timestamp
@@ -946,6 +946,127 @@ func (b0 StartImportResponse_builder) Build() *StartImportResponse {
 	return m0
 }
 
+type ReimportRegionsRequest struct {
+	state            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Names []string               `protobuf:"bytes,1,rep,name=names,proto3"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ReimportRegionsRequest) Reset() {
+	*x = ReimportRegionsRequest{}
+	mi := &file_routing_v1_routing_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReimportRegionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReimportRegionsRequest) ProtoMessage() {}
+
+func (x *ReimportRegionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_routing_v1_routing_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ReimportRegionsRequest) GetNames() []string {
+	if x != nil {
+		return x.xxx_hidden_Names
+	}
+	return nil
+}
+
+func (x *ReimportRegionsRequest) SetNames(v []string) {
+	x.xxx_hidden_Names = v
+}
+
+type ReimportRegionsRequest_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The names of the regions to import again. Empty imports again every
+	// region imported from OpenStreetMap extracts, leaving out regions loaded
+	// otherwise, like the demo region. Regions already queued or importing are
+	// left out.
+	Names []string
+}
+
+func (b0 ReimportRegionsRequest_builder) Build() *ReimportRegionsRequest {
+	m0 := &ReimportRegionsRequest{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Names = b.Names
+	return m0
+}
+
+type ReimportRegionsResponse struct {
+	state              protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Imports *[]*Import             `protobuf:"bytes,1,rep,name=imports,proto3"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *ReimportRegionsResponse) Reset() {
+	*x = ReimportRegionsResponse{}
+	mi := &file_routing_v1_routing_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReimportRegionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReimportRegionsResponse) ProtoMessage() {}
+
+func (x *ReimportRegionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_routing_v1_routing_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ReimportRegionsResponse) GetImports() []*Import {
+	if x != nil {
+		if x.xxx_hidden_Imports != nil {
+			return *x.xxx_hidden_Imports
+		}
+	}
+	return nil
+}
+
+func (x *ReimportRegionsResponse) SetImports(v []*Import) {
+	x.xxx_hidden_Imports = &v
+}
+
+type ReimportRegionsResponse_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The imports queued, in the order they run.
+	Imports []*Import
+}
+
+func (b0 ReimportRegionsResponse_builder) Build() *ReimportRegionsResponse {
+	m0 := &ReimportRegionsResponse{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Imports = &b.Imports
+	return m0
+}
+
 type DeleteRegionRequest struct {
 	state           protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Name string                 `protobuf:"bytes,1,opt,name=name,proto3"`
@@ -955,7 +1076,7 @@ type DeleteRegionRequest struct {
 
 func (x *DeleteRegionRequest) Reset() {
 	*x = DeleteRegionRequest{}
-	mi := &file_routing_v1_routing_proto_msgTypes[9]
+	mi := &file_routing_v1_routing_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -967,7 +1088,7 @@ func (x *DeleteRegionRequest) String() string {
 func (*DeleteRegionRequest) ProtoMessage() {}
 
 func (x *DeleteRegionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_routing_v1_routing_proto_msgTypes[9]
+	mi := &file_routing_v1_routing_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1012,7 +1133,7 @@ type DeleteRegionResponse struct {
 
 func (x *DeleteRegionResponse) Reset() {
 	*x = DeleteRegionResponse{}
-	mi := &file_routing_v1_routing_proto_msgTypes[10]
+	mi := &file_routing_v1_routing_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1024,7 +1145,7 @@ func (x *DeleteRegionResponse) String() string {
 func (*DeleteRegionResponse) ProtoMessage() {}
 
 func (x *DeleteRegionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_routing_v1_routing_proto_msgTypes[10]
+	mi := &file_routing_v1_routing_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1093,7 +1214,11 @@ const file_routing_v1_routing_proto_rawDesc = "" +
 	"\x06region\x18\x01 \x01(\tR\x06region\x12$\n" +
 	"\x04area\x18\x02 \x01(\v2\x10.routing.v1.AreaR\x04area\"A\n" +
 	"\x13StartImportResponse\x12*\n" +
-	"\x06import\x18\x01 \x01(\v2\x12.routing.v1.ImportR\x06import\")\n" +
+	"\x06import\x18\x01 \x01(\v2\x12.routing.v1.ImportR\x06import\".\n" +
+	"\x16ReimportRegionsRequest\x12\x14\n" +
+	"\x05names\x18\x01 \x03(\tR\x05names\"G\n" +
+	"\x17ReimportRegionsResponse\x12,\n" +
+	"\aimports\x18\x01 \x03(\v2\x12.routing.v1.ImportR\aimports\")\n" +
 	"\x13DeleteRegionRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"\x16\n" +
 	"\x14DeleteRegionResponse*\x8e\x01\n" +
@@ -1102,62 +1227,68 @@ const file_routing_v1_routing_proto_rawDesc = "" +
 	"\x13IMPORT_STATE_QUEUED\x10\x01\x12\x18\n" +
 	"\x14IMPORT_STATE_RUNNING\x10\x02\x12\x15\n" +
 	"\x11IMPORT_STATE_DONE\x10\x03\x12\x17\n" +
-	"\x13IMPORT_STATE_FAILED\x10\x042\xf3\x02\n" +
+	"\x13IMPORT_STATE_FAILED\x10\x042\xd7\x03\n" +
 	"\x0eMapDataService\x12S\n" +
 	"\n" +
 	"GetMapData\x12\x1d.routing.v1.GetMapDataRequest\x1a\x1e.routing.v1.GetMapDataResponse\"\x06\xa2\x9f\x19\x02\b\x01\x12Y\n" +
 	"\fFindExtracts\x12\x1f.routing.v1.FindExtractsRequest\x1a .routing.v1.FindExtractsResponse\"\x06\xa2\x9f\x19\x02\b\x01\x12V\n" +
-	"\vStartImport\x12\x1e.routing.v1.StartImportRequest\x1a\x1f.routing.v1.StartImportResponse\"\x06\xa2\x9f\x19\x02\b\x01\x12Y\n" +
+	"\vStartImport\x12\x1e.routing.v1.StartImportRequest\x1a\x1f.routing.v1.StartImportResponse\"\x06\xa2\x9f\x19\x02\b\x01\x12b\n" +
+	"\x0fReimportRegions\x12\".routing.v1.ReimportRegionsRequest\x1a#.routing.v1.ReimportRegionsResponse\"\x06\xa2\x9f\x19\x02\b\x01\x12Y\n" +
 	"\fDeleteRegion\x12\x1f.routing.v1.DeleteRegionRequest\x1a .routing.v1.DeleteRegionResponse\"\x06\xa2\x9f\x19\x02\b\x01B\xac\x01\n" +
 	"\x0ecom.routing.v1B\fRoutingProtoP\x01ZCgithub.com/bs-tools/trailrunn.ing/internal/gen/routing/v1;routingv1\xa2\x02\x03RXX\xaa\x02\n" +
 	"Routing.V1\xca\x02\n" +
 	"Routing\\V1\xe2\x02\x16Routing\\V1\\GPBMetadata\xea\x02\vRouting::V1b\x06proto3"
 
 var file_routing_v1_routing_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_routing_v1_routing_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_routing_v1_routing_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_routing_v1_routing_proto_goTypes = []any{
-	(ImportState)(0),              // 0: routing.v1.ImportState
-	(*Area)(nil),                  // 1: routing.v1.Area
-	(*Region)(nil),                // 2: routing.v1.Region
-	(*Import)(nil),                // 3: routing.v1.Import
-	(*GetMapDataRequest)(nil),     // 4: routing.v1.GetMapDataRequest
-	(*GetMapDataResponse)(nil),    // 5: routing.v1.GetMapDataResponse
-	(*FindExtractsRequest)(nil),   // 6: routing.v1.FindExtractsRequest
-	(*FindExtractsResponse)(nil),  // 7: routing.v1.FindExtractsResponse
-	(*StartImportRequest)(nil),    // 8: routing.v1.StartImportRequest
-	(*StartImportResponse)(nil),   // 9: routing.v1.StartImportResponse
-	(*DeleteRegionRequest)(nil),   // 10: routing.v1.DeleteRegionRequest
-	(*DeleteRegionResponse)(nil),  // 11: routing.v1.DeleteRegionResponse
-	(*v1.LatLng)(nil),             // 12: geo.v1.LatLng
-	(*timestamppb.Timestamp)(nil), // 13: google.protobuf.Timestamp
+	(ImportState)(0),                // 0: routing.v1.ImportState
+	(*Area)(nil),                    // 1: routing.v1.Area
+	(*Region)(nil),                  // 2: routing.v1.Region
+	(*Import)(nil),                  // 3: routing.v1.Import
+	(*GetMapDataRequest)(nil),       // 4: routing.v1.GetMapDataRequest
+	(*GetMapDataResponse)(nil),      // 5: routing.v1.GetMapDataResponse
+	(*FindExtractsRequest)(nil),     // 6: routing.v1.FindExtractsRequest
+	(*FindExtractsResponse)(nil),    // 7: routing.v1.FindExtractsResponse
+	(*StartImportRequest)(nil),      // 8: routing.v1.StartImportRequest
+	(*StartImportResponse)(nil),     // 9: routing.v1.StartImportResponse
+	(*ReimportRegionsRequest)(nil),  // 10: routing.v1.ReimportRegionsRequest
+	(*ReimportRegionsResponse)(nil), // 11: routing.v1.ReimportRegionsResponse
+	(*DeleteRegionRequest)(nil),     // 12: routing.v1.DeleteRegionRequest
+	(*DeleteRegionResponse)(nil),    // 13: routing.v1.DeleteRegionResponse
+	(*v1.LatLng)(nil),               // 14: geo.v1.LatLng
+	(*timestamppb.Timestamp)(nil),   // 15: google.protobuf.Timestamp
 }
 var file_routing_v1_routing_proto_depIdxs = []int32{
-	12, // 0: routing.v1.Area.south_west:type_name -> geo.v1.LatLng
-	12, // 1: routing.v1.Area.north_east:type_name -> geo.v1.LatLng
+	14, // 0: routing.v1.Area.south_west:type_name -> geo.v1.LatLng
+	14, // 1: routing.v1.Area.north_east:type_name -> geo.v1.LatLng
 	1,  // 2: routing.v1.Region.area:type_name -> routing.v1.Area
-	13, // 3: routing.v1.Region.import_time:type_name -> google.protobuf.Timestamp
+	15, // 3: routing.v1.Region.import_time:type_name -> google.protobuf.Timestamp
 	1,  // 4: routing.v1.Import.area:type_name -> routing.v1.Area
 	0,  // 5: routing.v1.Import.state:type_name -> routing.v1.ImportState
-	13, // 6: routing.v1.Import.create_time:type_name -> google.protobuf.Timestamp
-	13, // 7: routing.v1.Import.finish_time:type_name -> google.protobuf.Timestamp
+	15, // 6: routing.v1.Import.create_time:type_name -> google.protobuf.Timestamp
+	15, // 7: routing.v1.Import.finish_time:type_name -> google.protobuf.Timestamp
 	2,  // 8: routing.v1.GetMapDataResponse.regions:type_name -> routing.v1.Region
 	3,  // 9: routing.v1.GetMapDataResponse.imports:type_name -> routing.v1.Import
 	1,  // 10: routing.v1.FindExtractsRequest.area:type_name -> routing.v1.Area
 	1,  // 11: routing.v1.StartImportRequest.area:type_name -> routing.v1.Area
 	3,  // 12: routing.v1.StartImportResponse.import:type_name -> routing.v1.Import
-	4,  // 13: routing.v1.MapDataService.GetMapData:input_type -> routing.v1.GetMapDataRequest
-	6,  // 14: routing.v1.MapDataService.FindExtracts:input_type -> routing.v1.FindExtractsRequest
-	8,  // 15: routing.v1.MapDataService.StartImport:input_type -> routing.v1.StartImportRequest
-	10, // 16: routing.v1.MapDataService.DeleteRegion:input_type -> routing.v1.DeleteRegionRequest
-	5,  // 17: routing.v1.MapDataService.GetMapData:output_type -> routing.v1.GetMapDataResponse
-	7,  // 18: routing.v1.MapDataService.FindExtracts:output_type -> routing.v1.FindExtractsResponse
-	9,  // 19: routing.v1.MapDataService.StartImport:output_type -> routing.v1.StartImportResponse
-	11, // 20: routing.v1.MapDataService.DeleteRegion:output_type -> routing.v1.DeleteRegionResponse
-	17, // [17:21] is the sub-list for method output_type
-	13, // [13:17] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	3,  // 13: routing.v1.ReimportRegionsResponse.imports:type_name -> routing.v1.Import
+	4,  // 14: routing.v1.MapDataService.GetMapData:input_type -> routing.v1.GetMapDataRequest
+	6,  // 15: routing.v1.MapDataService.FindExtracts:input_type -> routing.v1.FindExtractsRequest
+	8,  // 16: routing.v1.MapDataService.StartImport:input_type -> routing.v1.StartImportRequest
+	10, // 17: routing.v1.MapDataService.ReimportRegions:input_type -> routing.v1.ReimportRegionsRequest
+	12, // 18: routing.v1.MapDataService.DeleteRegion:input_type -> routing.v1.DeleteRegionRequest
+	5,  // 19: routing.v1.MapDataService.GetMapData:output_type -> routing.v1.GetMapDataResponse
+	7,  // 20: routing.v1.MapDataService.FindExtracts:output_type -> routing.v1.FindExtractsResponse
+	9,  // 21: routing.v1.MapDataService.StartImport:output_type -> routing.v1.StartImportResponse
+	11, // 22: routing.v1.MapDataService.ReimportRegions:output_type -> routing.v1.ReimportRegionsResponse
+	13, // 23: routing.v1.MapDataService.DeleteRegion:output_type -> routing.v1.DeleteRegionResponse
+	19, // [19:24] is the sub-list for method output_type
+	14, // [14:19] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_routing_v1_routing_proto_init() }
@@ -1171,7 +1302,7 @@ func file_routing_v1_routing_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_routing_v1_routing_proto_rawDesc), len(file_routing_v1_routing_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   11,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -757,7 +757,7 @@ func run(
 		if err != nil {
 			return fmt.Errorf("failed to create the import job client: %w", err)
 		}
-		importRunner = jobImportRunner{job: job}
+		importRunner = jobImportRunner{job: job, name: importJob}
 	} else {
 		localRunner := routing.NewLocalRunner(ctx, log, report, telemetry.NewClient(0), db, dem)
 		defer localRunner.Wait()
@@ -1146,13 +1146,16 @@ func newJSONLogHandler(level slog.Level) slog.Handler {
 }
 
 // jobImportRunner runs imports as executions of a Cloud Run job, which runs
-// the import-osm command.
+// the import-osm command. Each execution runs one import, within the job's
+// timeout, then starts the next queued import as a new execution.
 type jobImportRunner struct {
 	job *cloudrun.Job
+	// The job's full name, which the execution starts the next import with.
+	name string
 }
 
 func (r jobImportRunner) Run(ctx context.Context, id pgtype.UUID) error {
-	return r.job.Run(ctx, []string{"import-osm", "-import-id", store.UUIDToString(id)})
+	return r.job.Run(ctx, []string{"import-osm", "-import-id", store.UUIDToString(id), "-import-job", r.name})
 }
 
 // servicePaths returns the URL path prefixes of the services registered on

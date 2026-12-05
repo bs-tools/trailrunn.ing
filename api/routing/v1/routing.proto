@@ -18,9 +18,14 @@ service MapDataService {
   rpc FindExtracts(FindExtractsRequest) returns (FindExtractsResponse) {
     option (mcp.v1.method).exclude = true;
   }
-  // Start importing an area into a region, replacing any earlier import of
-  // the region. Only one import runs at a time.
+  // Queue importing an area into a region, replacing any earlier import of
+  // the region. Imports run one at a time, in the order they were queued.
   rpc StartImport(StartImportRequest) returns (StartImportResponse) {
+    option (mcp.v1.method).exclude = true;
+  }
+  // Queue importing regions again with the latest OpenStreetMap data of
+  // their areas, after the imports already queued.
+  rpc ReimportRegions(ReimportRegionsRequest) returns (ReimportRegionsResponse) {
     option (mcp.v1.method).exclude = true;
   }
   // Delete a region and its part of the routing graph, to free space.
@@ -82,7 +87,7 @@ message Import {
   string message = 6;
   // The number of edges imported.
   int32 edge_count = 7;
-  // When the import was started.
+  // When the import was queued.
   google.protobuf.Timestamp create_time = 8;
   // When the import finished, if it has.
   google.protobuf.Timestamp finish_time = 9;
@@ -121,6 +126,19 @@ message StartImportRequest {
 message StartImportResponse {
   // The import, queued to run.
   Import import = 1;
+}
+
+message ReimportRegionsRequest {
+  // The names of the regions to import again. Empty imports again every
+  // region imported from OpenStreetMap extracts, leaving out regions loaded
+  // otherwise, like the demo region. Regions already queued or importing are
+  // left out.
+  repeated string names = 1;
+}
+
+message ReimportRegionsResponse {
+  // The imports queued, in the order they run.
+  repeated Import imports = 1;
 }
 
 message DeleteRegionRequest {

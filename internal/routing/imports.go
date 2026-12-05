@@ -35,14 +35,28 @@ const (
 	// taken to have stopped without recording its result, such as when its
 	// process ran out of memory or was stopped by its job's timeout.
 	staleRunningImport = importTimeout + 15*time.Minute
-	// staleQueuedImport is how long after being queued an import is taken
-	// to have never started, such as when its job couldn't start.
+	// staleQueuedImport is how long after being dispatched an import is
+	// taken to have never started, such as when its job couldn't start.
+	// Imports waiting their turn in the queue don't go stale.
 	staleQueuedImport = 5 * time.Minute
 )
 
-// ErrActiveImport is returned when creating an import while another is
-// queued or running.
-var ErrActiveImport = errors.New("an import is already queued or running")
+var (
+	// ErrRegionQueued is returned when queuing an import of a region that
+	// is already queued.
+	ErrRegionQueued = errors.New("the region is already queued to import")
+	// ErrNotQueued is returned when running an import that isn't queued,
+	// such as one that already ran.
+	ErrNotQueued = errors.New("the import isn't queued to run")
+	// ErrImportRunning is returned when running an import while another is
+	// running. The import stays queued.
+	ErrImportRunning = errors.New("another import is running")
+)
+
+// Runner runs a dispatched import, in the background or as a job.
+type Runner interface {
+	Run(ctx context.Context, id pgtype.UUID) error
+}
 
 // ImportRecord is an import of an area of OpenStreetMap data into the routing
 // graph.
@@ -90,7 +104,8 @@ func scanImport(row pgx.Row) (*ImportRecord, error) {
 	return &r, nil
 }
 
-// CreateImport records a new import, queued to run.
+// CreateImport records a new import, queued to run after the imports queued
+// before it. Call StartNextImport to start the queue.
 func CreateImport(ctx context.Context, db *store.DB, region string, bounds geo.Bounds, extracts []Extract, createdBy pgtype.UUID) (*ImportRecord, error) {
 	names, urls := make([]string, len(extracts)), make([]string, len(extracts))
 	for i, x := range extracts {
@@ -102,8 +117,8 @@ func CreateImport(ctx context.Context, db *store.DB, region string, bounds geo.B
 	returning `+importColumns,
 		region, bounds.MinLat, bounds.MinLng, bounds.MaxLat, bounds.MaxLng, names, urls, createdBy))
 	if err != nil {
-		if pgErr := (*pgconn.PgError)(nil); errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == "routing_imports_active" {
-			return nil, ErrActiveImport
+		if isUniqueViolation(err, "routing_imports_queued_region") {
+			return nil, ErrRegionQueued
 		}
 		return nil, fmt.Errorf("failed to create the import: %w", err)
 	}
@@ -141,14 +156,66 @@ func ListImports(ctx context.Context, db *store.DB, limit int) ([]*ImportRecord,
 	return imports, rows.Err()
 }
 
-// HasActiveImport reports whether an import is queued or running. Call
+// PendingRegions returns the regions with an import queued or running. Call
 // FailStaleImports first, or an import that stopped counts as running.
-func HasActiveImport(ctx context.Context, db *store.DB) (bool, error) {
-	var active bool
-	if err := db.QueryRow(ctx, `select exists(select 1 from routing_imports where state in ('queued', 'running'))`).Scan(&active); err != nil {
-		return false, fmt.Errorf("failed to check for imports: %w", err)
+func PendingRegions(ctx context.Context, db *store.DB) (map[string]bool, error) {
+	rows, err := db.Query(ctx, `select distinct region from routing_imports where state in ('queued', 'running')`)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list queued imports: %w", err)
 	}
-	return active, nil
+	names, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return nil, fmt.Errorf("failed to list queued imports: %w", err)
+	}
+	pending := make(map[string]bool, len(names))
+	for _, name := range names {
+		pending[name] = true
+	}
+	return pending, nil
+}
+
+// DispatchNextImport marks the import queued longest as dispatched and
+// returns it, for the caller to hand to its runner, unless another import is
+// dispatched or running. It returns nil when there's nothing to run yet. A
+// unique index allows one dispatched or running import, so of callers
+// racing, one gets it.
+func DispatchNextImport(ctx context.Context, db *store.DB) (*ImportRecord, error) {
+	r, err := scanImport(db.QueryRow(ctx, `update routing_imports set dispatch_time = current_timestamp
+		where id = (
+			select id from routing_imports where state = 'queued' order by create_time limit 1
+		)
+		and dispatch_time is null
+		and not exists (
+			select 1 from routing_imports
+			where state = 'running' or (state = 'queued' and dispatch_time is not null)
+		)
+		returning `+importColumns))
+	switch {
+	case errors.Is(err, pgx.ErrNoRows), isUniqueViolation(err, "routing_imports_active"):
+		return nil, nil
+	case err != nil:
+		return nil, fmt.Errorf("failed to dispatch the next import: %w", err)
+	}
+	return r, nil
+}
+
+// StartNextImport hands the next queued import to runner, if no import is
+// running, and returns it, or nil. It's called when an import is queued and
+// when one finishes, so the queue runs through, and when checking for stale
+// imports, which restarts a queue whose runner died.
+func StartNextImport(ctx context.Context, db *store.DB, runner Runner) (*ImportRecord, error) {
+	r, err := DispatchNextImport(ctx, db)
+	if err != nil || r == nil {
+		return nil, err
+	}
+	if err := runner.Run(ctx, r.ID); err != nil {
+		// Later imports stay queued, for the next call to try again.
+		if err := FailImport(context.WithoutCancel(ctx), db, r.ID, "failed to start the import"); err != nil {
+			return nil, err
+		}
+		return nil, fmt.Errorf("failed to start the import of %s: %w", r.Region, err)
+	}
+	return r, nil
 }
 
 // FailStaleImports marks imports as failed that stopped without recording
@@ -158,7 +225,7 @@ func HasActiveImport(ctx context.Context, db *store.DB) (bool, error) {
 func FailStaleImports(ctx context.Context, db *store.DB) ([]*ImportRecord, error) {
 	rows, err := db.Query(ctx, `update routing_imports set state = 'failed', finish_time = current_timestamp,
 		message = case state when 'queued' then 'the import didn''t start' else 'the import stopped without finishing' end
-		where (state = 'queued' and create_time < current_timestamp - $1::interval)
+		where (state = 'queued' and dispatch_time < current_timestamp - $1::interval)
 			or (state = 'running' and start_time < current_timestamp - $2::interval)
 		returning `+importColumns,
 		staleQueuedImport, staleRunningImport)
@@ -185,7 +252,9 @@ func FailImport(ctx context.Context, db *store.DB, id pgtype.UUID, message strin
 
 // RunImport runs a queued import, recording its progress. It is called by
 // the server for imports in the background, and by the import-osm command
-// for imports run as a job.
+// for imports run as a job. It returns ErrNotQueued for an import that
+// isn't queued and ErrImportRunning while another runs, leaving the import
+// as it is.
 func RunImport(ctx context.Context, log *slog.Logger, report *errreport.Reporter, client *http.Client, db *store.DB, dem *elevation.DEM, id pgtype.UUID) error {
 	// Start the import only if it's still queued, so it isn't run twice or
 	// run after it was taken to have never started.
@@ -194,7 +263,11 @@ func RunImport(ctx context.Context, log *slog.Logger, report *errreport.Reporter
 		returning `+importColumns, id))
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
-		return errors.New("the import isn't queued to run")
+		// Recording a failure would mark the import failed while it runs
+		// elsewhere, if it was dispatched twice.
+		return ErrNotQueued
+	case isUniqueViolation(err, "routing_imports_active"):
+		return ErrImportRunning
 	case err != nil:
 		err = fmt.Errorf("failed to start the import: %w", err)
 	default:
@@ -315,4 +388,11 @@ func DatabaseSize(ctx context.Context, db *store.DB) (int64, error) {
 		return 0, fmt.Errorf("failed to get the database size: %w", err)
 	}
 	return size, nil
+}
+
+// isUniqueViolation reports whether err violates the unique index named
+// constraint.
+func isUniqueViolation(err error, constraint string) bool {
+	pgErr := (*pgconn.PgError)(nil)
+	return errors.As(err, &pgErr) && pgErr.Code == "23505" && pgErr.ConstraintName == constraint
 }
