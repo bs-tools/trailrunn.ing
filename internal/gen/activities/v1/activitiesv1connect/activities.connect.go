@@ -64,7 +64,8 @@ type ActivityServiceClient interface {
 	// List activities, most recent first.
 	ListActivities(context.Context, *v1.ListActivitiesRequest) (*v1.ListActivitiesResponse, error)
 	// Get a single activity with its photos, optionally with its recorded data
-	// streams (GPS, elevation, heart rate, etc.).
+	// streams (GPS, elevation, heart rate, etc.), and its laps and kilometer
+	// splits, to see how intervals, a track session or a race went.
 	GetActivity(context.Context, *v1.GetActivityRequest) (*v1.GetActivityResponse, error)
 	// Summarize activity totals per week or month over a date range. Weeks start
 	// on Monday. Periods without activities are included with zero totals.
@@ -82,7 +83,8 @@ type ActivityServiceHandler interface {
 	// List activities, most recent first.
 	ListActivities(context.Context, *v1.ListActivitiesRequest) (*v1.ListActivitiesResponse, error)
 	// Get a single activity with its photos, optionally with its recorded data
-	// streams (GPS, elevation, heart rate, etc.).
+	// streams (GPS, elevation, heart rate, etc.), and its laps and kilometer
+	// splits, to see how intervals, a track session or a race went.
 	GetActivity(context.Context, *v1.GetActivityRequest) (*v1.GetActivityResponse, error)
 	// Summarize activity totals per week or month over a date range. Weeks start
 	// on Monday. Periods without activities are included with zero totals.

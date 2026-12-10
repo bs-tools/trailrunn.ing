@@ -213,7 +213,7 @@ func newEnv(t *testing.T) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
-	activityService := activity.NewService(log, report, activityRepo, lactateRepo, strava.WebURL)
+	activityService := activity.NewService(log, report, activityRepo, lactateRepo, planRepo, strava.WebURL)
 	stravaService := stravasvc.NewService(log, report, activityRepo, activityRepo, e.syncer, nil, strava.WebURL)
 	segmentCache, err := blob.NewDir(t.TempDir())
 	if err != nil {

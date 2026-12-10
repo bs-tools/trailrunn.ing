@@ -13,7 +13,8 @@ export const listActivities = ActivityService.method.listActivities;
 
 /**
  * Get a single activity with its photos, optionally with its recorded data
- * streams (GPS, elevation, heart rate, etc.).
+ * streams (GPS, elevation, heart rate, etc.), and its laps and kilometer
+ * splits, to see how intervals, a track session or a race went.
  *
  * @generated from rpc activities.v1.ActivityService.GetActivity
  */

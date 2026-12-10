@@ -17,8 +17,12 @@ import (
 	activitiesv1 "github.com/bs-tools/trailrunn.ing/internal/gen/activities/v1"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/activities/v1/activitiesv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/geo"
+	"github.com/bs-tools/trailrunn.ing/internal/lactate"
+	"github.com/bs-tools/trailrunn.ing/internal/plans"
 	"github.com/bs-tools/trailrunn.ing/internal/store"
 	"github.com/jackc/pgx/v5/pgtype"
+	"golang.org/x/sync/errgroup"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
@@ -28,6 +32,7 @@ type ActivityRepository interface {
 	ListActivities(ctx context.Context, userID pgtype.UUID, filter activities.ListActivitiesFilter) ([]*activities.Activity, error)
 	GetActivity(ctx context.Context, userID, activityID pgtype.UUID) (*activities.Activity, error)
 	GetActivityStreams(ctx context.Context, userID, activityID pgtype.UUID) (*activitiesv1.ActivityStreams, error)
+	GetActivityLaps(ctx context.Context, userID pgtype.UUID, a *activities.Activity) ([]activities.Lap, error)
 	ListActivityPhotos(ctx context.Context, userID, activityID pgtype.UUID) ([]activities.Photo, error)
 	ListActivityTotals(ctx context.Context, userID pgtype.UUID, startDate, endDate time.Time, sportTypes []string) ([]activities.ActivityTotals, error)
 }
@@ -40,19 +45,25 @@ type Service struct {
 	// The user's lactate tests, whose thresholds heart rate zones default
 	// to.
 	thresholdTests ThresholdRepository
+	// The planned workouts activities completed, for the steps of their
+	// laps.
+	workouts WorkoutRepository
 	// The URL of Strava's website, for links to activities.
 	stravaWebURL string
 }
 
 // NewService creates a new Service. thresholdTests are the user's lactate
-// tests, for heart rate zones. stravaWebURL is the URL of Strava's website,
-// usually strava.WebURL, for links to activities.
-func NewService(log *slog.Logger, report *errreport.Reporter, activities ActivityRepository, thresholdTests ThresholdRepository, stravaWebURL string) *Service {
+// tests, for heart rate zones and targets. workouts are the planned
+// workouts activities completed, for the planned steps of their laps.
+// stravaWebURL is the URL of Strava's website, usually strava.WebURL, for
+// links to activities.
+func NewService(log *slog.Logger, report *errreport.Reporter, activities ActivityRepository, thresholdTests ThresholdRepository, workouts WorkoutRepository, stravaWebURL string) *Service {
 	return &Service{
 		log:            log,
 		report:         report,
 		activities:     activities,
 		thresholdTests: thresholdTests,
+		workouts:       workouts,
 		stravaWebURL:   stravaWebURL,
 	}
 }
@@ -141,19 +152,76 @@ func (s *Service) GetActivity(ctx context.Context, req *activitiesv1.GetActivity
 		return nil, s.internalError(ctx, "failed to get activity", err)
 	}
 	resp := activitiesv1.GetActivityResponse_builder{Activity: s.activityToProto(activity)}
-	if req.GetIncludeStreams() && activity.HasStreams() {
-		streams, err := s.activities.GetActivityStreams(ctx, userID, activityID)
-		switch {
-		case err == nil:
-			limit := defaultStreamPoints
-			if n := int(req.GetMaxStreamPoints()); n > 0 {
-				limit = min(n, maxStreamPoints)
+	includeLaps := req.GetIncludeLaps()
+	// The streams, laps and planned workout are read at once, as each is a
+	// round trip.
+	var (
+		streams *activitiesv1.ActivityStreams
+		laps    []activities.Lap
+		workout *plans.Workout
+	)
+	g, gctx := errgroup.WithContext(ctx)
+	if (req.GetIncludeStreams() || includeLaps) && activity.HasStreams() {
+		g.Go(func() error {
+			var err error
+			streams, err = s.activities.GetActivityStreams(gctx, userID, activityID)
+			if errors.Is(err, store.ErrNotFound) {
+				// The activity has no streams, e.g. a manual entry.
+				return nil
 			}
-			resp.Streams = DownsampleStreams(streams, limit)
-		case errors.Is(err, store.ErrNotFound):
-			// The activity has no streams, e.g. a manual entry.
-		default:
-			return nil, s.internalError(ctx, "failed to get streams", err)
+			if err != nil {
+				return fmt.Errorf("failed to get streams: %w", err)
+			}
+			return nil
+		})
+	}
+	if includeLaps {
+		g.Go(func() error {
+			var err error
+			if laps, err = s.activities.GetActivityLaps(gctx, userID, activity); err != nil {
+				return fmt.Errorf("failed to get laps: %w", err)
+			}
+			return nil
+		})
+		g.Go(func() error {
+			var err error
+			if workout, err = s.plannedWorkout(gctx, userID, activityID); err != nil {
+				return fmt.Errorf("failed to get the planned workout: %w", err)
+			}
+			return nil
+		})
+	}
+	if err := g.Wait(); err != nil {
+		return nil, s.internalError(ctx, "failed to get activity details", err)
+	}
+	if streams != nil && req.GetIncludeStreams() {
+		limit := defaultStreamPoints
+		if n := int(req.GetMaxStreamPoints()); n > 0 {
+			limit = min(n, maxStreamPoints)
+		}
+		full := proto.CloneOf(streams)
+		full.SetGradeAdjustedVelocityMps(activities.GradeAdjustedSpeeds(streams))
+		resp.Streams = DownsampleStreams(full, limit)
+	}
+	if includeLaps {
+		var analyzer *activities.Analyzer
+		if streams != nil {
+			analyzer = activities.NewAnalyzer(streams)
+		}
+		var steps []plans.RunStep
+		if workout != nil {
+			steps = RunSteps(workout.RunBlocks)
+		}
+		var thresholds lactate.HeartRateThresholds
+		if MatchSteps(len(laps), steps) != nil && hasHeartRateTarget(steps) {
+			var err error
+			if thresholds, err = s.thresholdTests.GetHeartRateThresholds(ctx, userID); err != nil {
+				return nil, s.internalError(ctx, "failed to get heart rate thresholds", err)
+			}
+		}
+		resp.Laps = lapsToProto(laps, analyzer, steps, thresholds)
+		if analyzer != nil {
+			resp.Splits = splitsToProto(analyzer.Splits(splitMeters))
 		}
 	}
 	photos, err := s.activities.ListActivityPhotos(ctx, userID, activityID)
@@ -387,15 +455,16 @@ func DownsampleStreams(streams *activitiesv1.ActivityStreams, limit int) *activi
 		}
 	}
 	return activitiesv1.ActivityStreams_builder{
-		TimeSeconds:    times,
-		DistanceMeters: pickFloats(streams.GetDistanceMeters()),
-		Lat:            pickFloats(streams.GetLat()),
-		Lng:            pickFloats(streams.GetLng()),
-		AltitudeMeters: pickFloats(streams.GetAltitudeMeters()),
-		HeartrateBpm:   pickFloats(streams.GetHeartrateBpm()),
-		CadenceSpm:     pickFloats(streams.GetCadenceSpm()),
-		VelocityMps:    pickFloats(streams.GetVelocityMps()),
-		GradePercent:   pickFloats(streams.GetGradePercent()),
+		TimeSeconds:              times,
+		DistanceMeters:           pickFloats(streams.GetDistanceMeters()),
+		Lat:                      pickFloats(streams.GetLat()),
+		Lng:                      pickFloats(streams.GetLng()),
+		AltitudeMeters:           pickFloats(streams.GetAltitudeMeters()),
+		HeartrateBpm:             pickFloats(streams.GetHeartrateBpm()),
+		CadenceSpm:               pickFloats(streams.GetCadenceSpm()),
+		VelocityMps:              pickFloats(streams.GetVelocityMps()),
+		GradePercent:             pickFloats(streams.GetGradePercent()),
+		GradeAdjustedVelocityMps: pickFloats(streams.GetGradeAdjustedVelocityMps()),
 	}.Build()
 }
 

@@ -5,6 +5,7 @@ import (
 
 	plansv1 "github.com/bs-tools/trailrunn.ing/internal/gen/plans/v1"
 	"github.com/bs-tools/trailrunn.ing/internal/plans"
+	"github.com/bs-tools/trailrunn.ing/internal/services/runsteps"
 )
 
 const (
@@ -25,19 +26,10 @@ const (
 	maxRunStepNotesLength            = 200
 )
 
-var runStepKinds = map[plansv1.RunStepKind]plans.RunStepKind{
-	plansv1.RunStepKind_RUN_STEP_KIND_WARM_UP:   plans.RunStepWarmUp,
-	plansv1.RunStepKind_RUN_STEP_KIND_RUN:       plans.RunStepRun,
-	plansv1.RunStepKind_RUN_STEP_KIND_RECOVERY:  plans.RunStepRecovery,
-	plansv1.RunStepKind_RUN_STEP_KIND_REST:      plans.RunStepRest,
-	plansv1.RunStepKind_RUN_STEP_KIND_COOL_DOWN: plans.RunStepCoolDown,
-}
-
-var heartRateReferences = map[plansv1.HeartRateReference]plans.HeartRateReference{
-	plansv1.HeartRateReference_HEART_RATE_REFERENCE_UNSPECIFIED:         plans.HeartRateBPM,
-	plansv1.HeartRateReference_HEART_RATE_REFERENCE_AEROBIC_THRESHOLD:   plans.HeartRateAerobicThreshold,
-	plansv1.HeartRateReference_HEART_RATE_REFERENCE_ANAEROBIC_THRESHOLD: plans.HeartRateAnaerobicThreshold,
-}
+var (
+	runStepKinds        = runsteps.Kinds
+	heartRateReferences = runsteps.References
+)
 
 // runBlocksFromProto validates a run's blocks.
 func runBlocksFromProto(blocks []*plansv1.RunBlock) ([]plans.RunBlock, error) {
@@ -137,62 +129,4 @@ func heartRateFromProto(hr *plansv1.HeartRateTarget) (*plans.HeartRateTarget, er
 		return nil, fmt.Errorf("heart_rate relative to a threshold must be within %d bpm of it", maxThresholdOffsetBPM)
 	}
 	return &plans.HeartRateTarget{Reference: reference, LowBPM: low, HighBPM: high}, nil
-}
-
-// heartRateToProto converts a heart rate target, nil for none.
-func heartRateToProto(t *plans.HeartRateTarget) *plansv1.HeartRateTarget {
-	if t == nil {
-		return nil
-	}
-	return plansv1.HeartRateTarget_builder{
-		Reference: heartRateReferenceToProto(t.Reference),
-		LowBpm:    t.LowBPM,
-		HighBpm:   t.HighBPM,
-		LowZone:   t.LowZone,
-		HighZone:  t.HighZone,
-	}.Build()
-}
-
-// runBlocksToProto converts a run's blocks.
-func runBlocksToProto(blocks []plans.RunBlock) []*plansv1.RunBlock {
-	result := make([]*plansv1.RunBlock, len(blocks))
-	for i, b := range blocks {
-		steps := make([]*plansv1.RunStep, len(b.Steps))
-		for j, st := range b.Steps {
-			sb := plansv1.RunStep_builder{
-				Kind:            runStepKindToProto(st.Kind),
-				DurationSeconds: st.DurationSeconds,
-				DistanceMeters:  st.DistanceMeters,
-				Notes:           st.Notes,
-			}
-			sb.HeartRate = heartRateToProto(st.HeartRate)
-			if st.Pace != nil {
-				sb.Pace = plansv1.PaceTarget_builder{
-					FastSecondsPerKilometer: st.Pace.FastSecondsPerKilometer,
-					SlowSecondsPerKilometer: st.Pace.SlowSecondsPerKilometer,
-				}.Build()
-			}
-			steps[j] = sb.Build()
-		}
-		result[i] = plansv1.RunBlock_builder{Repeats: int32(b.Repeats), Steps: steps}.Build()
-	}
-	return result
-}
-
-func runStepKindToProto(kind plans.RunStepKind) plansv1.RunStepKind {
-	for k, v := range runStepKinds {
-		if v == kind {
-			return k
-		}
-	}
-	return plansv1.RunStepKind_RUN_STEP_KIND_UNSPECIFIED
-}
-
-func heartRateReferenceToProto(reference plans.HeartRateReference) plansv1.HeartRateReference {
-	for k, v := range heartRateReferences {
-		if v == reference {
-			return k
-		}
-	}
-	return plansv1.HeartRateReference_HEART_RATE_REFERENCE_UNSPECIFIED
 }

@@ -11,7 +11,21 @@ const (
 	// activityMessage summarizes the whole file, with the local time.
 	activityMessage = 34
 	recordMessage   = 20
+	lapMessage      = 19
 	setMessage      = 225
+)
+
+// Intensities that laps have as well as the workout steps' ones.
+const (
+	IntensityRecovery Intensity = 4
+	IntensityInterval Intensity = 5
+)
+
+// Lap triggers: what ended a lap.
+const (
+	LapTriggerManual   = 0
+	LapTriggerTime     = 1
+	LapTriggerDistance = 2
 )
 
 // semicirclesToDegrees converts FIT positions to degrees.
@@ -36,7 +50,10 @@ type Activity struct {
 	UTCOffset    time.Duration
 	HasUTCOffset bool
 	Records      []Record
-	Sets         []Set
+	// The laps, in order, as the watch split the activity: by the lap
+	// button, automatically by distance, or at each step of a workout.
+	Laps []Lap
+	Sets []Set
 	// The names of the exercises of the sets, by category and name.
 	ExerciseTitles map[[2]uint16]string
 }
@@ -56,6 +73,31 @@ type Record struct {
 	Cadence        float64
 	DistanceMeters float64
 	SpeedMPS       float64
+}
+
+// Lap is a lap of an activity. Values that weren't recorded are zero.
+type Lap struct {
+	StartTime time.Time
+	// The time from the lap's start to its end, and the time the timer ran
+	// in it, without pauses.
+	ElapsedTime, TimerTime time.Duration
+	DistanceMeters         float64
+	AverageSpeedMPS        float64
+	MaxSpeedMPS            float64
+	AverageHeartRateBPM    float64
+	MaxHeartRateBPM        float64
+	// Cadence in revolutions per minute, as in Record.
+	AverageCadence float64
+	AscentMeters   float64
+	DescentMeters  float64
+	Intensity      Intensity
+	HasIntensity   bool
+	Trigger        uint8
+	HasTrigger     bool
+	// The index of the workout step the lap was of, if the activity
+	// followed a workout, and false if not.
+	WorkoutStep    int
+	HasWorkoutStep bool
 }
 
 // Set is a set of a strength workout, or the rest between sets.
@@ -195,6 +237,41 @@ func DecodeActivity(file []byte) (*Activity, error) {
 				func() (float64, bool) { return scaled(m, 6, 1000, 0) },
 			)
 			a.Records = append(a.Records, r)
+		case lapMessage:
+			l := Lap{}
+			if v, ok := m.Uint(2); ok {
+				l.StartTime = timeOf(v)
+			}
+			if v, ok := m.Uint(7); ok {
+				l.ElapsedTime = time.Duration(v) * time.Millisecond
+			}
+			if v, ok := m.Uint(8); ok {
+				l.TimerTime = time.Duration(v) * time.Millisecond
+			}
+			l.DistanceMeters, _ = scaled(m, 9, 100, 0)
+			l.AverageSpeedMPS, _ = first(
+				func() (float64, bool) { return scaled(m, 110, 1000, 0) },
+				func() (float64, bool) { return scaled(m, 13, 1000, 0) },
+			)
+			l.MaxSpeedMPS, _ = first(
+				func() (float64, bool) { return scaled(m, 111, 1000, 0) },
+				func() (float64, bool) { return scaled(m, 14, 1000, 0) },
+			)
+			l.AverageHeartRateBPM, _ = scaled(m, 15, 1, 0)
+			l.MaxHeartRateBPM, _ = scaled(m, 16, 1, 0)
+			l.AverageCadence, _ = scaled(m, 17, 1, 0)
+			l.AscentMeters, _ = scaled(m, 21, 1, 0)
+			l.DescentMeters, _ = scaled(m, 22, 1, 0)
+			if v, ok := m.Uint(23); ok {
+				l.Intensity, l.HasIntensity = Intensity(v), true
+			}
+			if v, ok := m.Uint(24); ok {
+				l.Trigger, l.HasTrigger = uint8(v), true
+			}
+			if v, ok := m.Uint(71); ok {
+				l.WorkoutStep, l.HasWorkoutStep = int(v), true
+			}
+			a.Laps = append(a.Laps, l)
 		case setMessage:
 			s := Set{}
 			if v, ok := m.Uint(6); ok {

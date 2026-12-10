@@ -80,3 +80,55 @@ func profileFromDB(row *gen.LactateProfile) *Profile {
 		UpdateTime:                   row.UpdateTime.Time,
 	}
 }
+
+// HeartRateThresholds are the heart rates the user's heart rate targets and
+// zones go by, 0 where unknown.
+type HeartRateThresholds struct {
+	AerobicBPM, AnaerobicBPM, MaxBPM int32
+}
+
+// CurrentThresholds returns the user's thresholds from their tests, latest
+// first, and their profile, nil if never set: the latest tests that found
+// each threshold, with the profile's aerobic threshold and maximum heart
+// rate instead where set. The profile's aerobic threshold is the latest
+// test's unless the user corrected it, so a correction applies to heart
+// rate targets and zones too.
+func CurrentThresholds(tests []*Test, profile *Profile) HeartRateThresholds {
+	var t HeartRateThresholds
+	for _, test := range tests {
+		if t.AerobicBPM == 0 {
+			t.AerobicBPM = test.HeartRateAt(AerobicThresholdMmolPerLiter)
+		}
+		if t.AnaerobicBPM == 0 {
+			t.AnaerobicBPM = test.HeartRateAt(AnaerobicThresholdMmolPerLiter)
+		}
+	}
+	if profile != nil {
+		if profile.AerobicThresholdHeartRateBPM > 0 {
+			t.AerobicBPM = profile.AerobicThresholdHeartRateBPM
+		}
+		t.MaxBPM = profile.MaxHeartRateBPM
+	}
+	return t
+}
+
+// GetHeartRateThresholds gets the user's current thresholds, see
+// CurrentThresholds, estimating their maximum heart rate from their
+// activities if their profile doesn't set it.
+func (r *Repository) GetHeartRateThresholds(ctx context.Context, userID pgtype.UUID) (HeartRateThresholds, error) {
+	tests, err := r.ListTests(ctx, userID)
+	if err != nil {
+		return HeartRateThresholds{}, err
+	}
+	profile, err := r.GetProfile(ctx, userID)
+	if err != nil {
+		return HeartRateThresholds{}, err
+	}
+	t := CurrentThresholds(tests, profile)
+	if t.MaxBPM == 0 {
+		if t.MaxBPM, err = r.EstimateMaxHeartRate(ctx, userID); err != nil {
+			return HeartRateThresholds{}, err
+		}
+	}
+	return t, nil
+}

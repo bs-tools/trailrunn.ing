@@ -706,7 +706,7 @@ func run(
 	if err != nil {
 		return fmt.Errorf("failed to create auth service: %w", err)
 	}
-	activityService := activity.NewService(log, report, activityRepo, lactateRepo, stravaWebURL)
+	activityService := activity.NewService(log, report, activityRepo, lactateRepo, planRepo, stravaWebURL)
 	stravaService := stravasvc.NewService(log, report, activityRepo, activityRepo, stravaSyncer, stravaOAuth, stravaWebURL)
 	if stravaSegments != nil {
 		stravaService.SetSegments(stravaSegments)
