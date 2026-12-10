@@ -35,7 +35,8 @@ Directories have their own AGENTS.md with the rules for their code: `api/`,
 ```bash
 make run      # Start Postgres and the server on http://localhost:8080
 make watch    # The same, rebuilding the web app and restarting the server on changes
-make test     # Start Postgres and run all Go tests with the race detector
+make test     # Start Postgres and run all Go tests with the race detector,
+              # and the web app's unit tests
 make gen      # Regenerate code from the protos and SQL, and rebuild the web app
 make format   # Format Go, TypeScript and protos
 make lint     # Lint Go, TypeScript and protos
