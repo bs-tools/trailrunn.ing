@@ -16,6 +16,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -349,7 +350,54 @@ func (s *Server) getActivity(w http.ResponseWriter, r *http.Request) {
 	if !a.manual {
 		detail["device_name"] = "Garmin Forerunner 965"
 	}
+	if a.streams != nil {
+		detail["laps"] = kilometerLaps(a)
+	}
 	writeJSON(w, http.StatusOK, detail)
+}
+
+// kilometerLaps returns an activity's laps as Strava gives them, one each
+// kilometer, as a watch splits them automatically, and the rest at the end.
+func kilometerLaps(a *activity) []map[string]any {
+	st := a.streams
+	var laps []map[string]any
+	start := 0
+	for i := 1; i < len(st.time); i++ {
+		last := i == len(st.time)-1
+		if st.distance[i] < st.distance[start]+1000 && !last {
+			continue
+		}
+		var hrSum, maxHR, gain float64
+		for j := start + 1; j <= i; j++ {
+			hrSum += st.hr[j]
+			maxHR = max(maxHR, st.hr[j])
+			gain += max(st.altitude[j]-st.altitude[j-1], 0)
+		}
+		elapsed := st.time[i] - st.time[start]
+		distance := st.distance[i] - st.distance[start]
+		speed := 0.0
+		if elapsed > 0 {
+			speed = math.Round(distance/float64(elapsed)*1000) / 1000
+		}
+		laps = append(laps, map[string]any{
+			"id":                   a.id*1000 + int64(len(laps)),
+			"name":                 fmt.Sprintf("Lap %d", len(laps)+1),
+			"lap_index":            len(laps) + 1,
+			"split":                len(laps) + 1,
+			"start_date":           a.start.Add(time.Duration(st.time[start]) * time.Second).UTC().Format(time.RFC3339),
+			"elapsed_time":         elapsed,
+			"moving_time":          elapsed,
+			"distance":             math.Round(distance*10) / 10,
+			"start_index":          start,
+			"end_index":            i,
+			"average_speed":        speed,
+			"average_heartrate":    math.Round(hrSum/float64(i-start)*10) / 10,
+			"max_heartrate":        maxHR,
+			"total_elevation_gain": math.Round(gain*10) / 10,
+		})
+		start = i
+	}
+	return laps
 }
 
 // summary returns an activity as Strava lists it.

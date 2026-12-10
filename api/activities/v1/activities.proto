@@ -3,6 +3,7 @@ syntax = "proto3";
 package activities.v1;
 
 import "google/protobuf/timestamp.proto";
+import "plans/v1/plans.proto";
 
 // ActivityService queries the user's recorded activities, synced from Strava.
 // Use it to understand training history: volume, long runs, vertical gain,
@@ -11,7 +12,8 @@ service ActivityService {
   // List activities, most recent first.
   rpc ListActivities(ListActivitiesRequest) returns (ListActivitiesResponse);
   // Get a single activity with its photos, optionally with its recorded data
-  // streams (GPS, elevation, heart rate, etc.).
+  // streams (GPS, elevation, heart rate, etc.), and its laps and kilometer
+  // splits, to see how intervals, a track session or a race went.
   rpc GetActivity(GetActivityRequest) returns (GetActivityResponse);
   // Summarize activity totals per week or month over a date range. Weeks start
   // on Monday. Periods without activities are included with zero totals.
@@ -147,6 +149,14 @@ message ActivityStreams {
   repeated double velocity_mps = 8;
   // Smoothed grade in percent.
   repeated double grade_percent = 9;
+  // Grade-adjusted speed in meters per second: the speed on the flat that
+  // takes the same effort, from velocity_mps and grade_percent, or the
+  // elevation's slope where the grade wasn't recorded. It's faster than the
+  // speed uphill and on steep descents, and slower on gentle descents. It
+  // follows the relative effort Strava fitted to runners' heart rates, so
+  // it's close to Strava's grade-adjusted pace, with grades steeper than 30%
+  // adjusted as 30%. Computed when the activity is read, not recorded.
+  repeated double grade_adjusted_velocity_mps = 10;
 }
 
 message ListActivitiesRequest {
@@ -199,6 +209,9 @@ message GetActivityRequest {
   // maximum 20000. Streams can be large; keep this small unless detail is
   // needed.
   int32 max_stream_points = 3;
+  // Include the laps and the kilometer splits. Much smaller than the
+  // streams, so prefer them to see how the pace or heart rate went.
+  bool include_laps = 4;
 }
 
 message GetActivityResponse {
@@ -208,6 +221,106 @@ message GetActivityResponse {
   ActivityStreams streams = 2;
   // The photos added to the activity on Strava, in order.
   repeated ActivityPhoto photos = 3;
+  // The laps, in order, if requested. Empty if the watch recorded none, or
+  // the activity's data has no laps, like activities imported from a Strava
+  // archive.
+  repeated ActivityLap laps = 4;
+  // The splits of each kilometer, and the rest at the end, if requested and
+  // the activity has streams.
+  repeated ActivitySplit splits = 5;
+}
+
+// A lap of an activity, as the watch split it: by the lap button,
+// automatically every kilometer, or at each step of a structured workout.
+// The time, distance, speeds and heart rates are the watch's; the
+// grade-adjusted speed, elevation and start are from the streams.
+message ActivityLap {
+  // Seconds from the start of the activity to the lap's start.
+  int32 start_seconds = 1;
+  // Seconds from the lap's start to its end, pauses included.
+  int32 elapsed_time_seconds = 2;
+  // Seconds moving in the lap.
+  int32 moving_time_seconds = 3;
+  // The lap's distance in meters.
+  double distance_meters = 4;
+  // The distance along the activity where the lap starts, in meters, to
+  // find it in the streams. 0 without streams.
+  double start_distance_meters = 5;
+  // The average moving speed in meters per second. 0 if not recorded.
+  double average_speed_mps = 6;
+  // The fastest speed in meters per second. 0 if not recorded.
+  double max_speed_mps = 7;
+  // The grade-adjusted average speed in meters per second, see
+  // ActivityStreams.grade_adjusted_velocity_mps. 0 without streams.
+  double grade_adjusted_speed_mps = 8;
+  // The average heart rate in beats per minute. 0 if not recorded.
+  double average_heartrate_bpm = 9;
+  // The highest heart rate in beats per minute. 0 if not recorded.
+  double max_heartrate_bpm = 10;
+  // The elevation gained in meters.
+  double elevation_gain_meters = 11;
+  // The elevation lost in meters. 0 without streams.
+  double elevation_loss_meters = 12;
+  // What part of a workout the watch recorded the lap as. Unspecified for
+  // Strava's laps, which don't say.
+  LapIntensity intensity = 13;
+  // The step of the planned workout the activity completed that the lap
+  // was, see TrainingPlanService. Unset unless the activity completed a
+  // structured run and its laps match the run's steps one to one, as when
+  // the watch followed it, with possibly one more lap after the end.
+  plans.v1.RunStep planned_step = 14;
+  // The planned step's heart rate target in beats per minute, resolved
+  // from the thresholds and zones it's relative to, by the user's current
+  // lactate profile. 0 if the step has no heart rate target, or it needs a
+  // threshold the user doesn't have.
+  int32 target_low_heart_rate_bpm = 15;
+  // The top of the planned step's heart rate target in beats per minute. 0
+  // if none.
+  int32 target_high_heart_rate_bpm = 16;
+}
+
+// What part of a workout a lap was, as the watch recorded it.
+enum LapIntensity {
+  // Unknown.
+  LAP_INTENSITY_UNSPECIFIED = 0;
+  // Running, outside a workout or in one.
+  LAP_INTENSITY_ACTIVE = 1;
+  // Standing still between intervals.
+  LAP_INTENSITY_REST = 2;
+  // Warming up.
+  LAP_INTENSITY_WARM_UP = 3;
+  // Cooling down.
+  LAP_INTENSITY_COOL_DOWN = 4;
+  // Easy running or walking between intervals.
+  LAP_INTENSITY_RECOVERY = 5;
+  // A hard interval.
+  LAP_INTENSITY_INTERVAL = 6;
+}
+
+// A split of an activity: a kilometer, or the rest at the end, from the
+// streams.
+message ActivitySplit {
+  // Seconds from the start of the activity to the split's start.
+  int32 start_seconds = 1;
+  // Seconds from the split's start to its end, stops included.
+  int32 elapsed_time_seconds = 2;
+  // Seconds moving in the split, at least 0.5 m/s.
+  int32 moving_time_seconds = 3;
+  // The split's distance in meters: 1000, or less for the last.
+  double distance_meters = 4;
+  // The distance along the activity where the split starts, in meters.
+  double start_distance_meters = 5;
+  // The average moving speed in meters per second. 0 if it never moved.
+  double average_speed_mps = 6;
+  // The grade-adjusted average speed in meters per second, see
+  // ActivityStreams.grade_adjusted_velocity_mps. 0 if it never moved.
+  double grade_adjusted_speed_mps = 7;
+  // The average heart rate in beats per minute. 0 if not recorded.
+  double average_heartrate_bpm = 8;
+  // The elevation gained in meters, from the smoothed elevation.
+  double elevation_gain_meters = 9;
+  // The elevation lost in meters, from the smoothed elevation.
+  double elevation_loss_meters = 10;
 }
 
 // SummaryInterval is the length of a summary period.

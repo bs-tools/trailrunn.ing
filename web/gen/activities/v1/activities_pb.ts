@@ -6,13 +6,15 @@ import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobu
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { RunStep } from "../../plans/v1/plans_pb";
+import { file_plans_v1_plans } from "../../plans/v1/plans_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file activities/v1/activities.proto.
  */
 export const file_activities_v1_activities: GenFile = /*@__PURE__*/
-  fileDesc("Ch5hY3Rpdml0aWVzL3YxL2FjdGl2aXRpZXMucHJvdG8SDWFjdGl2aXRpZXMudjEi/gUKCEFjdGl2aXR5EgoKAmlkGAEgASgJEhEKCXN0cmF2YV9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEhIKCnNwb3J0X3R5cGUYBSABKAkSLgoKc3RhcnRfdGltZRgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQc3RhcnRfZGF0ZV9sb2NhbBgHIAEoCRIQCgh0aW1lem9uZRgIIAEoCRIXCg9kaXN0YW5jZV9tZXRlcnMYCSABKAESGwoTbW92aW5nX3RpbWVfc2Vjb25kcxgKIAEoBRIcChRlbGFwc2VkX3RpbWVfc2Vjb25kcxgLIAEoBRIdChVlbGV2YXRpb25fZ2Fpbl9tZXRlcnMYDCABKAESGQoRYXZlcmFnZV9zcGVlZF9tcHMYDSABKAESFQoNbWF4X3NwZWVkX21wcxgOIAEoARIdChVhdmVyYWdlX2hlYXJ0cmF0ZV9icG0YDyABKAESGQoRbWF4X2hlYXJ0cmF0ZV9icG0YECABKAESGwoTYXZlcmFnZV9jYWRlbmNlX3NwbRgRIAEoARIYChBzdW1tYXJ5X3BvbHlsaW5lGBIgASgJEhMKC2hhc19zdHJlYW1zGBMgASgIEhMKC2RldmljZV9uYW1lGBQgASgJEhcKD3JlbGF0aXZlX2VmZm9ydBgVIAEoBRITCgtwaG90b19jb3VudBgWIAEoBRISCgpzdHJhdmFfdXJsGBcgASgJEhoKEmdhcm1pbl9hY3Rpdml0eV9pZBgYIAEoCRISCgpnYXJtaW5fdXJsGBkgASgJEjIKC2RhdGFfc291cmNlGBogASgOMh0uYWN0aXZpdGllcy52MS5BY3Rpdml0eVNvdXJjZRItCg5zdGFydF9sb2NhdGlvbhgbIAEoCzIVLmFjdGl2aXRpZXMudjEuTGF0TG5nEisKDGVuZF9sb2NhdGlvbhgcIAEoCzIVLmFjdGl2aXRpZXMudjEuTGF0TG5nIrEBCg1BY3Rpdml0eVBob3RvEgoKAmlkGAEgASgJEg8KB2NhcHRpb24YAiABKAkSJwoIbG9jYXRpb24YAyABKAsyFS5hY3Rpdml0aWVzLnYxLkxhdExuZxIuCgp0YWtlbl90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBINCgV3aWR0aBgFIAEoBRIOCgZoZWlnaHQYBiABKAUSCwoDdXJsGAcgASgJIiIKBkxhdExuZxILCgNsYXQYASABKAESCwoDbG5nGAIgASgBIswBCg9BY3Rpdml0eVN0cmVhbXMSFAoMdGltZV9zZWNvbmRzGAEgAygFEhcKD2Rpc3RhbmNlX21ldGVycxgCIAMoARILCgNsYXQYAyADKAESCwoDbG5nGAQgAygBEhcKD2FsdGl0dWRlX21ldGVycxgFIAMoARIVCg1oZWFydHJhdGVfYnBtGAYgAygBEhMKC2NhZGVuY2Vfc3BtGAcgAygBEhQKDHZlbG9jaXR5X21wcxgIIAMoARIVCg1ncmFkZV9wZXJjZW50GAkgAygBIsMBChVMaXN0QWN0aXZpdGllc1JlcXVlc3QSEgoKc3RhcnRfZGF0ZRgBIAEoCRIQCghlbmRfZGF0ZRgCIAEoCRITCgtzcG9ydF90eXBlcxgDIAMoCRIRCglwYWdlX3NpemUYBCABKAUSEgoKcGFnZV90b2tlbhgFIAEoCRIpCgRzb3J0GAYgASgOMhsuYWN0aXZpdGllcy52MS5BY3Rpdml0eVNvcnQSHQoVb21pdF9zdW1tYXJ5X3BvbHlsaW5lGAcgASgIIl4KFkxpc3RBY3Rpdml0aWVzUmVzcG9uc2USKwoKYWN0aXZpdGllcxgBIAMoCzIXLmFjdGl2aXRpZXMudjEuQWN0aXZpdHkSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIlQKEkdldEFjdGl2aXR5UmVxdWVzdBIKCgJpZBgBIAEoCRIXCg9pbmNsdWRlX3N0cmVhbXMYAiABKAgSGQoRbWF4X3N0cmVhbV9wb2ludHMYAyABKAUinwEKE0dldEFjdGl2aXR5UmVzcG9uc2USKQoIYWN0aXZpdHkYASABKAsyFy5hY3Rpdml0aWVzLnYxLkFjdGl2aXR5Ei8KB3N0cmVhbXMYAiABKAsyHi5hY3Rpdml0aWVzLnYxLkFjdGl2aXR5U3RyZWFtcxIsCgZwaG90b3MYAyADKAsyHC5hY3Rpdml0aWVzLnYxLkFjdGl2aXR5UGhvdG8igQIKGlN1bW1hcml6ZUFjdGl2aXRpZXNSZXF1ZXN0EhIKCnN0YXJ0X2RhdGUYASABKAkSEAoIZW5kX2RhdGUYAiABKAkSMAoIaW50ZXJ2YWwYAyABKA4yHi5hY3Rpdml0aWVzLnYxLlN1bW1hcnlJbnRlcnZhbBITCgtzcG9ydF90eXBlcxgEIAMoCRIgChhpbmNsdWRlX2hlYXJ0X3JhdGVfem9uZXMYBSABKAgSKAogYWVyb2JpY190aHJlc2hvbGRfaGVhcnRfcmF0ZV9icG0YBiABKAUSKgoiYW5hZXJvYmljX3RocmVzaG9sZF9oZWFydF9yYXRlX2JwbRgHIAEoBSKnAQoOSGVhcnRSYXRlWm9uZXMSJwofYmVsb3dfYWVyb2JpY190aHJlc2hvbGRfc2Vjb25kcxgBIAEoBRIiChpiZXR3ZWVuX3RocmVzaG9sZHNfc2Vjb25kcxgCIAEoBRIpCiFhYm92ZV9hbmFlcm9iaWNfdGhyZXNob2xkX3NlY29uZHMYAyABKAUSHQoVbm9faGVhcnRfcmF0ZV9zZWNvbmRzGAQgASgFIv4BCg9BY3Rpdml0eVN1bW1hcnkSEgoKc3RhcnRfZGF0ZRgBIAEoCRIQCghlbmRfZGF0ZRgCIAEoCRIWCg5hY3Rpdml0eV9jb3VudBgDIAEoBRIXCg9kaXN0YW5jZV9tZXRlcnMYBCABKAESGwoTbW92aW5nX3RpbWVfc2Vjb25kcxgFIAEoBRIdChVlbGV2YXRpb25fZ2Fpbl9tZXRlcnMYBiABKAESHwoXbG9uZ2VzdF9kaXN0YW5jZV9tZXRlcnMYByABKAESNwoQaGVhcnRfcmF0ZV96b25lcxgIIAEoCzIdLmFjdGl2aXRpZXMudjEuSGVhcnRSYXRlWm9uZXMipgEKG1N1bW1hcml6ZUFjdGl2aXRpZXNSZXNwb25zZRIxCglzdW1tYXJpZXMYASADKAsyHi5hY3Rpdml0aWVzLnYxLkFjdGl2aXR5U3VtbWFyeRIoCiBhZXJvYmljX3RocmVzaG9sZF9oZWFydF9yYXRlX2JwbRgCIAEoBRIqCiJhbmFlcm9iaWNfdGhyZXNob2xkX2hlYXJ0X3JhdGVfYnBtGAMgASgFKmkKDkFjdGl2aXR5U291cmNlEh8KG0FDVElWSVRZX1NPVVJDRV9VTlNQRUNJRklFRBAAEhoKFkFDVElWSVRZX1NPVVJDRV9TVFJBVkEQARIaChZBQ1RJVklUWV9TT1VSQ0VfR0FSTUlOEAIqigEKDEFjdGl2aXR5U29ydBIdChlBQ1RJVklUWV9TT1JUX1VOU1BFQ0lGSUVEEAASGgoWQUNUSVZJVFlfU09SVF9ESVNUQU5DRRABEiAKHEFDVElWSVRZX1NPUlRfRUxFVkFUSU9OX0dBSU4QAhIdChlBQ1RJVklUWV9TT1JUX01PVklOR19USU1FEAMqagoPU3VtbWFyeUludGVydmFsEiAKHFNVTU1BUllfSU5URVJWQUxfVU5TUEVDSUZJRUQQABIZChVTVU1NQVJZX0lOVEVSVkFMX1dFRUsQARIaChZTVU1NQVJZX0lOVEVSVkFMX01PTlRIEAIytAIKD0FjdGl2aXR5U2VydmljZRJdCg5MaXN0QWN0aXZpdGllcxIkLmFjdGl2aXRpZXMudjEuTGlzdEFjdGl2aXRpZXNSZXF1ZXN0GiUuYWN0aXZpdGllcy52MS5MaXN0QWN0aXZpdGllc1Jlc3BvbnNlElQKC0dldEFjdGl2aXR5EiEuYWN0aXZpdGllcy52MS5HZXRBY3Rpdml0eVJlcXVlc3QaIi5hY3Rpdml0aWVzLnYxLkdldEFjdGl2aXR5UmVzcG9uc2USbAoTU3VtbWFyaXplQWN0aXZpdGllcxIpLmFjdGl2aXRpZXMudjEuU3VtbWFyaXplQWN0aXZpdGllc1JlcXVlc3QaKi5hY3Rpdml0aWVzLnYxLlN1bW1hcml6ZUFjdGl2aXRpZXNSZXNwb25zZULEAQoRY29tLmFjdGl2aXRpZXMudjFCD0FjdGl2aXRpZXNQcm90b1ABWklnaXRodWIuY29tL2JzLXRvb2xzL3RyYWlscnVubi5pbmcvaW50ZXJuYWwvZ2VuL2FjdGl2aXRpZXMvdjE7YWN0aXZpdGllc3YxogIDQVhYqgINQWN0aXZpdGllcy5WMcoCDUFjdGl2aXRpZXNcVjHiAhlBY3Rpdml0aWVzXFYxXEdQQk1ldGFkYXRh6gIOQWN0aXZpdGllczo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Ch5hY3Rpdml0aWVzL3YxL2FjdGl2aXRpZXMucHJvdG8SDWFjdGl2aXRpZXMudjEi/gUKCEFjdGl2aXR5EgoKAmlkGAEgASgJEhEKCXN0cmF2YV9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEhIKCnNwb3J0X3R5cGUYBSABKAkSLgoKc3RhcnRfdGltZRgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQc3RhcnRfZGF0ZV9sb2NhbBgHIAEoCRIQCgh0aW1lem9uZRgIIAEoCRIXCg9kaXN0YW5jZV9tZXRlcnMYCSABKAESGwoTbW92aW5nX3RpbWVfc2Vjb25kcxgKIAEoBRIcChRlbGFwc2VkX3RpbWVfc2Vjb25kcxgLIAEoBRIdChVlbGV2YXRpb25fZ2Fpbl9tZXRlcnMYDCABKAESGQoRYXZlcmFnZV9zcGVlZF9tcHMYDSABKAESFQoNbWF4X3NwZWVkX21wcxgOIAEoARIdChVhdmVyYWdlX2hlYXJ0cmF0ZV9icG0YDyABKAESGQoRbWF4X2hlYXJ0cmF0ZV9icG0YECABKAESGwoTYXZlcmFnZV9jYWRlbmNlX3NwbRgRIAEoARIYChBzdW1tYXJ5X3BvbHlsaW5lGBIgASgJEhMKC2hhc19zdHJlYW1zGBMgASgIEhMKC2RldmljZV9uYW1lGBQgASgJEhcKD3JlbGF0aXZlX2VmZm9ydBgVIAEoBRITCgtwaG90b19jb3VudBgWIAEoBRISCgpzdHJhdmFfdXJsGBcgASgJEhoKEmdhcm1pbl9hY3Rpdml0eV9pZBgYIAEoCRISCgpnYXJtaW5fdXJsGBkgASgJEjIKC2RhdGFfc291cmNlGBogASgOMh0uYWN0aXZpdGllcy52MS5BY3Rpdml0eVNvdXJjZRItCg5zdGFydF9sb2NhdGlvbhgbIAEoCzIVLmFjdGl2aXRpZXMudjEuTGF0TG5nEisKDGVuZF9sb2NhdGlvbhgcIAEoCzIVLmFjdGl2aXRpZXMudjEuTGF0TG5nIrEBCg1BY3Rpdml0eVBob3RvEgoKAmlkGAEgASgJEg8KB2NhcHRpb24YAiABKAkSJwoIbG9jYXRpb24YAyABKAsyFS5hY3Rpdml0aWVzLnYxLkxhdExuZxIuCgp0YWtlbl90aW1lGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBINCgV3aWR0aBgFIAEoBRIOCgZoZWlnaHQYBiABKAUSCwoDdXJsGAcgASgJIiIKBkxhdExuZxILCgNsYXQYASABKAESCwoDbG5nGAIgASgBIvEBCg9BY3Rpdml0eVN0cmVhbXMSFAoMdGltZV9zZWNvbmRzGAEgAygFEhcKD2Rpc3RhbmNlX21ldGVycxgCIAMoARILCgNsYXQYAyADKAESCwoDbG5nGAQgAygBEhcKD2FsdGl0dWRlX21ldGVycxgFIAMoARIVCg1oZWFydHJhdGVfYnBtGAYgAygBEhMKC2NhZGVuY2Vfc3BtGAcgAygBEhQKDHZlbG9jaXR5X21wcxgIIAMoARIVCg1ncmFkZV9wZXJjZW50GAkgAygBEiMKG2dyYWRlX2FkanVzdGVkX3ZlbG9jaXR5X21wcxgKIAMoASLDAQoVTGlzdEFjdGl2aXRpZXNSZXF1ZXN0EhIKCnN0YXJ0X2RhdGUYASABKAkSEAoIZW5kX2RhdGUYAiABKAkSEwoLc3BvcnRfdHlwZXMYAyADKAkSEQoJcGFnZV9zaXplGAQgASgFEhIKCnBhZ2VfdG9rZW4YBSABKAkSKQoEc29ydBgGIAEoDjIbLmFjdGl2aXRpZXMudjEuQWN0aXZpdHlTb3J0Eh0KFW9taXRfc3VtbWFyeV9wb2x5bGluZRgHIAEoCCJeChZMaXN0QWN0aXZpdGllc1Jlc3BvbnNlEisKCmFjdGl2aXRpZXMYASADKAsyFy5hY3Rpdml0aWVzLnYxLkFjdGl2aXR5EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJqChJHZXRBY3Rpdml0eVJlcXVlc3QSCgoCaWQYASABKAkSFwoPaW5jbHVkZV9zdHJlYW1zGAIgASgIEhkKEW1heF9zdHJlYW1fcG9pbnRzGAMgASgFEhQKDGluY2x1ZGVfbGFwcxgEIAEoCCL3AQoTR2V0QWN0aXZpdHlSZXNwb25zZRIpCghhY3Rpdml0eRgBIAEoCzIXLmFjdGl2aXRpZXMudjEuQWN0aXZpdHkSLwoHc3RyZWFtcxgCIAEoCzIeLmFjdGl2aXRpZXMudjEuQWN0aXZpdHlTdHJlYW1zEiwKBnBob3RvcxgDIAMoCzIcLmFjdGl2aXRpZXMudjEuQWN0aXZpdHlQaG90bxIoCgRsYXBzGAQgAygLMhouYWN0aXZpdGllcy52MS5BY3Rpdml0eUxhcBIsCgZzcGxpdHMYBSADKAsyHC5hY3Rpdml0aWVzLnYxLkFjdGl2aXR5U3BsaXQigwQKC0FjdGl2aXR5TGFwEhUKDXN0YXJ0X3NlY29uZHMYASABKAUSHAoUZWxhcHNlZF90aW1lX3NlY29uZHMYAiABKAUSGwoTbW92aW5nX3RpbWVfc2Vjb25kcxgDIAEoBRIXCg9kaXN0YW5jZV9tZXRlcnMYBCABKAESHQoVc3RhcnRfZGlzdGFuY2VfbWV0ZXJzGAUgASgBEhkKEWF2ZXJhZ2Vfc3BlZWRfbXBzGAYgASgBEhUKDW1heF9zcGVlZF9tcHMYByABKAESIAoYZ3JhZGVfYWRqdXN0ZWRfc3BlZWRfbXBzGAggASgBEh0KFWF2ZXJhZ2VfaGVhcnRyYXRlX2JwbRgJIAEoARIZChFtYXhfaGVhcnRyYXRlX2JwbRgKIAEoARIdChVlbGV2YXRpb25fZ2Fpbl9tZXRlcnMYCyABKAESHQoVZWxldmF0aW9uX2xvc3NfbWV0ZXJzGAwgASgBEi4KCWludGVuc2l0eRgNIAEoDjIbLmFjdGl2aXRpZXMudjEuTGFwSW50ZW5zaXR5EicKDHBsYW5uZWRfc3RlcBgOIAEoCzIRLnBsYW5zLnYxLlJ1blN0ZXASIQoZdGFyZ2V0X2xvd19oZWFydF9yYXRlX2JwbRgPIAEoBRIiChp0YXJnZXRfaGlnaF9oZWFydF9yYXRlX2JwbRgQIAEoBSKzAgoNQWN0aXZpdHlTcGxpdBIVCg1zdGFydF9zZWNvbmRzGAEgASgFEhwKFGVsYXBzZWRfdGltZV9zZWNvbmRzGAIgASgFEhsKE21vdmluZ190aW1lX3NlY29uZHMYAyABKAUSFwoPZGlzdGFuY2VfbWV0ZXJzGAQgASgBEh0KFXN0YXJ0X2Rpc3RhbmNlX21ldGVycxgFIAEoARIZChFhdmVyYWdlX3NwZWVkX21wcxgGIAEoARIgChhncmFkZV9hZGp1c3RlZF9zcGVlZF9tcHMYByABKAESHQoVYXZlcmFnZV9oZWFydHJhdGVfYnBtGAggASgBEh0KFWVsZXZhdGlvbl9nYWluX21ldGVycxgJIAEoARIdChVlbGV2YXRpb25fbG9zc19tZXRlcnMYCiABKAEigQIKGlN1bW1hcml6ZUFjdGl2aXRpZXNSZXF1ZXN0EhIKCnN0YXJ0X2RhdGUYASABKAkSEAoIZW5kX2RhdGUYAiABKAkSMAoIaW50ZXJ2YWwYAyABKA4yHi5hY3Rpdml0aWVzLnYxLlN1bW1hcnlJbnRlcnZhbBITCgtzcG9ydF90eXBlcxgEIAMoCRIgChhpbmNsdWRlX2hlYXJ0X3JhdGVfem9uZXMYBSABKAgSKAogYWVyb2JpY190aHJlc2hvbGRfaGVhcnRfcmF0ZV9icG0YBiABKAUSKgoiYW5hZXJvYmljX3RocmVzaG9sZF9oZWFydF9yYXRlX2JwbRgHIAEoBSKnAQoOSGVhcnRSYXRlWm9uZXMSJwofYmVsb3dfYWVyb2JpY190aHJlc2hvbGRfc2Vjb25kcxgBIAEoBRIiChpiZXR3ZWVuX3RocmVzaG9sZHNfc2Vjb25kcxgCIAEoBRIpCiFhYm92ZV9hbmFlcm9iaWNfdGhyZXNob2xkX3NlY29uZHMYAyABKAUSHQoVbm9faGVhcnRfcmF0ZV9zZWNvbmRzGAQgASgFIv4BCg9BY3Rpdml0eVN1bW1hcnkSEgoKc3RhcnRfZGF0ZRgBIAEoCRIQCghlbmRfZGF0ZRgCIAEoCRIWCg5hY3Rpdml0eV9jb3VudBgDIAEoBRIXCg9kaXN0YW5jZV9tZXRlcnMYBCABKAESGwoTbW92aW5nX3RpbWVfc2Vjb25kcxgFIAEoBRIdChVlbGV2YXRpb25fZ2Fpbl9tZXRlcnMYBiABKAESHwoXbG9uZ2VzdF9kaXN0YW5jZV9tZXRlcnMYByABKAESNwoQaGVhcnRfcmF0ZV96b25lcxgIIAEoCzIdLmFjdGl2aXRpZXMudjEuSGVhcnRSYXRlWm9uZXMipgEKG1N1bW1hcml6ZUFjdGl2aXRpZXNSZXNwb25zZRIxCglzdW1tYXJpZXMYASADKAsyHi5hY3Rpdml0aWVzLnYxLkFjdGl2aXR5U3VtbWFyeRIoCiBhZXJvYmljX3RocmVzaG9sZF9oZWFydF9yYXRlX2JwbRgCIAEoBRIqCiJhbmFlcm9iaWNfdGhyZXNob2xkX2hlYXJ0X3JhdGVfYnBtGAMgASgFKmkKDkFjdGl2aXR5U291cmNlEh8KG0FDVElWSVRZX1NPVVJDRV9VTlNQRUNJRklFRBAAEhoKFkFDVElWSVRZX1NPVVJDRV9TVFJBVkEQARIaChZBQ1RJVklUWV9TT1VSQ0VfR0FSTUlOEAIqigEKDEFjdGl2aXR5U29ydBIdChlBQ1RJVklUWV9TT1JUX1VOU1BFQ0lGSUVEEAASGgoWQUNUSVZJVFlfU09SVF9ESVNUQU5DRRABEiAKHEFDVElWSVRZX1NPUlRfRUxFVkFUSU9OX0dBSU4QAhIdChlBQ1RJVklUWV9TT1JUX01PVklOR19USU1FEAMqzwEKDExhcEludGVuc2l0eRIdChlMQVBfSU5URU5TSVRZX1VOU1BFQ0lGSUVEEAASGAoUTEFQX0lOVEVOU0lUWV9BQ1RJVkUQARIWChJMQVBfSU5URU5TSVRZX1JFU1QQAhIZChVMQVBfSU5URU5TSVRZX1dBUk1fVVAQAxIbChdMQVBfSU5URU5TSVRZX0NPT0xfRE9XThAEEhoKFkxBUF9JTlRFTlNJVFlfUkVDT1ZFUlkQBRIaChZMQVBfSU5URU5TSVRZX0lOVEVSVkFMEAYqagoPU3VtbWFyeUludGVydmFsEiAKHFNVTU1BUllfSU5URVJWQUxfVU5TUEVDSUZJRUQQABIZChVTVU1NQVJZX0lOVEVSVkFMX1dFRUsQARIaChZTVU1NQVJZX0lOVEVSVkFMX01PTlRIEAIytAIKD0FjdGl2aXR5U2VydmljZRJdCg5MaXN0QWN0aXZpdGllcxIkLmFjdGl2aXRpZXMudjEuTGlzdEFjdGl2aXRpZXNSZXF1ZXN0GiUuYWN0aXZpdGllcy52MS5MaXN0QWN0aXZpdGllc1Jlc3BvbnNlElQKC0dldEFjdGl2aXR5EiEuYWN0aXZpdGllcy52MS5HZXRBY3Rpdml0eVJlcXVlc3QaIi5hY3Rpdml0aWVzLnYxLkdldEFjdGl2aXR5UmVzcG9uc2USbAoTU3VtbWFyaXplQWN0aXZpdGllcxIpLmFjdGl2aXRpZXMudjEuU3VtbWFyaXplQWN0aXZpdGllc1JlcXVlc3QaKi5hY3Rpdml0aWVzLnYxLlN1bW1hcml6ZUFjdGl2aXRpZXNSZXNwb25zZULEAQoRY29tLmFjdGl2aXRpZXMudjFCD0FjdGl2aXRpZXNQcm90b1ABWklnaXRodWIuY29tL2JzLXRvb2xzL3RyYWlscnVubi5pbmcvaW50ZXJuYWwvZ2VuL2FjdGl2aXRpZXMvdjE7YWN0aXZpdGllc3YxogIDQVhYqgINQWN0aXZpdGllcy5WMcoCDUFjdGl2aXRpZXNcVjHiAhlBY3Rpdml0aWVzXFYxXEdQQk1ldGFkYXRh6gIOQWN0aXZpdGllczo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_plans_v1_plans]);
 
 /**
  * An activity recorded by the user.
@@ -397,6 +399,19 @@ export type ActivityStreams = Message<"activities.v1.ActivityStreams"> & {
    * @generated from field: repeated double grade_percent = 9;
    */
   gradePercent: number[];
+
+  /**
+   * Grade-adjusted speed in meters per second: the speed on the flat that
+   * takes the same effort, from velocity_mps and grade_percent, or the
+   * elevation's slope where the grade wasn't recorded. It's faster than the
+   * speed uphill and on steep descents, and slower on gentle descents. It
+   * follows the relative effort Strava fitted to runners' heart rates, so
+   * it's close to Strava's grade-adjusted pace, with grades steeper than 30%
+   * adjusted as 30%. Computed when the activity is read, not recorded.
+   *
+   * @generated from field: repeated double grade_adjusted_velocity_mps = 10;
+   */
+  gradeAdjustedVelocityMps: number[];
 };
 
 /**
@@ -524,6 +539,14 @@ export type GetActivityRequest = Message<"activities.v1.GetActivityRequest"> & {
    * @generated from field: int32 max_stream_points = 3;
    */
   maxStreamPoints: number;
+
+  /**
+   * Include the laps and the kilometer splits. Much smaller than the
+   * streams, so prefer them to see how the pace or heart rate went.
+   *
+   * @generated from field: bool include_laps = 4;
+   */
+  includeLaps: boolean;
 };
 
 /**
@@ -557,6 +580,23 @@ export type GetActivityResponse = Message<"activities.v1.GetActivityResponse"> &
    * @generated from field: repeated activities.v1.ActivityPhoto photos = 3;
    */
   photos: ActivityPhoto[];
+
+  /**
+   * The laps, in order, if requested. Empty if the watch recorded none, or
+   * the activity's data has no laps, like activities imported from a Strava
+   * archive.
+   *
+   * @generated from field: repeated activities.v1.ActivityLap laps = 4;
+   */
+  laps: ActivityLap[];
+
+  /**
+   * The splits of each kilometer, and the rest at the end, if requested and
+   * the activity has streams.
+   *
+   * @generated from field: repeated activities.v1.ActivitySplit splits = 5;
+   */
+  splits: ActivitySplit[];
 };
 
 /**
@@ -565,6 +605,231 @@ export type GetActivityResponse = Message<"activities.v1.GetActivityResponse"> &
  */
 export const GetActivityResponseSchema: GenMessage<GetActivityResponse> = /*@__PURE__*/
   messageDesc(file_activities_v1_activities, 7);
+
+/**
+ * A lap of an activity, as the watch split it: by the lap button,
+ * automatically every kilometer, or at each step of a structured workout.
+ * The time, distance, speeds and heart rates are the watch's; the
+ * grade-adjusted speed, elevation and start are from the streams.
+ *
+ * @generated from message activities.v1.ActivityLap
+ */
+export type ActivityLap = Message<"activities.v1.ActivityLap"> & {
+  /**
+   * Seconds from the start of the activity to the lap's start.
+   *
+   * @generated from field: int32 start_seconds = 1;
+   */
+  startSeconds: number;
+
+  /**
+   * Seconds from the lap's start to its end, pauses included.
+   *
+   * @generated from field: int32 elapsed_time_seconds = 2;
+   */
+  elapsedTimeSeconds: number;
+
+  /**
+   * Seconds moving in the lap.
+   *
+   * @generated from field: int32 moving_time_seconds = 3;
+   */
+  movingTimeSeconds: number;
+
+  /**
+   * The lap's distance in meters.
+   *
+   * @generated from field: double distance_meters = 4;
+   */
+  distanceMeters: number;
+
+  /**
+   * The distance along the activity where the lap starts, in meters, to
+   * find it in the streams. 0 without streams.
+   *
+   * @generated from field: double start_distance_meters = 5;
+   */
+  startDistanceMeters: number;
+
+  /**
+   * The average moving speed in meters per second. 0 if not recorded.
+   *
+   * @generated from field: double average_speed_mps = 6;
+   */
+  averageSpeedMps: number;
+
+  /**
+   * The fastest speed in meters per second. 0 if not recorded.
+   *
+   * @generated from field: double max_speed_mps = 7;
+   */
+  maxSpeedMps: number;
+
+  /**
+   * The grade-adjusted average speed in meters per second, see
+   * ActivityStreams.grade_adjusted_velocity_mps. 0 without streams.
+   *
+   * @generated from field: double grade_adjusted_speed_mps = 8;
+   */
+  gradeAdjustedSpeedMps: number;
+
+  /**
+   * The average heart rate in beats per minute. 0 if not recorded.
+   *
+   * @generated from field: double average_heartrate_bpm = 9;
+   */
+  averageHeartrateBpm: number;
+
+  /**
+   * The highest heart rate in beats per minute. 0 if not recorded.
+   *
+   * @generated from field: double max_heartrate_bpm = 10;
+   */
+  maxHeartrateBpm: number;
+
+  /**
+   * The elevation gained in meters.
+   *
+   * @generated from field: double elevation_gain_meters = 11;
+   */
+  elevationGainMeters: number;
+
+  /**
+   * The elevation lost in meters. 0 without streams.
+   *
+   * @generated from field: double elevation_loss_meters = 12;
+   */
+  elevationLossMeters: number;
+
+  /**
+   * What part of a workout the watch recorded the lap as. Unspecified for
+   * Strava's laps, which don't say.
+   *
+   * @generated from field: activities.v1.LapIntensity intensity = 13;
+   */
+  intensity: LapIntensity;
+
+  /**
+   * The step of the planned workout the activity completed that the lap
+   * was, see TrainingPlanService. Unset unless the activity completed a
+   * structured run and its laps match the run's steps one to one, as when
+   * the watch followed it, with possibly one more lap after the end.
+   *
+   * @generated from field: plans.v1.RunStep planned_step = 14;
+   */
+  plannedStep?: RunStep | undefined;
+
+  /**
+   * The planned step's heart rate target in beats per minute, resolved
+   * from the thresholds and zones it's relative to, by the user's current
+   * lactate profile. 0 if the step has no heart rate target, or it needs a
+   * threshold the user doesn't have.
+   *
+   * @generated from field: int32 target_low_heart_rate_bpm = 15;
+   */
+  targetLowHeartRateBpm: number;
+
+  /**
+   * The top of the planned step's heart rate target in beats per minute. 0
+   * if none.
+   *
+   * @generated from field: int32 target_high_heart_rate_bpm = 16;
+   */
+  targetHighHeartRateBpm: number;
+};
+
+/**
+ * Describes the message activities.v1.ActivityLap.
+ * Use `create(ActivityLapSchema)` to create a new message.
+ */
+export const ActivityLapSchema: GenMessage<ActivityLap> = /*@__PURE__*/
+  messageDesc(file_activities_v1_activities, 8);
+
+/**
+ * A split of an activity: a kilometer, or the rest at the end, from the
+ * streams.
+ *
+ * @generated from message activities.v1.ActivitySplit
+ */
+export type ActivitySplit = Message<"activities.v1.ActivitySplit"> & {
+  /**
+   * Seconds from the start of the activity to the split's start.
+   *
+   * @generated from field: int32 start_seconds = 1;
+   */
+  startSeconds: number;
+
+  /**
+   * Seconds from the split's start to its end, stops included.
+   *
+   * @generated from field: int32 elapsed_time_seconds = 2;
+   */
+  elapsedTimeSeconds: number;
+
+  /**
+   * Seconds moving in the split, at least 0.5 m/s.
+   *
+   * @generated from field: int32 moving_time_seconds = 3;
+   */
+  movingTimeSeconds: number;
+
+  /**
+   * The split's distance in meters: 1000, or less for the last.
+   *
+   * @generated from field: double distance_meters = 4;
+   */
+  distanceMeters: number;
+
+  /**
+   * The distance along the activity where the split starts, in meters.
+   *
+   * @generated from field: double start_distance_meters = 5;
+   */
+  startDistanceMeters: number;
+
+  /**
+   * The average moving speed in meters per second. 0 if it never moved.
+   *
+   * @generated from field: double average_speed_mps = 6;
+   */
+  averageSpeedMps: number;
+
+  /**
+   * The grade-adjusted average speed in meters per second, see
+   * ActivityStreams.grade_adjusted_velocity_mps. 0 if it never moved.
+   *
+   * @generated from field: double grade_adjusted_speed_mps = 7;
+   */
+  gradeAdjustedSpeedMps: number;
+
+  /**
+   * The average heart rate in beats per minute. 0 if not recorded.
+   *
+   * @generated from field: double average_heartrate_bpm = 8;
+   */
+  averageHeartrateBpm: number;
+
+  /**
+   * The elevation gained in meters, from the smoothed elevation.
+   *
+   * @generated from field: double elevation_gain_meters = 9;
+   */
+  elevationGainMeters: number;
+
+  /**
+   * The elevation lost in meters, from the smoothed elevation.
+   *
+   * @generated from field: double elevation_loss_meters = 10;
+   */
+  elevationLossMeters: number;
+};
+
+/**
+ * Describes the message activities.v1.ActivitySplit.
+ * Use `create(ActivitySplitSchema)` to create a new message.
+ */
+export const ActivitySplitSchema: GenMessage<ActivitySplit> = /*@__PURE__*/
+  messageDesc(file_activities_v1_activities, 9);
 
 /**
  * @generated from message activities.v1.SummarizeActivitiesRequest
@@ -633,7 +898,7 @@ export type SummarizeActivitiesRequest = Message<"activities.v1.SummarizeActivit
  * Use `create(SummarizeActivitiesRequestSchema)` to create a new message.
  */
 export const SummarizeActivitiesRequestSchema: GenMessage<SummarizeActivitiesRequest> = /*@__PURE__*/
-  messageDesc(file_activities_v1_activities, 8);
+  messageDesc(file_activities_v1_activities, 10);
 
 /**
  * Time in heart rate zones around the user's aerobic threshold (AeT) and
@@ -679,7 +944,7 @@ export type HeartRateZones = Message<"activities.v1.HeartRateZones"> & {
  * Use `create(HeartRateZonesSchema)` to create a new message.
  */
 export const HeartRateZonesSchema: GenMessage<HeartRateZones> = /*@__PURE__*/
-  messageDesc(file_activities_v1_activities, 9);
+  messageDesc(file_activities_v1_activities, 11);
 
 /**
  * Activity totals for a period.
@@ -749,7 +1014,7 @@ export type ActivitySummary = Message<"activities.v1.ActivitySummary"> & {
  * Use `create(ActivitySummarySchema)` to create a new message.
  */
 export const ActivitySummarySchema: GenMessage<ActivitySummary> = /*@__PURE__*/
-  messageDesc(file_activities_v1_activities, 10);
+  messageDesc(file_activities_v1_activities, 12);
 
 /**
  * @generated from message activities.v1.SummarizeActivitiesResponse
@@ -784,7 +1049,7 @@ export type SummarizeActivitiesResponse = Message<"activities.v1.SummarizeActivi
  * Use `create(SummarizeActivitiesResponseSchema)` to create a new message.
  */
 export const SummarizeActivitiesResponseSchema: GenMessage<SummarizeActivitiesResponse> = /*@__PURE__*/
-  messageDesc(file_activities_v1_activities, 11);
+  messageDesc(file_activities_v1_activities, 13);
 
 /**
  * Where an activity's data comes from.
@@ -860,6 +1125,68 @@ export const ActivitySortSchema: GenEnum<ActivitySort> = /*@__PURE__*/
   enumDesc(file_activities_v1_activities, 1);
 
 /**
+ * What part of a workout a lap was, as the watch recorded it.
+ *
+ * @generated from enum activities.v1.LapIntensity
+ */
+export enum LapIntensity {
+  /**
+   * Unknown.
+   *
+   * @generated from enum value: LAP_INTENSITY_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Running, outside a workout or in one.
+   *
+   * @generated from enum value: LAP_INTENSITY_ACTIVE = 1;
+   */
+  ACTIVE = 1,
+
+  /**
+   * Standing still between intervals.
+   *
+   * @generated from enum value: LAP_INTENSITY_REST = 2;
+   */
+  REST = 2,
+
+  /**
+   * Warming up.
+   *
+   * @generated from enum value: LAP_INTENSITY_WARM_UP = 3;
+   */
+  WARM_UP = 3,
+
+  /**
+   * Cooling down.
+   *
+   * @generated from enum value: LAP_INTENSITY_COOL_DOWN = 4;
+   */
+  COOL_DOWN = 4,
+
+  /**
+   * Easy running or walking between intervals.
+   *
+   * @generated from enum value: LAP_INTENSITY_RECOVERY = 5;
+   */
+  RECOVERY = 5,
+
+  /**
+   * A hard interval.
+   *
+   * @generated from enum value: LAP_INTENSITY_INTERVAL = 6;
+   */
+  INTERVAL = 6,
+}
+
+/**
+ * Describes the enum activities.v1.LapIntensity.
+ */
+export const LapIntensitySchema: GenEnum<LapIntensity> = /*@__PURE__*/
+  enumDesc(file_activities_v1_activities, 2);
+
+/**
  * SummaryInterval is the length of a summary period.
  *
  * @generated from enum activities.v1.SummaryInterval
@@ -889,7 +1216,7 @@ export enum SummaryInterval {
  * Describes the enum activities.v1.SummaryInterval.
  */
 export const SummaryIntervalSchema: GenEnum<SummaryInterval> = /*@__PURE__*/
-  enumDesc(file_activities_v1_activities, 2);
+  enumDesc(file_activities_v1_activities, 3);
 
 /**
  * ActivityService queries the user's recorded activities, synced from Strava.
@@ -911,7 +1238,8 @@ export const ActivityService: GenService<{
   },
   /**
    * Get a single activity with its photos, optionally with its recorded data
-   * streams (GPS, elevation, heart rate, etc.).
+   * streams (GPS, elevation, heart rate, etc.), and its laps and kilometer
+   * splits, to see how intervals, a track session or a race went.
    *
    * @generated from rpc activities.v1.ActivityService.GetActivity
    */

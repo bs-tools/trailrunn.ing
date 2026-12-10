@@ -12,6 +12,17 @@ export interface ProfileMarker {
   label: string;
 }
 
+/**
+ * SecondaryBand is a range of the second series over a stretch of the
+ * profile, e.g. the planned heart rate of an interval.
+ */
+export interface SecondaryBand {
+  startMeters: number;
+  endMeters: number;
+  low: number;
+  high: number;
+}
+
 // ProfileRange is a stretch of the profile, e.g. a section of a story.
 export interface ProfileRange {
   startMeters: number;
@@ -74,6 +85,8 @@ interface ElevationProfileProps {
    * the plotted values are clamped. Defaults to the value and the label.
    */
   secondaryReadout?: (index: number) => string;
+  // Ranges of the second series shaded over stretches, e.g. targets.
+  secondaryBands?: SecondaryBand[];
   markers?: ProfileMarker[];
   // Stretches shaded behind the profile, e.g. the sections of a story.
   ranges?: ProfileRange[];
@@ -121,6 +134,7 @@ const SNOW_PALETTE: Palette = {
 
 const NO_MARKERS: ProfileMarker[] = [];
 const NO_RANGES: ProfileRange[] = [];
+const NO_SECONDARY_BANDS: SecondaryBand[] = [];
 const NO_LEVELS: ProfilePoint[] = [];
 
 const NO_POINT: ProfilePoint = { distanceMeters: 0, elevationMeters: 0 };
@@ -282,6 +296,7 @@ const ElevationProfile: React.FC<ElevationProfileProps> = ({
   secondaryInverted = false,
   formatSecondary = formatRounded,
   secondaryReadout,
+  secondaryBands = NO_SECONDARY_BANDS,
   markers = NO_MARKERS,
   ranges = NO_RANGES,
   levelLine = NO_LEVELS,
@@ -391,16 +406,30 @@ const ElevationProfile: React.FC<ElevationProfileProps> = ({
   let secondaryPath = "";
   let secondaryMin = 0;
   let secondaryMax = 0;
+  let secondaryLow = 0;
+  let secondarySpan = 1;
+  const secondaryY = (value: number): number => {
+    const fraction = (value - secondaryLow) / secondarySpan;
+    return (
+      marginTop + (secondaryInverted ? fraction : 1 - fraction) * plotHeight
+    );
+  };
   if (hasSecondary) {
     secondaryMin = Infinity;
     secondaryMax = -Infinity;
-    for (const value of secondary) {
+    // The bands widen the scale, so a target the line missed still shows.
+    const values = [
+      ...secondary,
+      ...secondaryBands.flatMap((band) => [band.low, band.high]),
+    ];
+    for (const value of values) {
       if (isPresent(value)) {
         secondaryMin = Math.min(secondaryMin, value);
         secondaryMax = Math.max(secondaryMax, value);
       }
     }
-    const span = Math.max(secondaryMax - secondaryMin, 10);
+    secondaryLow = secondaryMin;
+    secondarySpan = Math.max(secondaryMax - secondaryMin, 10);
     const commands: string[] = [];
     let drawing = false;
     for (let index = 0; index < points.length; index += stride) {
@@ -409,12 +438,8 @@ const ElevationProfile: React.FC<ElevationProfileProps> = ({
         drawing = false;
         continue;
       }
-      const fraction = (value - secondaryMin) / span;
       const xValue = xFor(pointAt(points, index).distanceMeters).toFixed(1);
-      const yValue = (
-        marginTop +
-        (secondaryInverted ? fraction : 1 - fraction) * plotHeight
-      ).toFixed(1);
+      const yValue = secondaryY(value).toFixed(1);
       commands.push(`${drawing ? "L" : "M"}${xValue},${yValue}`);
       drawing = true;
     }
@@ -600,6 +625,27 @@ const ElevationProfile: React.FC<ElevationProfileProps> = ({
                 </text>
               )
           )}
+          {hasSecondary &&
+            secondaryBands.map((band) => {
+              const x1 = xFor(Math.max(band.startMeters, minDistance));
+              const x2 = xFor(Math.min(band.endMeters, maxDistance));
+              const y1 = secondaryY(band.low);
+              const y2 = secondaryY(band.high);
+              return (
+                <rect
+                  key={`target-${band.startMeters}-${band.endMeters}`}
+                  x={x1}
+                  y={Math.min(y1, y2)}
+                  width={Math.max(x2 - x1, 0)}
+                  height={Math.max(Math.abs(y2 - y1), 1)}
+                  fill="#dc2626"
+                  fillOpacity={0.12}
+                  stroke="#dc2626"
+                  strokeOpacity={0.35}
+                  strokeDasharray="3 2"
+                />
+              );
+            })}
           {secondaryPath !== "" && (
             <path
               d={secondaryPath}

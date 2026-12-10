@@ -20,7 +20,7 @@ import { RunBlockSchema, RunStepKind } from "gen/plans/v1/plans_pb";
 import { formatPace } from "helpers/format";
 import React, { useState } from "react";
 
-const KIND_LABELS: Record<RunStepKind, string> = {
+export const KIND_LABELS: Record<RunStepKind, string> = {
   [RunStepKind.UNSPECIFIED]: "Step",
   [RunStepKind.WARM_UP]: "Warm-up",
   [RunStepKind.RUN]: "Run",
@@ -29,7 +29,7 @@ const KIND_LABELS: Record<RunStepKind, string> = {
   [RunStepKind.COOL_DOWN]: "Cool-down",
 };
 
-const KIND_DOTS: Record<RunStepKind, string> = {
+export const KIND_DOTS: Record<RunStepKind, string> = {
   [RunStepKind.UNSPECIFIED]: "bg-gray-400",
   [RunStepKind.WARM_UP]: "bg-amber-400",
   [RunStepKind.RUN]: "bg-red-600",
@@ -59,7 +59,7 @@ const formatStepDuration = (step: RunStep): string => {
 };
 
 // FormatTarget formats a step's target, empty if it has none.
-const formatTarget = (step: RunStep): string => {
+export const formatTarget = (step: RunStep): string => {
   switch (step.target.case) {
     case "heartRate": {
       return formatHeartRate(step.target.value);

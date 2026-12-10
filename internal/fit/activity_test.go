@@ -123,3 +123,46 @@ func TestDecodeActivityUTCOffset(t *testing.T) {
 		t.Errorf("got offset %v from an unset clock, want none", a.UTCOffset)
 	}
 }
+
+func TestDecodeActivityLaps(t *testing.T) {
+	t.Parallel()
+	start := time.Date(2026, 12, 9, 17, 0, 0, 0, time.UTC)
+	var f fit.Writer
+	f.Define(0, fit.FileIDMessage, fit.EnumField(0))
+	f.Data(0, uint8(4)) // An activity file.
+	f.Define(1, 18, fit.Uint32Field(2))
+	f.Data(1, fit.Time(start))
+	// A warm-up lap of a workout, with the enhanced speed, and a manual lap
+	// with only the old speed field and no workout step.
+	f.Define(2, 19,
+		fit.Uint32Field(2), fit.Uint32Field(7), fit.Uint32Field(8), fit.Uint32Field(9),
+		fit.Uint32Field(110), fit.Uint8Field(15), fit.Uint8Field(16), fit.Uint16Field(21),
+		fit.EnumField(23), fit.EnumField(24), fit.Uint16Field(71))
+	f.Data(2, fit.Time(start), uint32(605_000), uint32(600_000), uint32(200_000),
+		uint32(3333), uint8(132), uint8(141), uint16(12),
+		uint8(fit.IntensityWarmUp), uint8(fit.LapTriggerTime), uint16(0))
+	f.Define(3, 19, fit.Uint32Field(2), fit.Uint32Field(7), fit.Uint32Field(9), fit.Uint16Field(13), fit.EnumField(24))
+	f.Data(3, fit.Time(start.Add(605*time.Second)), uint32(90_000), uint32(40_000), uint16(4444), uint8(fit.LapTriggerManual))
+	var buf bytes.Buffer
+	if err := f.WriteFile(&buf); err != nil {
+		t.Fatal(err)
+	}
+	a, err := fit.DecodeActivity(buf.Bytes())
+	if err != nil {
+		t.Fatalf("DecodeActivity: %v", err)
+	}
+	if len(a.Laps) != 2 {
+		t.Fatalf("got %d laps, want 2", len(a.Laps))
+	}
+	warmUp, manual := a.Laps[0], a.Laps[1]
+	if !warmUp.StartTime.Equal(start) || warmUp.ElapsedTime != 605*time.Second || warmUp.TimerTime != 10*time.Minute ||
+		warmUp.DistanceMeters != 2000 || warmUp.AverageSpeedMPS != 3.333 || warmUp.AverageHeartRateBPM != 132 ||
+		warmUp.MaxHeartRateBPM != 141 || warmUp.AscentMeters != 12 || !warmUp.HasIntensity || warmUp.Intensity != fit.IntensityWarmUp ||
+		!warmUp.HasTrigger || warmUp.Trigger != fit.LapTriggerTime || !warmUp.HasWorkoutStep || warmUp.WorkoutStep != 0 {
+		t.Errorf("unexpected warm-up lap %+v", warmUp)
+	}
+	if manual.DistanceMeters != 400 || manual.AverageSpeedMPS != 4.444 || manual.ElapsedTime != 90*time.Second ||
+		manual.HasIntensity || manual.HasWorkoutStep || manual.Trigger != fit.LapTriggerManual {
+		t.Errorf("unexpected manual lap %+v", manual)
+	}
+}

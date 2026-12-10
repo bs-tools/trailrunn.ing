@@ -12,6 +12,7 @@ import (
 	"github.com/bs-tools/trailrunn.ing/internal/geo"
 	"github.com/bs-tools/trailrunn.ing/internal/plans"
 	"github.com/bs-tools/trailrunn.ing/internal/services/route"
+	"github.com/bs-tools/trailrunn.ing/internal/services/runsteps"
 	"github.com/bs-tools/trailrunn.ing/internal/store"
 	"github.com/jackc/pgx/v5/pgtype"
 	"google.golang.org/protobuf/proto"
@@ -423,8 +424,8 @@ func workoutToProto(w *plans.Workout) *plansv1.Workout {
 			TargetDurationSeconds:     w.TargetDurationSeconds,
 			TargetTerrain:             route.TerrainToProto(w.TargetTerrain),
 			RouteId:                   store.UUIDToString(w.RouteID),
-			Blocks:                    runBlocksToProto(w.RunBlocks),
-			HeartRate:                 heartRateToProto(w.RunHeartRate),
+			Blocks:                    runsteps.BlocksToProto(w.RunBlocks),
+			HeartRate:                 runsteps.HeartRateToProto(w.RunHeartRate),
 			LactateTest:               w.LactateTest,
 			Fueling:                   runFuelingToProto(w),
 		}.Build()

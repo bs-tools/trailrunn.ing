@@ -28,9 +28,11 @@ const (
 )
 
 // ThresholdRepository lists the user's lactate tests, whose thresholds
-// heart rate zones default to.
+// heart rate zones default to, and gets the thresholds of heart rate
+// targets.
 type ThresholdRepository interface {
 	ListTests(ctx context.Context, userID pgtype.UUID) ([]*lactate.Test, error)
+	GetHeartRateThresholds(ctx context.Context, userID pgtype.UUID) (lactate.HeartRateThresholds, error)
 }
 
 // zoneThresholds are the heart rates the zones are divided at, in bpm. The

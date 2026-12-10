@@ -171,32 +171,22 @@ func (s *Syncer) userThresholds(ctx context.Context, userID pgtype.UUID) (thresh
 	}
 	// The tests are listed with the latest first.
 	for _, test := range tests {
-		if t.aerobic == 0 {
-			t.aerobic = test.HeartRateAt(lactate.AerobicThresholdMmolPerLiter)
-		}
-		if t.anaerobic == 0 {
-			t.anaerobic = test.HeartRateAt(lactate.AnaerobicThresholdMmolPerLiter)
-		}
-		if t.lactateStart == 0 && len(test.Stages) > 0 {
+		if len(test.Stages) > 0 {
 			t.lactateStart = test.Stages[0].HeartRateBPM
+			break
 		}
 	}
-	// The next test is run around the threshold the user's profile expects,
-	// which is the latest test's until the profile is set.
-	t.lactateThreshold = t.aerobic
 	profile, err := s.thresholds.GetProfile(ctx, userID)
 	if err != nil {
 		return t, err
 	}
+	current := lactate.CurrentThresholds(tests, profile)
+	t.aerobic, t.anaerobic, t.max = current.AerobicBPM, current.AnaerobicBPM, current.MaxBPM
+	// The next test is run around the threshold the user's profile expects,
+	// which is the latest test's until the profile is set.
+	t.lactateThreshold = t.aerobic
 	if profile != nil {
 		t.lactateThreshold = profile.AerobicThresholdHeartRateBPM
-		// The profile's estimate is the latest test's unless the user
-		// corrected it, so it's the aerobic threshold of heart rate
-		// targets and zones too. Cleared, they stay the latest test's.
-		if profile.AerobicThresholdHeartRateBPM > 0 {
-			t.aerobic = profile.AerobicThresholdHeartRateBPM
-		}
-		t.max = profile.MaxHeartRateBPM
 	}
 	if t.max == 0 {
 		if t.max, err = s.thresholds.EstimateMaxHeartRate(ctx, userID); err != nil {

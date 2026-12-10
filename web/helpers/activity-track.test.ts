@@ -120,6 +120,26 @@ describe("buildTrack", () => {
     assert.equal(track.profile.length, 4);
   });
 
+  it("plots the grade-adjusted pace, with gaps where stopped", () => {
+    const track = buildTrack(
+      activity,
+      streams([4, 4, 0, 4], { gradeAdjustedVelocityMps: [5, 5, 3, 5] })
+    );
+    assert.deepEqual(rounded(track.gradeAdjustedPace), [200, 200, NaN, 200]);
+    assert.deepEqual(rounded(track.plottedGradeAdjustedPace), [
+      200,
+      200,
+      NaN,
+      200,
+    ]);
+  });
+
+  it("has no grade-adjusted pace without its stream", () => {
+    const track = buildTrack(activity, streams([4, 4, 4, 4]));
+    assert.deepEqual(track.gradeAdjustedPace, []);
+    assert.deepEqual(track.plottedGradeAdjustedPace, []);
+  });
+
   it("has no pace without streams", () => {
     const track = buildTrack(activity, undefined);
     assert.deepEqual(track.pace, []);

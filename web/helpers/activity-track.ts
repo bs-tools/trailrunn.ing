@@ -21,6 +21,12 @@ export interface Track {
   pace: number[];
   // The pace clamped to PACE_PLOT_RANGE, to plot without flattening the chart.
   plottedPace: number[];
+  /**
+   * The grade-adjusted pace, the same way, from the server's grade-adjusted
+   * speed: the flat pace that takes the same effort. Empty without it.
+   */
+  gradeAdjustedPace: number[];
+  plottedGradeAdjustedPace: number[];
 }
 
 /**
@@ -69,12 +75,21 @@ const moving = (speed: number): boolean =>
 /**
  * SmoothSpeeds replaces each moving point's speed with the mean speed of the
  * moving points within PACE_SMOOTHING_SECONDS around it. Stopped points are
- * NaN, and don't slow down their neighbors. Without times, the speeds are
- * left as they are, as there's no way to know the window.
+ * NaN, and don't slow down their neighbors. Whether a point is moving goes
+ * by its actual speed, which for grade-adjusted speeds isn't the speed
+ * smoothed: steep hiking adjusted for the grade can be faster than a stop.
+ * Without times, the speeds are left as they are, as there's no way to know
+ * the window.
  */
-const smoothSpeeds = (speeds: number[], times: number[]): number[] => {
+const smoothSpeeds = (
+  speeds: number[],
+  times: number[],
+  actualSpeeds: number[] = speeds
+): number[] => {
+  const isMoving = (index: number) =>
+    moving(actualSpeeds[index] ?? NaN) && Number.isFinite(speeds[index]);
   if (times.length !== speeds.length) {
-    return speeds.map((speed) => (moving(speed) ? speed : NaN));
+    return speeds.map((speed, index) => (isMoving(index) ? speed : NaN));
   }
   const half = PACE_SMOOTHING_SECONDS / 2;
   const result: number[] = [];
@@ -83,27 +98,49 @@ const smoothSpeeds = (speeds: number[], times: number[]): number[] => {
   let high = 0;
   let sum = 0;
   let count = 0;
-  for (const [index, speed] of speeds.entries()) {
+  for (const index of speeds.keys()) {
     const time = times[index] ?? 0;
     while (high < speeds.length && (times[high] ?? 0) <= time + half) {
-      const added = speeds[high] ?? 0;
-      if (moving(added)) {
-        sum += added;
+      if (isMoving(high)) {
+        sum += speeds[high] ?? 0;
         count++;
       }
       high++;
     }
     while (low < high && (times[low] ?? 0) < time - half) {
-      const removed = speeds[low] ?? 0;
-      if (moving(removed)) {
-        sum -= removed;
+      if (isMoving(low)) {
+        sum -= speeds[low] ?? 0;
         count--;
       }
       low++;
     }
-    result.push(moving(speed) && count > 0 ? sum / count : NaN);
+    result.push(isMoving(index) && count > 0 ? sum / count : NaN);
   }
   return result;
+};
+
+/**
+ * ToPace converts speeds in meters per second to paces in seconds per
+ * kilometer, keeping NaN gaps.
+ */
+const toPace = (speeds: number[]): number[] =>
+  speeds.map((speed) => (Number.isNaN(speed) ? NaN : 1000 / speed));
+
+/**
+ * ActualSpeeds returns the speed at each of the count points, from the speed
+ * stream, or else from the distance and time streams, or empty.
+ */
+const actualSpeeds = (streams: ActivityStreams, count: number): number[] => {
+  if (streams.velocityMps.length === count) {
+    return streams.velocityMps;
+  }
+  if (
+    streams.distanceMeters.length === count &&
+    streams.timeSeconds.length === count
+  ) {
+    return deriveSpeeds(streams.distanceMeters, streams.timeSeconds);
+  }
+  return [];
 };
 
 /**
@@ -116,17 +153,30 @@ export const buildPace = (
   count: number
 ): number[] => {
   const times = streams.timeSeconds.length === count ? streams.timeSeconds : [];
-  let speeds: number[] = [];
-  if (streams.velocityMps.length === count) {
-    speeds = streams.velocityMps;
-  } else if (streams.distanceMeters.length === count && times.length > 0) {
-    speeds = deriveSpeeds(streams.distanceMeters, times);
-  }
+  const speeds = actualSpeeds(streams, count);
   if (count === 0 || speeds.length === 0) {
     return [];
   }
-  return smoothSpeeds(speeds, times).map((speed) =>
-    Number.isNaN(speed) ? NaN : 1000 / speed
+  return toPace(smoothSpeeds(speeds, times));
+};
+
+/**
+ * BuildGradeAdjustedPace returns the smoothed grade-adjusted pace at each of
+ * the count points, like buildPace, with gaps where the actual speed is a
+ * stop. It's empty without the grade-adjusted speed stream.
+ */
+export const buildGradeAdjustedPace = (
+  streams: ActivityStreams,
+  count: number
+): number[] => {
+  const adjusted = streams.gradeAdjustedVelocityMps;
+  if (count === 0 || adjusted.length !== count) {
+    return [];
+  }
+  const times = streams.timeSeconds.length === count ? streams.timeSeconds : [];
+  const speeds = actualSpeeds(streams, count);
+  return toPace(
+    smoothSpeeds(adjusted, times, speeds.length === count ? speeds : adjusted)
   );
 };
 
@@ -149,8 +199,10 @@ export const buildTrack = (
 ): Track => {
   if (streams === undefined || streams.lat.length === 0) {
     return {
+      gradeAdjustedPace: [],
       heartRate: [],
       pace: [],
+      plottedGradeAdjustedPace: [],
       plottedPace: [],
       positions: decodePolyline(activity.summaryPolyline),
       profile: [],
@@ -175,9 +227,13 @@ export const buildTrack = (
   }
   // The profile, and so the pace plotted along it, needs both streams.
   const pace = profile.length > 0 ? buildPace(streams, count) : [];
+  const gradeAdjustedPace =
+    profile.length > 0 ? buildGradeAdjustedPace(streams, count) : [];
   return {
+    gradeAdjustedPace,
     heartRate,
     pace,
+    plottedGradeAdjustedPace: gradeAdjustedPace.map(clampPace),
     plottedPace: pace.map(clampPace),
     positions,
     profile,

@@ -1,3 +1,5 @@
+import ActivityLaps from "@components/activities/activity-laps";
+import type { StretchKind } from "@components/activities/activity-laps";
 import ActivityPhotos, {
   ActivityPhotoMarkers,
   placePhotos,
@@ -40,7 +42,8 @@ import {
   listTripReports,
 } from "gen/trips/v1/trips-TripReportService_connectquery";
 import { TripReportService } from "gen/trips/v1/trips_pb";
-import { buildTrack } from "helpers/activity-track";
+import { stretchRanges, targetBands } from "helpers/activity-laps";
+import { PACE_PLOT_RANGE, buildTrack } from "helpers/activity-track";
 import {
   formatDate,
   formatHoursMinutes,
@@ -57,12 +60,29 @@ import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 // ProfileSeries is the series drawn over the elevation profile.
-type ProfileSeries = "heartRate" | "pace";
+type ProfileSeries = "heartRate" | "pace" | "gradeAdjustedPace";
+
+const SERIES: ProfileSeries[] = ["heartRate", "pace", "gradeAdjustedPace"];
 
 const SERIES_LABELS: Record<ProfileSeries, string> = {
+  gradeAdjustedPace: "Grade-adjusted pace",
   heartRate: "Heart rate",
   pace: "Pace",
 };
+
+// SERIES_BUTTONS are the toggle's shorter labels.
+const SERIES_BUTTONS: Record<ProfileSeries, string> = {
+  gradeAdjustedPace: "GAP",
+  heartRate: "Heart rate",
+  pace: "Pace",
+};
+
+// ClampPaceTarget keeps a target band within the plotted paces.
+const clampPaceTarget = (secondsPerKm: number): number =>
+  Math.min(
+    Math.max(secondsPerKm, PACE_PLOT_RANGE.fastest),
+    PACE_PLOT_RANGE.slowest
+  );
 
 // FormatPaceTick formats seconds per kilometer for the axis, e.g. 4:02.
 const formatPaceTick = (secondsPerKm: number): string =>
@@ -75,6 +95,7 @@ const ActivityPage: React.FC = () => {
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const { isPending, isError, data, error, refetch } = useQuery(getActivity, {
     id,
+    includeLaps: true,
     includeStreams: true,
     maxStreamPoints: 2000,
   });
@@ -110,6 +131,9 @@ const ActivityPage: React.FC = () => {
   );
   // The series picked over the elevation profile, or the default.
   const [pickedSeries, setPickedSeries] = useState<ProfileSeries | null>(null);
+  // The table of laps or splits, and the row hovered to show on the chart.
+  const [stretchKind, setStretchKind] = useState<StretchKind>("laps");
+  const [hoveredStretch, setHoveredStretch] = useState<number | null>(null);
   // The index of the photo shown in the lightbox.
   const [openPhoto, setOpenPhoto] = useState<number | null>(null);
 
@@ -131,15 +155,39 @@ const ActivityPage: React.FC = () => {
     return <p>Activity not found.</p>;
   }
   // Heart rate is the default where there is one, as it was recorded.
-  const availableSeries = (["heartRate", "pace"] as const).filter((option) =>
-    option === "heartRate"
-      ? track.heartRate.some((bpm) => bpm > 0)
-      : track.pace.some((pace) => !Number.isNaN(pace))
-  );
+  const availableSeries = SERIES.filter((option) => {
+    switch (option) {
+      case "heartRate": {
+        return track.heartRate.some((bpm) => bpm > 0);
+      }
+      case "pace": {
+        return track.pace.some((pace) => !Number.isNaN(pace));
+      }
+      default: {
+        return track.gradeAdjustedPace.some((pace) => !Number.isNaN(pace));
+      }
+    }
+  });
   const series =
     pickedSeries !== null && availableSeries.includes(pickedSeries)
       ? pickedSeries
       : availableSeries[0];
+  const { laps, splits } = data;
+  const stretches = laps.length > 1 && stretchKind === "laps" ? laps : splits;
+  // Only the hovered row is shaded: kilometers striped all along are noise.
+  const stretchRangesShown = stretchRanges(stretches, hoveredStretch).filter(
+    (range) => range.active === true
+  );
+  // Planned targets shade the chart where the laps followed a workout.
+  const bands =
+    series === "heartRate"
+      ? targetBands(laps, "heartRate")
+      : targetBands(laps, "pace").map((band) => ({
+          endMeters: band.endMeters,
+          high: clampPaceTarget(band.high),
+          low: clampPaceTarget(band.low),
+          startMeters: band.startMeters,
+        }));
   const [start] = track.positions;
   const finish = track.positions.at(-1);
   let hoverPosition: LatLngTuple | null = null;
@@ -315,23 +363,32 @@ const ActivityPage: React.FC = () => {
                           setPickedSeries(option);
                         }}
                       >
-                        {SERIES_LABELS[option]}
+                        {SERIES_BUTTONS[option]}
                       </button>
                     ))}
                   </div>
                 )
               }
             >
-              {series === "pace" ? (
+              {series === "pace" || series === "gradeAdjustedPace" ? (
                 <ElevationProfile
                   points={track.profile}
-                  secondary={track.plottedPace}
-                  secondaryLabel="Pace"
+                  secondary={
+                    series === "pace"
+                      ? track.plottedPace
+                      : track.plottedGradeAdjustedPace
+                  }
+                  secondaryLabel={series === "pace" ? "Pace" : "GAP"}
                   secondaryInverted
                   formatSecondary={formatPaceTick}
-                  secondaryReadout={(index) =>
-                    formatPace(track.pace[index] ?? NaN)
-                  }
+                  secondaryReadout={(index) => {
+                    const paces =
+                      series === "pace" ? track.pace : track.gradeAdjustedPace;
+                    const text = formatPace(paces[index] ?? NaN);
+                    return series === "pace" ? text : `${text} GAP`;
+                  }}
+                  secondaryBands={bands}
+                  ranges={stretchRangesShown}
                   onHover={setHoverIndex}
                 />
               ) : (
@@ -339,11 +396,24 @@ const ActivityPage: React.FC = () => {
                   points={track.profile}
                   secondary={series === "heartRate" ? track.heartRate : []}
                   secondaryLabel="bpm"
+                  secondaryBands={bands}
+                  ranges={stretchRangesShown}
                   onHover={setHoverIndex}
                 />
               )}
             </Card>
           )}
+          <ActivityLaps
+            laps={laps}
+            splits={splits}
+            kind={stretchKind}
+            onKindChange={(kind) => {
+              setStretchKind(kind);
+              setHoveredStretch(null);
+            }}
+            onHover={setHoveredStretch}
+            activeIndex={hoveredStretch}
+          />
           {!activity.hasStreams && <PendingDetails activityId={activity.id} />}
           {photos.length > 0 && (
             <ActivityPhotos

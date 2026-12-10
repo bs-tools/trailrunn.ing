@@ -7,6 +7,7 @@
 package activitiesv1
 
 import (
+	v1 "github.com/bs-tools/trailrunn.ing/internal/gen/plans/v1"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -120,6 +121,70 @@ func (x ActivitySort) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// What part of a workout a lap was, as the watch recorded it.
+type LapIntensity int32
+
+const (
+	// Unknown.
+	LapIntensity_LAP_INTENSITY_UNSPECIFIED LapIntensity = 0
+	// Running, outside a workout or in one.
+	LapIntensity_LAP_INTENSITY_ACTIVE LapIntensity = 1
+	// Standing still between intervals.
+	LapIntensity_LAP_INTENSITY_REST LapIntensity = 2
+	// Warming up.
+	LapIntensity_LAP_INTENSITY_WARM_UP LapIntensity = 3
+	// Cooling down.
+	LapIntensity_LAP_INTENSITY_COOL_DOWN LapIntensity = 4
+	// Easy running or walking between intervals.
+	LapIntensity_LAP_INTENSITY_RECOVERY LapIntensity = 5
+	// A hard interval.
+	LapIntensity_LAP_INTENSITY_INTERVAL LapIntensity = 6
+)
+
+// Enum value maps for LapIntensity.
+var (
+	LapIntensity_name = map[int32]string{
+		0: "LAP_INTENSITY_UNSPECIFIED",
+		1: "LAP_INTENSITY_ACTIVE",
+		2: "LAP_INTENSITY_REST",
+		3: "LAP_INTENSITY_WARM_UP",
+		4: "LAP_INTENSITY_COOL_DOWN",
+		5: "LAP_INTENSITY_RECOVERY",
+		6: "LAP_INTENSITY_INTERVAL",
+	}
+	LapIntensity_value = map[string]int32{
+		"LAP_INTENSITY_UNSPECIFIED": 0,
+		"LAP_INTENSITY_ACTIVE":      1,
+		"LAP_INTENSITY_REST":        2,
+		"LAP_INTENSITY_WARM_UP":     3,
+		"LAP_INTENSITY_COOL_DOWN":   4,
+		"LAP_INTENSITY_RECOVERY":    5,
+		"LAP_INTENSITY_INTERVAL":    6,
+	}
+)
+
+func (x LapIntensity) Enum() *LapIntensity {
+	p := new(LapIntensity)
+	*p = x
+	return p
+}
+
+func (x LapIntensity) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LapIntensity) Descriptor() protoreflect.EnumDescriptor {
+	return file_activities_v1_activities_proto_enumTypes[2].Descriptor()
+}
+
+func (LapIntensity) Type() protoreflect.EnumType {
+	return &file_activities_v1_activities_proto_enumTypes[2]
+}
+
+func (x LapIntensity) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
 // SummaryInterval is the length of a summary period.
 type SummaryInterval int32
 
@@ -156,11 +221,11 @@ func (x SummaryInterval) String() string {
 }
 
 func (SummaryInterval) Descriptor() protoreflect.EnumDescriptor {
-	return file_activities_v1_activities_proto_enumTypes[2].Descriptor()
+	return file_activities_v1_activities_proto_enumTypes[3].Descriptor()
 }
 
 func (SummaryInterval) Type() protoreflect.EnumType {
-	return &file_activities_v1_activities_proto_enumTypes[2]
+	return &file_activities_v1_activities_proto_enumTypes[3]
 }
 
 func (x SummaryInterval) Number() protoreflect.EnumNumber {
@@ -925,18 +990,19 @@ func (b0 LatLng_builder) Build() *LatLng {
 // Detailed data recorded during an activity. All streams have the same length
 // and are indexed together; a stream is empty if it was not recorded.
 type ActivityStreams struct {
-	state                     protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_TimeSeconds    []int32                `protobuf:"varint,1,rep,packed,name=time_seconds,json=timeSeconds,proto3"`
-	xxx_hidden_DistanceMeters []float64              `protobuf:"fixed64,2,rep,packed,name=distance_meters,json=distanceMeters,proto3"`
-	xxx_hidden_Lat            []float64              `protobuf:"fixed64,3,rep,packed,name=lat,proto3"`
-	xxx_hidden_Lng            []float64              `protobuf:"fixed64,4,rep,packed,name=lng,proto3"`
-	xxx_hidden_AltitudeMeters []float64              `protobuf:"fixed64,5,rep,packed,name=altitude_meters,json=altitudeMeters,proto3"`
-	xxx_hidden_HeartrateBpm   []float64              `protobuf:"fixed64,6,rep,packed,name=heartrate_bpm,json=heartrateBpm,proto3"`
-	xxx_hidden_CadenceSpm     []float64              `protobuf:"fixed64,7,rep,packed,name=cadence_spm,json=cadenceSpm,proto3"`
-	xxx_hidden_VelocityMps    []float64              `protobuf:"fixed64,8,rep,packed,name=velocity_mps,json=velocityMps,proto3"`
-	xxx_hidden_GradePercent   []float64              `protobuf:"fixed64,9,rep,packed,name=grade_percent,json=gradePercent,proto3"`
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
+	state                               protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_TimeSeconds              []int32                `protobuf:"varint,1,rep,packed,name=time_seconds,json=timeSeconds,proto3"`
+	xxx_hidden_DistanceMeters           []float64              `protobuf:"fixed64,2,rep,packed,name=distance_meters,json=distanceMeters,proto3"`
+	xxx_hidden_Lat                      []float64              `protobuf:"fixed64,3,rep,packed,name=lat,proto3"`
+	xxx_hidden_Lng                      []float64              `protobuf:"fixed64,4,rep,packed,name=lng,proto3"`
+	xxx_hidden_AltitudeMeters           []float64              `protobuf:"fixed64,5,rep,packed,name=altitude_meters,json=altitudeMeters,proto3"`
+	xxx_hidden_HeartrateBpm             []float64              `protobuf:"fixed64,6,rep,packed,name=heartrate_bpm,json=heartrateBpm,proto3"`
+	xxx_hidden_CadenceSpm               []float64              `protobuf:"fixed64,7,rep,packed,name=cadence_spm,json=cadenceSpm,proto3"`
+	xxx_hidden_VelocityMps              []float64              `protobuf:"fixed64,8,rep,packed,name=velocity_mps,json=velocityMps,proto3"`
+	xxx_hidden_GradePercent             []float64              `protobuf:"fixed64,9,rep,packed,name=grade_percent,json=gradePercent,proto3"`
+	xxx_hidden_GradeAdjustedVelocityMps []float64              `protobuf:"fixed64,10,rep,packed,name=grade_adjusted_velocity_mps,json=gradeAdjustedVelocityMps,proto3"`
+	unknownFields                       protoimpl.UnknownFields
+	sizeCache                           protoimpl.SizeCache
 }
 
 func (x *ActivityStreams) Reset() {
@@ -1027,6 +1093,13 @@ func (x *ActivityStreams) GetGradePercent() []float64 {
 	return nil
 }
 
+func (x *ActivityStreams) GetGradeAdjustedVelocityMps() []float64 {
+	if x != nil {
+		return x.xxx_hidden_GradeAdjustedVelocityMps
+	}
+	return nil
+}
+
 func (x *ActivityStreams) SetTimeSeconds(v []int32) {
 	x.xxx_hidden_TimeSeconds = v
 }
@@ -1063,6 +1136,10 @@ func (x *ActivityStreams) SetGradePercent(v []float64) {
 	x.xxx_hidden_GradePercent = v
 }
 
+func (x *ActivityStreams) SetGradeAdjustedVelocityMps(v []float64) {
+	x.xxx_hidden_GradeAdjustedVelocityMps = v
+}
+
 type ActivityStreams_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -1084,6 +1161,14 @@ type ActivityStreams_builder struct {
 	VelocityMps []float64
 	// Smoothed grade in percent.
 	GradePercent []float64
+	// Grade-adjusted speed in meters per second: the speed on the flat that
+	// takes the same effort, from velocity_mps and grade_percent, or the
+	// elevation's slope where the grade wasn't recorded. It's faster than the
+	// speed uphill and on steep descents, and slower on gentle descents. It
+	// follows the relative effort Strava fitted to runners' heart rates, so
+	// it's close to Strava's grade-adjusted pace, with grades steeper than 30%
+	// adjusted as 30%. Computed when the activity is read, not recorded.
+	GradeAdjustedVelocityMps []float64
 }
 
 func (b0 ActivityStreams_builder) Build() *ActivityStreams {
@@ -1099,6 +1184,7 @@ func (b0 ActivityStreams_builder) Build() *ActivityStreams {
 	x.xxx_hidden_CadenceSpm = b.CadenceSpm
 	x.xxx_hidden_VelocityMps = b.VelocityMps
 	x.xxx_hidden_GradePercent = b.GradePercent
+	x.xxx_hidden_GradeAdjustedVelocityMps = b.GradeAdjustedVelocityMps
 	return m0
 }
 
@@ -1335,6 +1421,7 @@ type GetActivityRequest struct {
 	xxx_hidden_Id              string                 `protobuf:"bytes,1,opt,name=id,proto3"`
 	xxx_hidden_IncludeStreams  bool                   `protobuf:"varint,2,opt,name=include_streams,json=includeStreams,proto3"`
 	xxx_hidden_MaxStreamPoints int32                  `protobuf:"varint,3,opt,name=max_stream_points,json=maxStreamPoints,proto3"`
+	xxx_hidden_IncludeLaps     bool                   `protobuf:"varint,4,opt,name=include_laps,json=includeLaps,proto3"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
@@ -1385,6 +1472,13 @@ func (x *GetActivityRequest) GetMaxStreamPoints() int32 {
 	return 0
 }
 
+func (x *GetActivityRequest) GetIncludeLaps() bool {
+	if x != nil {
+		return x.xxx_hidden_IncludeLaps
+	}
+	return false
+}
+
 func (x *GetActivityRequest) SetId(v string) {
 	x.xxx_hidden_Id = v
 }
@@ -1395,6 +1489,10 @@ func (x *GetActivityRequest) SetIncludeStreams(v bool) {
 
 func (x *GetActivityRequest) SetMaxStreamPoints(v int32) {
 	x.xxx_hidden_MaxStreamPoints = v
+}
+
+func (x *GetActivityRequest) SetIncludeLaps(v bool) {
+	x.xxx_hidden_IncludeLaps = v
 }
 
 type GetActivityRequest_builder struct {
@@ -1408,6 +1506,9 @@ type GetActivityRequest_builder struct {
 	// maximum 20000. Streams can be large; keep this small unless detail is
 	// needed.
 	MaxStreamPoints int32
+	// Include the laps and the kilometer splits. Much smaller than the
+	// streams, so prefer them to see how the pace or heart rate went.
+	IncludeLaps bool
 }
 
 func (b0 GetActivityRequest_builder) Build() *GetActivityRequest {
@@ -1417,6 +1518,7 @@ func (b0 GetActivityRequest_builder) Build() *GetActivityRequest {
 	x.xxx_hidden_Id = b.Id
 	x.xxx_hidden_IncludeStreams = b.IncludeStreams
 	x.xxx_hidden_MaxStreamPoints = b.MaxStreamPoints
+	x.xxx_hidden_IncludeLaps = b.IncludeLaps
 	return m0
 }
 
@@ -1425,6 +1527,8 @@ type GetActivityResponse struct {
 	xxx_hidden_Activity *Activity              `protobuf:"bytes,1,opt,name=activity,proto3"`
 	xxx_hidden_Streams  *ActivityStreams       `protobuf:"bytes,2,opt,name=streams,proto3"`
 	xxx_hidden_Photos   *[]*ActivityPhoto      `protobuf:"bytes,3,rep,name=photos,proto3"`
+	xxx_hidden_Laps     *[]*ActivityLap        `protobuf:"bytes,4,rep,name=laps,proto3"`
+	xxx_hidden_Splits   *[]*ActivitySplit      `protobuf:"bytes,5,rep,name=splits,proto3"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -1477,6 +1581,24 @@ func (x *GetActivityResponse) GetPhotos() []*ActivityPhoto {
 	return nil
 }
 
+func (x *GetActivityResponse) GetLaps() []*ActivityLap {
+	if x != nil {
+		if x.xxx_hidden_Laps != nil {
+			return *x.xxx_hidden_Laps
+		}
+	}
+	return nil
+}
+
+func (x *GetActivityResponse) GetSplits() []*ActivitySplit {
+	if x != nil {
+		if x.xxx_hidden_Splits != nil {
+			return *x.xxx_hidden_Splits
+		}
+	}
+	return nil
+}
+
 func (x *GetActivityResponse) SetActivity(v *Activity) {
 	x.xxx_hidden_Activity = v
 }
@@ -1487,6 +1609,14 @@ func (x *GetActivityResponse) SetStreams(v *ActivityStreams) {
 
 func (x *GetActivityResponse) SetPhotos(v []*ActivityPhoto) {
 	x.xxx_hidden_Photos = &v
+}
+
+func (x *GetActivityResponse) SetLaps(v []*ActivityLap) {
+	x.xxx_hidden_Laps = &v
+}
+
+func (x *GetActivityResponse) SetSplits(v []*ActivitySplit) {
+	x.xxx_hidden_Splits = &v
 }
 
 func (x *GetActivityResponse) HasActivity() bool {
@@ -1520,6 +1650,13 @@ type GetActivityResponse_builder struct {
 	Streams *ActivityStreams
 	// The photos added to the activity on Strava, in order.
 	Photos []*ActivityPhoto
+	// The laps, in order, if requested. Empty if the watch recorded none, or
+	// the activity's data has no laps, like activities imported from a Strava
+	// archive.
+	Laps []*ActivityLap
+	// The splits of each kilometer, and the rest at the end, if requested and
+	// the activity has streams.
+	Splits []*ActivitySplit
 }
 
 func (b0 GetActivityResponse_builder) Build() *GetActivityResponse {
@@ -1529,6 +1666,512 @@ func (b0 GetActivityResponse_builder) Build() *GetActivityResponse {
 	x.xxx_hidden_Activity = b.Activity
 	x.xxx_hidden_Streams = b.Streams
 	x.xxx_hidden_Photos = &b.Photos
+	x.xxx_hidden_Laps = &b.Laps
+	x.xxx_hidden_Splits = &b.Splits
+	return m0
+}
+
+// A lap of an activity, as the watch split it: by the lap button,
+// automatically every kilometer, or at each step of a structured workout.
+// The time, distance, speeds and heart rates are the watch's; the
+// grade-adjusted speed, elevation and start are from the streams.
+type ActivityLap struct {
+	state                             protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_StartSeconds           int32                  `protobuf:"varint,1,opt,name=start_seconds,json=startSeconds,proto3"`
+	xxx_hidden_ElapsedTimeSeconds     int32                  `protobuf:"varint,2,opt,name=elapsed_time_seconds,json=elapsedTimeSeconds,proto3"`
+	xxx_hidden_MovingTimeSeconds      int32                  `protobuf:"varint,3,opt,name=moving_time_seconds,json=movingTimeSeconds,proto3"`
+	xxx_hidden_DistanceMeters         float64                `protobuf:"fixed64,4,opt,name=distance_meters,json=distanceMeters,proto3"`
+	xxx_hidden_StartDistanceMeters    float64                `protobuf:"fixed64,5,opt,name=start_distance_meters,json=startDistanceMeters,proto3"`
+	xxx_hidden_AverageSpeedMps        float64                `protobuf:"fixed64,6,opt,name=average_speed_mps,json=averageSpeedMps,proto3"`
+	xxx_hidden_MaxSpeedMps            float64                `protobuf:"fixed64,7,opt,name=max_speed_mps,json=maxSpeedMps,proto3"`
+	xxx_hidden_GradeAdjustedSpeedMps  float64                `protobuf:"fixed64,8,opt,name=grade_adjusted_speed_mps,json=gradeAdjustedSpeedMps,proto3"`
+	xxx_hidden_AverageHeartrateBpm    float64                `protobuf:"fixed64,9,opt,name=average_heartrate_bpm,json=averageHeartrateBpm,proto3"`
+	xxx_hidden_MaxHeartrateBpm        float64                `protobuf:"fixed64,10,opt,name=max_heartrate_bpm,json=maxHeartrateBpm,proto3"`
+	xxx_hidden_ElevationGainMeters    float64                `protobuf:"fixed64,11,opt,name=elevation_gain_meters,json=elevationGainMeters,proto3"`
+	xxx_hidden_ElevationLossMeters    float64                `protobuf:"fixed64,12,opt,name=elevation_loss_meters,json=elevationLossMeters,proto3"`
+	xxx_hidden_Intensity              LapIntensity           `protobuf:"varint,13,opt,name=intensity,proto3,enum=activities.v1.LapIntensity"`
+	xxx_hidden_PlannedStep            *v1.RunStep            `protobuf:"bytes,14,opt,name=planned_step,json=plannedStep,proto3"`
+	xxx_hidden_TargetLowHeartRateBpm  int32                  `protobuf:"varint,15,opt,name=target_low_heart_rate_bpm,json=targetLowHeartRateBpm,proto3"`
+	xxx_hidden_TargetHighHeartRateBpm int32                  `protobuf:"varint,16,opt,name=target_high_heart_rate_bpm,json=targetHighHeartRateBpm,proto3"`
+	unknownFields                     protoimpl.UnknownFields
+	sizeCache                         protoimpl.SizeCache
+}
+
+func (x *ActivityLap) Reset() {
+	*x = ActivityLap{}
+	mi := &file_activities_v1_activities_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ActivityLap) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ActivityLap) ProtoMessage() {}
+
+func (x *ActivityLap) ProtoReflect() protoreflect.Message {
+	mi := &file_activities_v1_activities_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ActivityLap) GetStartSeconds() int32 {
+	if x != nil {
+		return x.xxx_hidden_StartSeconds
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetElapsedTimeSeconds() int32 {
+	if x != nil {
+		return x.xxx_hidden_ElapsedTimeSeconds
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetMovingTimeSeconds() int32 {
+	if x != nil {
+		return x.xxx_hidden_MovingTimeSeconds
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetDistanceMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_DistanceMeters
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetStartDistanceMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_StartDistanceMeters
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetAverageSpeedMps() float64 {
+	if x != nil {
+		return x.xxx_hidden_AverageSpeedMps
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetMaxSpeedMps() float64 {
+	if x != nil {
+		return x.xxx_hidden_MaxSpeedMps
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetGradeAdjustedSpeedMps() float64 {
+	if x != nil {
+		return x.xxx_hidden_GradeAdjustedSpeedMps
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetAverageHeartrateBpm() float64 {
+	if x != nil {
+		return x.xxx_hidden_AverageHeartrateBpm
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetMaxHeartrateBpm() float64 {
+	if x != nil {
+		return x.xxx_hidden_MaxHeartrateBpm
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetElevationGainMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_ElevationGainMeters
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetElevationLossMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_ElevationLossMeters
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetIntensity() LapIntensity {
+	if x != nil {
+		return x.xxx_hidden_Intensity
+	}
+	return LapIntensity_LAP_INTENSITY_UNSPECIFIED
+}
+
+func (x *ActivityLap) GetPlannedStep() *v1.RunStep {
+	if x != nil {
+		return x.xxx_hidden_PlannedStep
+	}
+	return nil
+}
+
+func (x *ActivityLap) GetTargetLowHeartRateBpm() int32 {
+	if x != nil {
+		return x.xxx_hidden_TargetLowHeartRateBpm
+	}
+	return 0
+}
+
+func (x *ActivityLap) GetTargetHighHeartRateBpm() int32 {
+	if x != nil {
+		return x.xxx_hidden_TargetHighHeartRateBpm
+	}
+	return 0
+}
+
+func (x *ActivityLap) SetStartSeconds(v int32) {
+	x.xxx_hidden_StartSeconds = v
+}
+
+func (x *ActivityLap) SetElapsedTimeSeconds(v int32) {
+	x.xxx_hidden_ElapsedTimeSeconds = v
+}
+
+func (x *ActivityLap) SetMovingTimeSeconds(v int32) {
+	x.xxx_hidden_MovingTimeSeconds = v
+}
+
+func (x *ActivityLap) SetDistanceMeters(v float64) {
+	x.xxx_hidden_DistanceMeters = v
+}
+
+func (x *ActivityLap) SetStartDistanceMeters(v float64) {
+	x.xxx_hidden_StartDistanceMeters = v
+}
+
+func (x *ActivityLap) SetAverageSpeedMps(v float64) {
+	x.xxx_hidden_AverageSpeedMps = v
+}
+
+func (x *ActivityLap) SetMaxSpeedMps(v float64) {
+	x.xxx_hidden_MaxSpeedMps = v
+}
+
+func (x *ActivityLap) SetGradeAdjustedSpeedMps(v float64) {
+	x.xxx_hidden_GradeAdjustedSpeedMps = v
+}
+
+func (x *ActivityLap) SetAverageHeartrateBpm(v float64) {
+	x.xxx_hidden_AverageHeartrateBpm = v
+}
+
+func (x *ActivityLap) SetMaxHeartrateBpm(v float64) {
+	x.xxx_hidden_MaxHeartrateBpm = v
+}
+
+func (x *ActivityLap) SetElevationGainMeters(v float64) {
+	x.xxx_hidden_ElevationGainMeters = v
+}
+
+func (x *ActivityLap) SetElevationLossMeters(v float64) {
+	x.xxx_hidden_ElevationLossMeters = v
+}
+
+func (x *ActivityLap) SetIntensity(v LapIntensity) {
+	x.xxx_hidden_Intensity = v
+}
+
+func (x *ActivityLap) SetPlannedStep(v *v1.RunStep) {
+	x.xxx_hidden_PlannedStep = v
+}
+
+func (x *ActivityLap) SetTargetLowHeartRateBpm(v int32) {
+	x.xxx_hidden_TargetLowHeartRateBpm = v
+}
+
+func (x *ActivityLap) SetTargetHighHeartRateBpm(v int32) {
+	x.xxx_hidden_TargetHighHeartRateBpm = v
+}
+
+func (x *ActivityLap) HasPlannedStep() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_PlannedStep != nil
+}
+
+func (x *ActivityLap) ClearPlannedStep() {
+	x.xxx_hidden_PlannedStep = nil
+}
+
+type ActivityLap_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Seconds from the start of the activity to the lap's start.
+	StartSeconds int32
+	// Seconds from the lap's start to its end, pauses included.
+	ElapsedTimeSeconds int32
+	// Seconds moving in the lap.
+	MovingTimeSeconds int32
+	// The lap's distance in meters.
+	DistanceMeters float64
+	// The distance along the activity where the lap starts, in meters, to
+	// find it in the streams. 0 without streams.
+	StartDistanceMeters float64
+	// The average moving speed in meters per second. 0 if not recorded.
+	AverageSpeedMps float64
+	// The fastest speed in meters per second. 0 if not recorded.
+	MaxSpeedMps float64
+	// The grade-adjusted average speed in meters per second, see
+	// ActivityStreams.grade_adjusted_velocity_mps. 0 without streams.
+	GradeAdjustedSpeedMps float64
+	// The average heart rate in beats per minute. 0 if not recorded.
+	AverageHeartrateBpm float64
+	// The highest heart rate in beats per minute. 0 if not recorded.
+	MaxHeartrateBpm float64
+	// The elevation gained in meters.
+	ElevationGainMeters float64
+	// The elevation lost in meters. 0 without streams.
+	ElevationLossMeters float64
+	// What part of a workout the watch recorded the lap as. Unspecified for
+	// Strava's laps, which don't say.
+	Intensity LapIntensity
+	// The step of the planned workout the activity completed that the lap
+	// was, see TrainingPlanService. Unset unless the activity completed a
+	// structured run and its laps match the run's steps one to one, as when
+	// the watch followed it, with possibly one more lap after the end.
+	PlannedStep *v1.RunStep
+	// The planned step's heart rate target in beats per minute, resolved
+	// from the thresholds and zones it's relative to, by the user's current
+	// lactate profile. 0 if the step has no heart rate target, or it needs a
+	// threshold the user doesn't have.
+	TargetLowHeartRateBpm int32
+	// The top of the planned step's heart rate target in beats per minute. 0
+	// if none.
+	TargetHighHeartRateBpm int32
+}
+
+func (b0 ActivityLap_builder) Build() *ActivityLap {
+	m0 := &ActivityLap{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_StartSeconds = b.StartSeconds
+	x.xxx_hidden_ElapsedTimeSeconds = b.ElapsedTimeSeconds
+	x.xxx_hidden_MovingTimeSeconds = b.MovingTimeSeconds
+	x.xxx_hidden_DistanceMeters = b.DistanceMeters
+	x.xxx_hidden_StartDistanceMeters = b.StartDistanceMeters
+	x.xxx_hidden_AverageSpeedMps = b.AverageSpeedMps
+	x.xxx_hidden_MaxSpeedMps = b.MaxSpeedMps
+	x.xxx_hidden_GradeAdjustedSpeedMps = b.GradeAdjustedSpeedMps
+	x.xxx_hidden_AverageHeartrateBpm = b.AverageHeartrateBpm
+	x.xxx_hidden_MaxHeartrateBpm = b.MaxHeartrateBpm
+	x.xxx_hidden_ElevationGainMeters = b.ElevationGainMeters
+	x.xxx_hidden_ElevationLossMeters = b.ElevationLossMeters
+	x.xxx_hidden_Intensity = b.Intensity
+	x.xxx_hidden_PlannedStep = b.PlannedStep
+	x.xxx_hidden_TargetLowHeartRateBpm = b.TargetLowHeartRateBpm
+	x.xxx_hidden_TargetHighHeartRateBpm = b.TargetHighHeartRateBpm
+	return m0
+}
+
+// A split of an activity: a kilometer, or the rest at the end, from the
+// streams.
+type ActivitySplit struct {
+	state                            protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_StartSeconds          int32                  `protobuf:"varint,1,opt,name=start_seconds,json=startSeconds,proto3"`
+	xxx_hidden_ElapsedTimeSeconds    int32                  `protobuf:"varint,2,opt,name=elapsed_time_seconds,json=elapsedTimeSeconds,proto3"`
+	xxx_hidden_MovingTimeSeconds     int32                  `protobuf:"varint,3,opt,name=moving_time_seconds,json=movingTimeSeconds,proto3"`
+	xxx_hidden_DistanceMeters        float64                `protobuf:"fixed64,4,opt,name=distance_meters,json=distanceMeters,proto3"`
+	xxx_hidden_StartDistanceMeters   float64                `protobuf:"fixed64,5,opt,name=start_distance_meters,json=startDistanceMeters,proto3"`
+	xxx_hidden_AverageSpeedMps       float64                `protobuf:"fixed64,6,opt,name=average_speed_mps,json=averageSpeedMps,proto3"`
+	xxx_hidden_GradeAdjustedSpeedMps float64                `protobuf:"fixed64,7,opt,name=grade_adjusted_speed_mps,json=gradeAdjustedSpeedMps,proto3"`
+	xxx_hidden_AverageHeartrateBpm   float64                `protobuf:"fixed64,8,opt,name=average_heartrate_bpm,json=averageHeartrateBpm,proto3"`
+	xxx_hidden_ElevationGainMeters   float64                `protobuf:"fixed64,9,opt,name=elevation_gain_meters,json=elevationGainMeters,proto3"`
+	xxx_hidden_ElevationLossMeters   float64                `protobuf:"fixed64,10,opt,name=elevation_loss_meters,json=elevationLossMeters,proto3"`
+	unknownFields                    protoimpl.UnknownFields
+	sizeCache                        protoimpl.SizeCache
+}
+
+func (x *ActivitySplit) Reset() {
+	*x = ActivitySplit{}
+	mi := &file_activities_v1_activities_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ActivitySplit) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ActivitySplit) ProtoMessage() {}
+
+func (x *ActivitySplit) ProtoReflect() protoreflect.Message {
+	mi := &file_activities_v1_activities_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *ActivitySplit) GetStartSeconds() int32 {
+	if x != nil {
+		return x.xxx_hidden_StartSeconds
+	}
+	return 0
+}
+
+func (x *ActivitySplit) GetElapsedTimeSeconds() int32 {
+	if x != nil {
+		return x.xxx_hidden_ElapsedTimeSeconds
+	}
+	return 0
+}
+
+func (x *ActivitySplit) GetMovingTimeSeconds() int32 {
+	if x != nil {
+		return x.xxx_hidden_MovingTimeSeconds
+	}
+	return 0
+}
+
+func (x *ActivitySplit) GetDistanceMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_DistanceMeters
+	}
+	return 0
+}
+
+func (x *ActivitySplit) GetStartDistanceMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_StartDistanceMeters
+	}
+	return 0
+}
+
+func (x *ActivitySplit) GetAverageSpeedMps() float64 {
+	if x != nil {
+		return x.xxx_hidden_AverageSpeedMps
+	}
+	return 0
+}
+
+func (x *ActivitySplit) GetGradeAdjustedSpeedMps() float64 {
+	if x != nil {
+		return x.xxx_hidden_GradeAdjustedSpeedMps
+	}
+	return 0
+}
+
+func (x *ActivitySplit) GetAverageHeartrateBpm() float64 {
+	if x != nil {
+		return x.xxx_hidden_AverageHeartrateBpm
+	}
+	return 0
+}
+
+func (x *ActivitySplit) GetElevationGainMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_ElevationGainMeters
+	}
+	return 0
+}
+
+func (x *ActivitySplit) GetElevationLossMeters() float64 {
+	if x != nil {
+		return x.xxx_hidden_ElevationLossMeters
+	}
+	return 0
+}
+
+func (x *ActivitySplit) SetStartSeconds(v int32) {
+	x.xxx_hidden_StartSeconds = v
+}
+
+func (x *ActivitySplit) SetElapsedTimeSeconds(v int32) {
+	x.xxx_hidden_ElapsedTimeSeconds = v
+}
+
+func (x *ActivitySplit) SetMovingTimeSeconds(v int32) {
+	x.xxx_hidden_MovingTimeSeconds = v
+}
+
+func (x *ActivitySplit) SetDistanceMeters(v float64) {
+	x.xxx_hidden_DistanceMeters = v
+}
+
+func (x *ActivitySplit) SetStartDistanceMeters(v float64) {
+	x.xxx_hidden_StartDistanceMeters = v
+}
+
+func (x *ActivitySplit) SetAverageSpeedMps(v float64) {
+	x.xxx_hidden_AverageSpeedMps = v
+}
+
+func (x *ActivitySplit) SetGradeAdjustedSpeedMps(v float64) {
+	x.xxx_hidden_GradeAdjustedSpeedMps = v
+}
+
+func (x *ActivitySplit) SetAverageHeartrateBpm(v float64) {
+	x.xxx_hidden_AverageHeartrateBpm = v
+}
+
+func (x *ActivitySplit) SetElevationGainMeters(v float64) {
+	x.xxx_hidden_ElevationGainMeters = v
+}
+
+func (x *ActivitySplit) SetElevationLossMeters(v float64) {
+	x.xxx_hidden_ElevationLossMeters = v
+}
+
+type ActivitySplit_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Seconds from the start of the activity to the split's start.
+	StartSeconds int32
+	// Seconds from the split's start to its end, stops included.
+	ElapsedTimeSeconds int32
+	// Seconds moving in the split, at least 0.5 m/s.
+	MovingTimeSeconds int32
+	// The split's distance in meters: 1000, or less for the last.
+	DistanceMeters float64
+	// The distance along the activity where the split starts, in meters.
+	StartDistanceMeters float64
+	// The average moving speed in meters per second. 0 if it never moved.
+	AverageSpeedMps float64
+	// The grade-adjusted average speed in meters per second, see
+	// ActivityStreams.grade_adjusted_velocity_mps. 0 if it never moved.
+	GradeAdjustedSpeedMps float64
+	// The average heart rate in beats per minute. 0 if not recorded.
+	AverageHeartrateBpm float64
+	// The elevation gained in meters, from the smoothed elevation.
+	ElevationGainMeters float64
+	// The elevation lost in meters, from the smoothed elevation.
+	ElevationLossMeters float64
+}
+
+func (b0 ActivitySplit_builder) Build() *ActivitySplit {
+	m0 := &ActivitySplit{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_StartSeconds = b.StartSeconds
+	x.xxx_hidden_ElapsedTimeSeconds = b.ElapsedTimeSeconds
+	x.xxx_hidden_MovingTimeSeconds = b.MovingTimeSeconds
+	x.xxx_hidden_DistanceMeters = b.DistanceMeters
+	x.xxx_hidden_StartDistanceMeters = b.StartDistanceMeters
+	x.xxx_hidden_AverageSpeedMps = b.AverageSpeedMps
+	x.xxx_hidden_GradeAdjustedSpeedMps = b.GradeAdjustedSpeedMps
+	x.xxx_hidden_AverageHeartrateBpm = b.AverageHeartrateBpm
+	x.xxx_hidden_ElevationGainMeters = b.ElevationGainMeters
+	x.xxx_hidden_ElevationLossMeters = b.ElevationLossMeters
 	return m0
 }
 
@@ -1547,7 +2190,7 @@ type SummarizeActivitiesRequest struct {
 
 func (x *SummarizeActivitiesRequest) Reset() {
 	*x = SummarizeActivitiesRequest{}
-	mi := &file_activities_v1_activities_proto_msgTypes[8]
+	mi := &file_activities_v1_activities_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1559,7 +2202,7 @@ func (x *SummarizeActivitiesRequest) String() string {
 func (*SummarizeActivitiesRequest) ProtoMessage() {}
 
 func (x *SummarizeActivitiesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_activities_v1_activities_proto_msgTypes[8]
+	mi := &file_activities_v1_activities_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1702,7 +2345,7 @@ type HeartRateZones struct {
 
 func (x *HeartRateZones) Reset() {
 	*x = HeartRateZones{}
-	mi := &file_activities_v1_activities_proto_msgTypes[9]
+	mi := &file_activities_v1_activities_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1714,7 +2357,7 @@ func (x *HeartRateZones) String() string {
 func (*HeartRateZones) ProtoMessage() {}
 
 func (x *HeartRateZones) ProtoReflect() protoreflect.Message {
-	mi := &file_activities_v1_activities_proto_msgTypes[9]
+	mi := &file_activities_v1_activities_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1813,7 +2456,7 @@ type ActivitySummary struct {
 
 func (x *ActivitySummary) Reset() {
 	*x = ActivitySummary{}
-	mi := &file_activities_v1_activities_proto_msgTypes[10]
+	mi := &file_activities_v1_activities_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1825,7 +2468,7 @@ func (x *ActivitySummary) String() string {
 func (*ActivitySummary) ProtoMessage() {}
 
 func (x *ActivitySummary) ProtoReflect() protoreflect.Message {
-	mi := &file_activities_v1_activities_proto_msgTypes[10]
+	mi := &file_activities_v1_activities_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1982,7 +2625,7 @@ type SummarizeActivitiesResponse struct {
 
 func (x *SummarizeActivitiesResponse) Reset() {
 	*x = SummarizeActivitiesResponse{}
-	mi := &file_activities_v1_activities_proto_msgTypes[11]
+	mi := &file_activities_v1_activities_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1994,7 +2637,7 @@ func (x *SummarizeActivitiesResponse) String() string {
 func (*SummarizeActivitiesResponse) ProtoMessage() {}
 
 func (x *SummarizeActivitiesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_activities_v1_activities_proto_msgTypes[11]
+	mi := &file_activities_v1_activities_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2067,7 +2710,7 @@ var File_activities_v1_activities_proto protoreflect.FileDescriptor
 
 const file_activities_v1_activities_proto_rawDesc = "" +
 	"\n" +
-	"\x1eactivities/v1/activities.proto\x12\ractivities.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x87\t\n" +
+	"\x1eactivities/v1/activities.proto\x12\ractivities.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x14plans/v1/plans.proto\"\x87\t\n" +
 	"\bActivity\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1b\n" +
 	"\tstrava_id\x18\x02 \x01(\tR\bstravaId\x12\x12\n" +
@@ -2117,7 +2760,7 @@ const file_activities_v1_activities_proto_rawDesc = "" +
 	"\x03url\x18\a \x01(\tR\x03url\",\n" +
 	"\x06LatLng\x12\x10\n" +
 	"\x03lat\x18\x01 \x01(\x01R\x03lat\x12\x10\n" +
-	"\x03lng\x18\x02 \x01(\x01R\x03lng\"\xb8\x02\n" +
+	"\x03lng\x18\x02 \x01(\x01R\x03lng\"\xf7\x02\n" +
 	"\x0fActivityStreams\x12!\n" +
 	"\ftime_seconds\x18\x01 \x03(\x05R\vtimeSeconds\x12'\n" +
 	"\x0fdistance_meters\x18\x02 \x03(\x01R\x0edistanceMeters\x12\x10\n" +
@@ -2128,7 +2771,9 @@ const file_activities_v1_activities_proto_rawDesc = "" +
 	"\vcadence_spm\x18\a \x03(\x01R\n" +
 	"cadenceSpm\x12!\n" +
 	"\fvelocity_mps\x18\b \x03(\x01R\vvelocityMps\x12#\n" +
-	"\rgrade_percent\x18\t \x03(\x01R\fgradePercent\"\x93\x02\n" +
+	"\rgrade_percent\x18\t \x03(\x01R\fgradePercent\x12=\n" +
+	"\x1bgrade_adjusted_velocity_mps\x18\n" +
+	" \x03(\x01R\x18gradeAdjustedVelocityMps\"\x93\x02\n" +
 	"\x15ListActivitiesRequest\x12\x1d\n" +
 	"\n" +
 	"start_date\x18\x01 \x01(\tR\tstartDate\x12\x19\n" +
@@ -2144,15 +2789,48 @@ const file_activities_v1_activities_proto_rawDesc = "" +
 	"\n" +
 	"activities\x18\x01 \x03(\v2\x17.activities.v1.ActivityR\n" +
 	"activities\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"y\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x9c\x01\n" +
 	"\x12GetActivityRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12'\n" +
 	"\x0finclude_streams\x18\x02 \x01(\bR\x0eincludeStreams\x12*\n" +
-	"\x11max_stream_points\x18\x03 \x01(\x05R\x0fmaxStreamPoints\"\xba\x01\n" +
+	"\x11max_stream_points\x18\x03 \x01(\x05R\x0fmaxStreamPoints\x12!\n" +
+	"\finclude_laps\x18\x04 \x01(\bR\vincludeLaps\"\xa0\x02\n" +
 	"\x13GetActivityResponse\x123\n" +
 	"\bactivity\x18\x01 \x01(\v2\x17.activities.v1.ActivityR\bactivity\x128\n" +
 	"\astreams\x18\x02 \x01(\v2\x1e.activities.v1.ActivityStreamsR\astreams\x124\n" +
-	"\x06photos\x18\x03 \x03(\v2\x1c.activities.v1.ActivityPhotoR\x06photos\"\x80\x03\n" +
+	"\x06photos\x18\x03 \x03(\v2\x1c.activities.v1.ActivityPhotoR\x06photos\x12.\n" +
+	"\x04laps\x18\x04 \x03(\v2\x1a.activities.v1.ActivityLapR\x04laps\x124\n" +
+	"\x06splits\x18\x05 \x03(\v2\x1c.activities.v1.ActivitySplitR\x06splits\"\xa9\x06\n" +
+	"\vActivityLap\x12#\n" +
+	"\rstart_seconds\x18\x01 \x01(\x05R\fstartSeconds\x120\n" +
+	"\x14elapsed_time_seconds\x18\x02 \x01(\x05R\x12elapsedTimeSeconds\x12.\n" +
+	"\x13moving_time_seconds\x18\x03 \x01(\x05R\x11movingTimeSeconds\x12'\n" +
+	"\x0fdistance_meters\x18\x04 \x01(\x01R\x0edistanceMeters\x122\n" +
+	"\x15start_distance_meters\x18\x05 \x01(\x01R\x13startDistanceMeters\x12*\n" +
+	"\x11average_speed_mps\x18\x06 \x01(\x01R\x0faverageSpeedMps\x12\"\n" +
+	"\rmax_speed_mps\x18\a \x01(\x01R\vmaxSpeedMps\x127\n" +
+	"\x18grade_adjusted_speed_mps\x18\b \x01(\x01R\x15gradeAdjustedSpeedMps\x122\n" +
+	"\x15average_heartrate_bpm\x18\t \x01(\x01R\x13averageHeartrateBpm\x12*\n" +
+	"\x11max_heartrate_bpm\x18\n" +
+	" \x01(\x01R\x0fmaxHeartrateBpm\x122\n" +
+	"\x15elevation_gain_meters\x18\v \x01(\x01R\x13elevationGainMeters\x122\n" +
+	"\x15elevation_loss_meters\x18\f \x01(\x01R\x13elevationLossMeters\x129\n" +
+	"\tintensity\x18\r \x01(\x0e2\x1b.activities.v1.LapIntensityR\tintensity\x124\n" +
+	"\fplanned_step\x18\x0e \x01(\v2\x11.plans.v1.RunStepR\vplannedStep\x128\n" +
+	"\x19target_low_heart_rate_bpm\x18\x0f \x01(\x05R\x15targetLowHeartRateBpm\x12:\n" +
+	"\x1atarget_high_heart_rate_bpm\x18\x10 \x01(\x05R\x16targetHighHeartRateBpm\"\xf4\x03\n" +
+	"\rActivitySplit\x12#\n" +
+	"\rstart_seconds\x18\x01 \x01(\x05R\fstartSeconds\x120\n" +
+	"\x14elapsed_time_seconds\x18\x02 \x01(\x05R\x12elapsedTimeSeconds\x12.\n" +
+	"\x13moving_time_seconds\x18\x03 \x01(\x05R\x11movingTimeSeconds\x12'\n" +
+	"\x0fdistance_meters\x18\x04 \x01(\x01R\x0edistanceMeters\x122\n" +
+	"\x15start_distance_meters\x18\x05 \x01(\x01R\x13startDistanceMeters\x12*\n" +
+	"\x11average_speed_mps\x18\x06 \x01(\x01R\x0faverageSpeedMps\x127\n" +
+	"\x18grade_adjusted_speed_mps\x18\a \x01(\x01R\x15gradeAdjustedSpeedMps\x122\n" +
+	"\x15average_heartrate_bpm\x18\b \x01(\x01R\x13averageHeartrateBpm\x122\n" +
+	"\x15elevation_gain_meters\x18\t \x01(\x01R\x13elevationGainMeters\x122\n" +
+	"\x15elevation_loss_meters\x18\n" +
+	" \x01(\x01R\x13elevationLossMeters\"\x80\x03\n" +
 	"\x1aSummarizeActivitiesRequest\x12\x1d\n" +
 	"\n" +
 	"start_date\x18\x01 \x01(\tR\tstartDate\x12\x19\n" +
@@ -2190,7 +2868,15 @@ const file_activities_v1_activities_proto_rawDesc = "" +
 	"\x19ACTIVITY_SORT_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16ACTIVITY_SORT_DISTANCE\x10\x01\x12 \n" +
 	"\x1cACTIVITY_SORT_ELEVATION_GAIN\x10\x02\x12\x1d\n" +
-	"\x19ACTIVITY_SORT_MOVING_TIME\x10\x03*j\n" +
+	"\x19ACTIVITY_SORT_MOVING_TIME\x10\x03*\xcf\x01\n" +
+	"\fLapIntensity\x12\x1d\n" +
+	"\x19LAP_INTENSITY_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14LAP_INTENSITY_ACTIVE\x10\x01\x12\x16\n" +
+	"\x12LAP_INTENSITY_REST\x10\x02\x12\x19\n" +
+	"\x15LAP_INTENSITY_WARM_UP\x10\x03\x12\x1b\n" +
+	"\x17LAP_INTENSITY_COOL_DOWN\x10\x04\x12\x1a\n" +
+	"\x16LAP_INTENSITY_RECOVERY\x10\x05\x12\x1a\n" +
+	"\x16LAP_INTENSITY_INTERVAL\x10\x06*j\n" +
 	"\x0fSummaryInterval\x12 \n" +
 	"\x1cSUMMARY_INTERVAL_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15SUMMARY_INTERVAL_WEEK\x10\x01\x12\x1a\n" +
@@ -2201,52 +2887,60 @@ const file_activities_v1_activities_proto_rawDesc = "" +
 	"\x13SummarizeActivities\x12).activities.v1.SummarizeActivitiesRequest\x1a*.activities.v1.SummarizeActivitiesResponseB\xc4\x01\n" +
 	"\x11com.activities.v1B\x0fActivitiesProtoP\x01ZIgithub.com/bs-tools/trailrunn.ing/internal/gen/activities/v1;activitiesv1\xa2\x02\x03AXX\xaa\x02\rActivities.V1\xca\x02\rActivities\\V1\xe2\x02\x19Activities\\V1\\GPBMetadata\xea\x02\x0eActivities::V1b\x06proto3"
 
-var file_activities_v1_activities_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_activities_v1_activities_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_activities_v1_activities_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
+var file_activities_v1_activities_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_activities_v1_activities_proto_goTypes = []any{
 	(ActivitySource)(0),                 // 0: activities.v1.ActivitySource
 	(ActivitySort)(0),                   // 1: activities.v1.ActivitySort
-	(SummaryInterval)(0),                // 2: activities.v1.SummaryInterval
-	(*Activity)(nil),                    // 3: activities.v1.Activity
-	(*ActivityPhoto)(nil),               // 4: activities.v1.ActivityPhoto
-	(*LatLng)(nil),                      // 5: activities.v1.LatLng
-	(*ActivityStreams)(nil),             // 6: activities.v1.ActivityStreams
-	(*ListActivitiesRequest)(nil),       // 7: activities.v1.ListActivitiesRequest
-	(*ListActivitiesResponse)(nil),      // 8: activities.v1.ListActivitiesResponse
-	(*GetActivityRequest)(nil),          // 9: activities.v1.GetActivityRequest
-	(*GetActivityResponse)(nil),         // 10: activities.v1.GetActivityResponse
-	(*SummarizeActivitiesRequest)(nil),  // 11: activities.v1.SummarizeActivitiesRequest
-	(*HeartRateZones)(nil),              // 12: activities.v1.HeartRateZones
-	(*ActivitySummary)(nil),             // 13: activities.v1.ActivitySummary
-	(*SummarizeActivitiesResponse)(nil), // 14: activities.v1.SummarizeActivitiesResponse
-	(*timestamppb.Timestamp)(nil),       // 15: google.protobuf.Timestamp
+	(LapIntensity)(0),                   // 2: activities.v1.LapIntensity
+	(SummaryInterval)(0),                // 3: activities.v1.SummaryInterval
+	(*Activity)(nil),                    // 4: activities.v1.Activity
+	(*ActivityPhoto)(nil),               // 5: activities.v1.ActivityPhoto
+	(*LatLng)(nil),                      // 6: activities.v1.LatLng
+	(*ActivityStreams)(nil),             // 7: activities.v1.ActivityStreams
+	(*ListActivitiesRequest)(nil),       // 8: activities.v1.ListActivitiesRequest
+	(*ListActivitiesResponse)(nil),      // 9: activities.v1.ListActivitiesResponse
+	(*GetActivityRequest)(nil),          // 10: activities.v1.GetActivityRequest
+	(*GetActivityResponse)(nil),         // 11: activities.v1.GetActivityResponse
+	(*ActivityLap)(nil),                 // 12: activities.v1.ActivityLap
+	(*ActivitySplit)(nil),               // 13: activities.v1.ActivitySplit
+	(*SummarizeActivitiesRequest)(nil),  // 14: activities.v1.SummarizeActivitiesRequest
+	(*HeartRateZones)(nil),              // 15: activities.v1.HeartRateZones
+	(*ActivitySummary)(nil),             // 16: activities.v1.ActivitySummary
+	(*SummarizeActivitiesResponse)(nil), // 17: activities.v1.SummarizeActivitiesResponse
+	(*timestamppb.Timestamp)(nil),       // 18: google.protobuf.Timestamp
+	(*v1.RunStep)(nil),                  // 19: plans.v1.RunStep
 }
 var file_activities_v1_activities_proto_depIdxs = []int32{
-	15, // 0: activities.v1.Activity.start_time:type_name -> google.protobuf.Timestamp
+	18, // 0: activities.v1.Activity.start_time:type_name -> google.protobuf.Timestamp
 	0,  // 1: activities.v1.Activity.data_source:type_name -> activities.v1.ActivitySource
-	5,  // 2: activities.v1.Activity.start_location:type_name -> activities.v1.LatLng
-	5,  // 3: activities.v1.Activity.end_location:type_name -> activities.v1.LatLng
-	5,  // 4: activities.v1.ActivityPhoto.location:type_name -> activities.v1.LatLng
-	15, // 5: activities.v1.ActivityPhoto.taken_time:type_name -> google.protobuf.Timestamp
+	6,  // 2: activities.v1.Activity.start_location:type_name -> activities.v1.LatLng
+	6,  // 3: activities.v1.Activity.end_location:type_name -> activities.v1.LatLng
+	6,  // 4: activities.v1.ActivityPhoto.location:type_name -> activities.v1.LatLng
+	18, // 5: activities.v1.ActivityPhoto.taken_time:type_name -> google.protobuf.Timestamp
 	1,  // 6: activities.v1.ListActivitiesRequest.sort:type_name -> activities.v1.ActivitySort
-	3,  // 7: activities.v1.ListActivitiesResponse.activities:type_name -> activities.v1.Activity
-	3,  // 8: activities.v1.GetActivityResponse.activity:type_name -> activities.v1.Activity
-	6,  // 9: activities.v1.GetActivityResponse.streams:type_name -> activities.v1.ActivityStreams
-	4,  // 10: activities.v1.GetActivityResponse.photos:type_name -> activities.v1.ActivityPhoto
-	2,  // 11: activities.v1.SummarizeActivitiesRequest.interval:type_name -> activities.v1.SummaryInterval
-	12, // 12: activities.v1.ActivitySummary.heart_rate_zones:type_name -> activities.v1.HeartRateZones
-	13, // 13: activities.v1.SummarizeActivitiesResponse.summaries:type_name -> activities.v1.ActivitySummary
-	7,  // 14: activities.v1.ActivityService.ListActivities:input_type -> activities.v1.ListActivitiesRequest
-	9,  // 15: activities.v1.ActivityService.GetActivity:input_type -> activities.v1.GetActivityRequest
-	11, // 16: activities.v1.ActivityService.SummarizeActivities:input_type -> activities.v1.SummarizeActivitiesRequest
-	8,  // 17: activities.v1.ActivityService.ListActivities:output_type -> activities.v1.ListActivitiesResponse
-	10, // 18: activities.v1.ActivityService.GetActivity:output_type -> activities.v1.GetActivityResponse
-	14, // 19: activities.v1.ActivityService.SummarizeActivities:output_type -> activities.v1.SummarizeActivitiesResponse
-	17, // [17:20] is the sub-list for method output_type
-	14, // [14:17] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	4,  // 7: activities.v1.ListActivitiesResponse.activities:type_name -> activities.v1.Activity
+	4,  // 8: activities.v1.GetActivityResponse.activity:type_name -> activities.v1.Activity
+	7,  // 9: activities.v1.GetActivityResponse.streams:type_name -> activities.v1.ActivityStreams
+	5,  // 10: activities.v1.GetActivityResponse.photos:type_name -> activities.v1.ActivityPhoto
+	12, // 11: activities.v1.GetActivityResponse.laps:type_name -> activities.v1.ActivityLap
+	13, // 12: activities.v1.GetActivityResponse.splits:type_name -> activities.v1.ActivitySplit
+	2,  // 13: activities.v1.ActivityLap.intensity:type_name -> activities.v1.LapIntensity
+	19, // 14: activities.v1.ActivityLap.planned_step:type_name -> plans.v1.RunStep
+	3,  // 15: activities.v1.SummarizeActivitiesRequest.interval:type_name -> activities.v1.SummaryInterval
+	15, // 16: activities.v1.ActivitySummary.heart_rate_zones:type_name -> activities.v1.HeartRateZones
+	16, // 17: activities.v1.SummarizeActivitiesResponse.summaries:type_name -> activities.v1.ActivitySummary
+	8,  // 18: activities.v1.ActivityService.ListActivities:input_type -> activities.v1.ListActivitiesRequest
+	10, // 19: activities.v1.ActivityService.GetActivity:input_type -> activities.v1.GetActivityRequest
+	14, // 20: activities.v1.ActivityService.SummarizeActivities:input_type -> activities.v1.SummarizeActivitiesRequest
+	9,  // 21: activities.v1.ActivityService.ListActivities:output_type -> activities.v1.ListActivitiesResponse
+	11, // 22: activities.v1.ActivityService.GetActivity:output_type -> activities.v1.GetActivityResponse
+	17, // 23: activities.v1.ActivityService.SummarizeActivities:output_type -> activities.v1.SummarizeActivitiesResponse
+	21, // [21:24] is the sub-list for method output_type
+	18, // [18:21] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_activities_v1_activities_proto_init() }
@@ -2259,8 +2953,8 @@ func file_activities_v1_activities_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_activities_v1_activities_proto_rawDesc), len(file_activities_v1_activities_proto_rawDesc)),
-			NumEnums:      3,
-			NumMessages:   12,
+			NumEnums:      4,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
