@@ -124,9 +124,23 @@ go-format:
 	grep -L -R "^// Code generated .* DO NOT EDIT\.$$" --exclude-dir=.git --include="*.go" . | xargs go tool gofumpt -w
 
 .PHONY: test
-test: db ## Run all tests (starts db)
+test: db web-test ## Run all tests (starts db)
 	@$(WAIT_DB)
 	TEST_DATABASE_URL="$(TEST_DATABASE_URL)" go test -race ./...
+
+# The web app's unit tests, web/**/*.test.ts, run with Node's test runner.
+# They're bundled first, as Node doesn't resolve the tsconfig's import paths.
+# Each bundle is run as a script, which runs its tests, as `node --test`
+# doesn't find files in node_modules.
+WEB_TESTS = $(shell find web -name '*.test.ts' -not -path 'web/node_modules/*')
+
+.PHONY: web-test
+web-test: ## Run the web app's unit tests
+	rm -rf web/node_modules/web-test
+	go tool esbuild $(WEB_TESTS) --bundle --platform=node --format=esm \
+		--outbase=web --outdir=web/node_modules/web-test \
+		--out-extension:.js=.mjs --log-level=warning
+	$(NODE_RUN) sh -c 'for test in $(patsubst web/%.ts,node_modules/web-test/%.mjs,$(WEB_TESTS)); do node $$test || exit 1; done'
 
 .PHONY: go-lint
 go-lint:

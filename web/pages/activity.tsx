@@ -4,7 +4,6 @@ import ActivityPhotos, {
 } from "@components/activities/activity-photos";
 import PendingDetails from "@components/activities/pending-details";
 import ElevationProfile from "@components/charts/elevation-profile";
-import type { ProfilePoint } from "@components/charts/elevation-profile";
 import Loading from "@components/loading";
 import {
   FitBounds,
@@ -34,10 +33,6 @@ import {
 } from "@heroicons/react/24/outline";
 import { useQueryClient } from "@tanstack/react-query";
 import { getActivity } from "gen/activities/v1/activities-ActivityService_connectquery";
-import type {
-  Activity,
-  ActivityStreams,
-} from "gen/activities/v1/activities_pb";
 import { createRoute } from "gen/routes/v1/routes-RouteService_connectquery";
 import { RouteService, TrackConversion } from "gen/routes/v1/routes_pb";
 import {
@@ -45,61 +40,33 @@ import {
   listTripReports,
 } from "gen/trips/v1/trips-TripReportService_connectquery";
 import { TripReportService } from "gen/trips/v1/trips_pb";
+import { buildTrack } from "helpers/activity-track";
 import {
   formatDate,
   formatHoursMinutes,
   formatKm,
   formatMeters,
+  formatPace,
   formatSpeedAsPace,
   formatTimestamp,
 } from "helpers/format";
 import { sportLabel } from "helpers/labels";
-import { decodePolyline } from "helpers/polyline";
 import { invalidateServices } from "helpers/query";
 import type { LatLngTuple } from "leaflet";
 import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
-interface Track {
-  positions: LatLngTuple[];
-  // Profile points, with the index of the matching position.
-  profile: ProfilePoint[];
-  heartRate: number[];
-}
+// ProfileSeries is the series drawn over the elevation profile.
+type ProfileSeries = "heartRate" | "pace";
 
-/**
- * BuildTrack turns the activity streams into map positions and profile
- * points, falling back to the summary polyline without streams.
- */
-const buildTrack = (
-  activity: Activity,
-  streams: ActivityStreams | undefined
-): Track => {
-  if (streams === undefined || streams.lat.length === 0) {
-    return {
-      heartRate: [],
-      positions: decodePolyline(activity.summaryPolyline),
-      profile: [],
-    };
-  }
-  const positions: LatLngTuple[] = [];
-  const profile: ProfilePoint[] = [];
-  const heartRate: number[] = [];
-  const hasAltitude = streams.altitudeMeters.length === streams.lat.length;
-  const hasDistance = streams.distanceMeters.length === streams.lat.length;
-  const hasHeartRate = streams.heartrateBpm.length === streams.lat.length;
-  for (const [index, lat] of streams.lat.entries()) {
-    positions.push([lat, streams.lng[index] ?? 0]);
-    if (hasAltitude && hasDistance) {
-      profile.push({
-        distanceMeters: streams.distanceMeters[index] ?? 0,
-        elevationMeters: streams.altitudeMeters[index] ?? 0,
-      });
-      heartRate.push(hasHeartRate ? (streams.heartrateBpm[index] ?? 0) : 0);
-    }
-  }
-  return { heartRate, positions, profile };
+const SERIES_LABELS: Record<ProfileSeries, string> = {
+  heartRate: "Heart rate",
+  pace: "Pace",
 };
+
+// FormatPaceTick formats seconds per kilometer for the axis, e.g. 4:02.
+const formatPaceTick = (secondsPerKm: number): string =>
+  formatPace(secondsPerKm).replace(" /km", "");
 
 const ActivityPage: React.FC = () => {
   const { id = "" } = useParams();
@@ -141,6 +108,8 @@ const ActivityPage: React.FC = () => {
     () => placePhotos(data?.photos ?? [], data?.activity, data?.streams),
     [data]
   );
+  // The series picked over the elevation profile, or the default.
+  const [pickedSeries, setPickedSeries] = useState<ProfileSeries | null>(null);
   // The index of the photo shown in the lightbox.
   const [openPhoto, setOpenPhoto] = useState<number | null>(null);
 
@@ -161,6 +130,16 @@ const ActivityPage: React.FC = () => {
   if (activity === undefined || track === undefined) {
     return <p>Activity not found.</p>;
   }
+  // Heart rate is the default where there is one, as it was recorded.
+  const availableSeries = (["heartRate", "pace"] as const).filter((option) =>
+    option === "heartRate"
+      ? track.heartRate.some((bpm) => bpm > 0)
+      : track.pace.some((pace) => !Number.isNaN(pace))
+  );
+  const series =
+    pickedSeries !== null && availableSeries.includes(pickedSeries)
+      ? pickedSeries
+      : availableSeries[0];
   const [start] = track.positions;
   const finish = track.positions.at(-1);
   let hoverPosition: LatLngTuple | null = null;
@@ -312,13 +291,57 @@ const ActivityPage: React.FC = () => {
             </p>
           )}
           {track.profile.length > 1 && (
-            <Card title="Elevation and heart rate">
-              <ElevationProfile
-                points={track.profile}
-                secondary={track.heartRate}
-                secondaryLabel="bpm"
-                onHover={setHoverIndex}
-              />
+            <Card
+              title={
+                series === undefined
+                  ? "Elevation"
+                  : `Elevation and ${SERIES_LABELS[series].toLowerCase()}`
+              }
+              actions={
+                availableSeries.length > 1 && (
+                  <div
+                    className="inline-flex overflow-hidden rounded-md ring-1 ring-gray-300"
+                    role="radiogroup"
+                    aria-label="Series over the elevation"
+                  >
+                    {availableSeries.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        role="radio"
+                        aria-checked={series === option}
+                        className={`px-2 py-1 text-xs font-medium ${series === option ? "bg-ink text-white" : "bg-white text-gray-700 hover:bg-gray-50"}`}
+                        onClick={() => {
+                          setPickedSeries(option);
+                        }}
+                      >
+                        {SERIES_LABELS[option]}
+                      </button>
+                    ))}
+                  </div>
+                )
+              }
+            >
+              {series === "pace" ? (
+                <ElevationProfile
+                  points={track.profile}
+                  secondary={track.plottedPace}
+                  secondaryLabel="Pace"
+                  secondaryInverted
+                  formatSecondary={formatPaceTick}
+                  secondaryReadout={(index) =>
+                    formatPace(track.pace[index] ?? NaN)
+                  }
+                  onHover={setHoverIndex}
+                />
+              ) : (
+                <ElevationProfile
+                  points={track.profile}
+                  secondary={series === "heartRate" ? track.heartRate : []}
+                  secondaryLabel="bpm"
+                  onHover={setHoverIndex}
+                />
+              )}
             </Card>
           )}
           {!activity.hasStreams && <PendingDetails activityId={activity.id} />}

@@ -59,10 +59,21 @@ const labelRows = (xs: number[], labels: string[]): number[] => {
 
 interface ElevationProfileProps {
   points: ProfilePoint[];
-  // An optional second series with one value per point, e.g. heart rate.
-  // Zero values are treated as missing.
+  /**
+   * An optional second series with one value per point, e.g. heart rate.
+   * Zero, negative and NaN values are missing, and leave a gap in the line.
+   */
   secondary?: number[];
   secondaryLabel?: string;
+  // Plots lower values of the second series higher, e.g. for pace.
+  secondaryInverted?: boolean;
+  // Formats a value of the second series for its axis, e.g. 242 as 4:02.
+  formatSecondary?: (value: number) => string;
+  /**
+   * Describes the second series at a point for the hover readout, e.g. when
+   * the plotted values are clamped. Defaults to the value and the label.
+   */
+  secondaryReadout?: (index: number) => string;
   markers?: ProfileMarker[];
   // Stretches shaded behind the profile, e.g. the sections of a story.
   ranges?: ProfileRange[];
@@ -113,6 +124,12 @@ const NO_RANGES: ProfileRange[] = [];
 const NO_LEVELS: ProfilePoint[] = [];
 
 const NO_POINT: ProfilePoint = { distanceMeters: 0, elevationMeters: 0 };
+
+// IsPresent reports whether a value of the second series is known.
+const isPresent = (value: number | undefined): value is number =>
+  value !== undefined && Number.isFinite(value) && value > 0;
+
+const formatRounded = (value: number): string => `${Math.round(value)}`;
 
 // BandFill is the color of a range: active ranges stand out, others cycle.
 const bandFill = (
@@ -262,6 +279,9 @@ const ElevationProfile: React.FC<ElevationProfileProps> = ({
   points,
   secondary,
   secondaryLabel = "",
+  secondaryInverted = false,
+  formatSecondary = formatRounded,
+  secondaryReadout,
   markers = NO_MARKERS,
   ranges = NO_RANGES,
   levelLine = NO_LEVELS,
@@ -300,7 +320,7 @@ const ElevationProfile: React.FC<ElevationProfileProps> = ({
   const hasSecondary =
     secondary !== undefined &&
     secondary.length === points.length &&
-    secondary.some((value) => value > 0);
+    secondary.some(isPresent);
   const marginLeft = 44;
   const marginRight = hasSecondary ? 40 : 12;
   const marginBottom = 22;
@@ -375,7 +395,7 @@ const ElevationProfile: React.FC<ElevationProfileProps> = ({
     secondaryMin = Infinity;
     secondaryMax = -Infinity;
     for (const value of secondary) {
-      if (value > 0) {
+      if (isPresent(value)) {
         secondaryMin = Math.min(secondaryMin, value);
         secondaryMax = Math.max(secondaryMax, value);
       }
@@ -384,15 +404,16 @@ const ElevationProfile: React.FC<ElevationProfileProps> = ({
     const commands: string[] = [];
     let drawing = false;
     for (let index = 0; index < points.length; index += stride) {
-      const value = secondary[index] ?? 0;
-      if (value <= 0) {
+      const value = secondary[index];
+      if (!isPresent(value)) {
         drawing = false;
         continue;
       }
+      const fraction = (value - secondaryMin) / span;
       const xValue = xFor(pointAt(points, index).distanceMeters).toFixed(1);
       const yValue = (
         marginTop +
-        (1 - (value - secondaryMin) / span) * plotHeight
+        (secondaryInverted ? fraction : 1 - fraction) * plotHeight
       ).toFixed(1);
       commands.push(`${drawing ? "L" : "M"}${xValue},${yValue}`);
       drawing = true;
@@ -458,8 +479,16 @@ const ElevationProfile: React.FC<ElevationProfileProps> = ({
     x2: xFor(Math.min(range.endMeters, maxDistance)),
   }));
   const active = bands.find((band) => band.active === true);
-  const hoveredSecondary =
-    hoverIndex !== null && hasSecondary ? (secondary[hoverIndex] ?? 0) : 0;
+  let hoveredSecondary = "";
+  if (hoverIndex !== null && hasSecondary && isPresent(secondary[hoverIndex])) {
+    hoveredSecondary =
+      secondaryReadout === undefined
+        ? `${formatSecondary(secondary[hoverIndex] ?? 0)} ${secondaryLabel}`
+        : secondaryReadout(hoverIndex);
+  }
+  // The values at the top and the bottom of the second series' axis.
+  const secondaryTop = secondaryInverted ? secondaryMin : secondaryMax;
+  const secondaryBottom = secondaryInverted ? secondaryMax : secondaryMin;
 
   return (
     <div ref={containerRef} className="relative w-full select-none">
@@ -597,14 +626,14 @@ const ElevationProfile: React.FC<ElevationProfileProps> = ({
                 dominantBaseline="hanging"
                 className="fill-red-600 text-[10px]"
               >
-                {Math.round(secondaryMax)}
+                {formatSecondary(secondaryTop)}
               </text>
               <text
                 x={marginLeft + plotWidth + 4}
                 y={marginTop + plotHeight}
                 className="fill-red-600 text-[10px]"
               >
-                {Math.round(secondaryMin)}
+                {formatSecondary(secondaryBottom)}
               </text>
             </>
           )}
@@ -712,8 +741,7 @@ const ElevationProfile: React.FC<ElevationProfileProps> = ({
           {(hovered.distanceMeters / 1000).toFixed(2)} km ·{" "}
           {Math.round(hovered.elevationMeters)} m ·{" "}
           {gradeAt(smoothed, hovered.distanceMeters, 100).toFixed(1)}%
-          {hoveredSecondary > 0 &&
-            ` · ${Math.round(hoveredSecondary)} ${secondaryLabel}`}
+          {hoveredSecondary !== "" && ` · ${hoveredSecondary}`}
         </div>
       )}
       {(levelLine.length > 0 || hasSecondary) && (

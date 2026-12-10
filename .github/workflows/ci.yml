@@ -67,6 +67,8 @@ jobs:
         run: |
           make web-deps
           make lint
+      - name: Run the web app's unit tests
+        run: make web-test
       - name: Save Go caches
         if: ${{ !cancelled() }}
         uses: ./.github/actions/save-go-cache

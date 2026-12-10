@@ -12,6 +12,12 @@ Tailwind CSS v4 and Leaflet. The server embeds the bundle in `dist/` and serves
 - `make web-format` formats with oxfmt, and `make web-lint` type checks and
   lints with oxlint. Both run in a Node container; `make web-deps` installs the
   packages.
+- `make web-test` runs the unit tests, `*.test.ts` next to the code they
+  test, with Node's test runner (`node:test` and `node:assert/strict`). They're
+  bundled with esbuild first, so they can import with the aliases. Test plain
+  functions in `helpers/`, like `buildTrack` in `helpers/activity-track.ts`;
+  move logic out of a page to test it. `types/node-test.d.ts` declares the
+  parts of Node's API they use, rather than adding Node's types to the app.
 - The type checker and linter are strict, so code has to be explicit:
   `x !== ""` and `x !== undefined` rather than truthiness, no `any` or non-null
   assertions, object keys in alphabetical order, `void` for promises you don't
