@@ -205,6 +205,12 @@ const Stage: React.FC<StageProps> = ({ figure, skeleton, highlight }) => {
 const prefersReducedMotion = (): boolean =>
   globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
+/**
+ * FRAME_MILLISECONDS is the time between frames drawn: 30 a second is smooth
+ * enough for a stick figure, at half the work of a phone's 60.
+ */
+const FRAME_MILLISECONDS = 1000 / 30;
+
 interface AnimationPlayerProps {
   animations: ExerciseAnimation[];
 }
@@ -216,30 +222,59 @@ interface AnimationPlayerProps {
 const AnimationPlayer: React.FC<AnimationPlayerProps> = ({ animations }) => {
   const [selected, setSelected] = useState(0);
   const [playing, setPlaying] = useState(() => !prefersReducedMotion());
+  // The time played, which is drawn; elapsedRef runs ahead between frames.
   const [elapsed, setElapsed] = useState(0);
-  const last = useRef<number | undefined>(undefined);
+  const elapsedRef = useRef(0);
+  // Whether the animation is on screen: off it, it stops drawing.
+  const [visible, setVisible] = useState(true);
+  const stageRef = useRef<HTMLDivElement>(null);
   const figures = useMemo(() => animations.map(layOut), [animations]);
   const figure = figures[selected] ?? figures[0];
 
   useEffect(() => {
-    if (!playing) {
-      last.current = undefined;
+    const stage = stageRef.current;
+    if (stage === null || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry?.isIntersecting ?? true);
+    });
+    observer.observe(stage);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!playing || !visible || figure === undefined) {
       return undefined;
     }
     let frame = 0;
+    let last: number | undefined;
+    let drawn = -Infinity;
+    // The keyframe of the hold last drawn: a held pose needs no redrawing.
+    let held: unknown;
     const tick = (now: number) => {
-      if (last.current !== undefined) {
-        const step = now - last.current;
-        setElapsed((total) => total + step);
+      if (last !== undefined) {
+        elapsedRef.current += now - last;
       }
-      last.current = now;
+      last = now;
+      if (now - drawn >= FRAME_MILLISECONDS) {
+        const current = figure.frameAt(elapsedRef.current);
+        const holding = current.holding ? current.keyframe : undefined;
+        if (holding === undefined || holding !== held) {
+          drawn = now;
+          setElapsed(elapsedRef.current);
+        }
+        held = holding;
+      }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [playing]);
+  }, [playing, visible, figure]);
 
   if (figure === undefined) {
     return null;
@@ -248,8 +283,13 @@ const AnimationPlayer: React.FC<AnimationPlayerProps> = ({ animations }) => {
   const cue = current.keyframe?.cue ?? "";
   return (
     <section className="overflow-hidden rounded-lg border border-gray-200 bg-white">
+      {/*
+       * Containing the stage's layout and paint keeps each frame from
+       * laying out and repainting the rest of the page.
+       */}
       <div
-        className="relative bg-stone-50"
+        ref={stageRef}
+        className="relative bg-stone-50 [contain:layout_paint]"
         role="img"
         aria-label={`Animation of ${figure.animation.title.toLowerCase()}: ${figure.animation.keyframes
           .map((keyframe) => keyframe.cue)
@@ -298,6 +338,7 @@ const AnimationPlayer: React.FC<AnimationPlayerProps> = ({ animations }) => {
               }`}
               onClick={() => {
                 setSelected(index);
+                elapsedRef.current = 0;
                 setElapsed(0);
               }}
             >

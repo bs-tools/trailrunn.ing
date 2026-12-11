@@ -494,9 +494,11 @@ const Session: React.FC<SessionProps> = ({
         )}
         {/*
          * Kept at the bottom of the screen, so the next exercise is a tap
-         * away however far the page is scrolled.
+         * away however far the page is scrolled. It's opaque rather than
+         * blurring what's under it: phones redo a backdrop blur on every
+         * frame of scrolling and of the animation under it.
          */}
-        <nav className="sticky bottom-0 -mx-4 flex gap-2 border-t border-gray-200 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+        <nav className="sticky bottom-0 -mx-4 flex gap-2 border-t border-gray-200 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           {step > 0 && (
             <button
               type="button"
