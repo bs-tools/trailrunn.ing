@@ -5,7 +5,7 @@ import {
 } from "@components/plans/run-steps";
 import Card from "@components/ui/card";
 import { Badge } from "@components/ui/misc";
-import { tableClass, tdClass, thClass } from "@components/ui/styles";
+import { tableClass } from "@components/ui/styles";
 import type {
   ActivityLap,
   ActivitySplit,
@@ -70,9 +70,14 @@ const signed = (meters: number, sign: string): string => {
   return rounded === 0 ? "0" : `${sign}${rounded.toLocaleString()}`;
 };
 
-// Climb formats the gain and the loss, e.g. "+130 / −3 m".
-const climb = (gain: number, loss: number): string =>
-  `${signed(gain, "+")} / ${signed(loss, "−")} m`;
+/**
+ * Cell classes, with less padding than the app's tables, so that the splits
+ * fit a phone's width without scrolling.
+ */
+const headClass =
+  "px-1.5 py-2 text-xs font-semibold tracking-wide text-gray-500 uppercase whitespace-nowrap sm:px-2";
+const cellClass = "px-1.5 py-2 align-top text-gray-800 sm:px-2";
+const numberClass = `${cellClass} text-right whitespace-nowrap tabular-nums`;
 
 interface ActivityLapsProps {
   laps: ActivityLap[];
@@ -111,8 +116,17 @@ const ActivityLaps: React.FC<ActivityLapsProps> = ({
     shown === "laps" &&
     !hasPlan &&
     laps.some((lap) => INTENSITY_LABELS[lap.intensity] !== "");
-  const right = `${tdClass} text-right whitespace-nowrap tabular-nums`;
-  const rightHead = `${thClass} text-right`;
+  const isLaps = shown === "laps";
+  /**
+   * On phones, splits leave out the time, which is the pace for a whole
+   * kilometer, and laps leave out the climb, and the GAP too beside a plan,
+   * which needs the room; wider screens show everything.
+   */
+  const phoneHidden = "hidden sm:table-cell";
+  const splitsWide = isLaps ? "" : phoneHidden;
+  const lapsWide = isLaps ? phoneHidden : "";
+  const planWide = hasPlan ? phoneHidden : "";
+  const rightHead = `${headClass} text-right`;
 
   return (
     <Card
@@ -151,19 +165,26 @@ const ActivityLaps: React.FC<ActivityLapsProps> = ({
         >
           <thead>
             <tr>
-              <th className={thClass}>{shown === "laps" ? "Lap" : "Km"}</th>
-              {hasPlan && <th className={thClass}>Planned</th>}
-              {hasIntensity && <th className={thClass}>Type</th>}
-              <th className={rightHead}>Distance</th>
-              <th className={rightHead}>Time</th>
+              <th className={`${headClass} text-left`}>
+                {isLaps ? "Lap" : "Km"}
+              </th>
+              {hasPlan && <th className={`${headClass} text-left`}>Planned</th>}
+              {hasIntensity && (
+                <th className={`${headClass} text-left`}>Type</th>
+              )}
+              {isLaps && <th className={rightHead}>Distance</th>}
+              <th className={`${rightHead} ${splitsWide}`}>Time</th>
               <th className={rightHead}>Pace</th>
               {hasGradeAdjusted && (
-                <th className={rightHead} title="Grade-adjusted pace">
+                <th
+                  className={`${rightHead} ${planWide}`}
+                  title="Grade-adjusted pace"
+                >
                   GAP
                 </th>
               )}
               {hasHeartRate && <th className={rightHead}>Bpm</th>}
-              <th className={rightHead}>Climb</th>
+              <th className={`${rightHead} ${lapsWide}`}>Climb m</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
@@ -182,9 +203,17 @@ const ActivityLaps: React.FC<ActivityLapsProps> = ({
                     onHover(index);
                   }}
                 >
-                  <td className={`${tdClass} tabular-nums`}>{index + 1}</td>
+                  <td className={`${cellClass} whitespace-nowrap tabular-nums`}>
+                    {index + 1}
+                    {/* A short last kilometer says how short it is. */}
+                    {!isLaps && row.distanceMeters < 950 && (
+                      <span className="block text-xs text-gray-500">
+                        {formatKm(row.distanceMeters)}
+                      </span>
+                    )}
+                  </td>
                   {hasPlan && (
-                    <td className={tdClass}>
+                    <td className={cellClass}>
                       {step !== undefined && (
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
@@ -206,28 +235,37 @@ const ActivityLaps: React.FC<ActivityLapsProps> = ({
                     </td>
                   )}
                   {hasIntensity && (
-                    <td className={tdClass}>
+                    <td className={cellClass}>
                       {lap === undefined ? "" : INTENSITY_LABELS[lap.intensity]}
                     </td>
                   )}
-                  <td className={right}>{formatKm(row.distanceMeters)}</td>
-                  <td className={right}>
+                  {isLaps && (
+                    <td className={numberClass}>
+                      {formatKm(row.distanceMeters)}
+                    </td>
+                  )}
+                  <td className={`${numberClass} ${splitsWide}`}>
                     {formatDurationLong(row.movingTimeSeconds).replace(
                       /^0:0?/u,
                       ""
                     )}
                   </td>
-                  <td className={right}>{pace(row.averageSpeedMps)}</td>
+                  <td className={numberClass}>{pace(row.averageSpeedMps)}</td>
                   {hasGradeAdjusted && (
-                    <td className={right}>{pace(row.gradeAdjustedSpeedMps)}</td>
+                    <td className={`${numberClass} ${planWide}`}>
+                      {pace(row.gradeAdjustedSpeedMps)}
+                    </td>
                   )}
                   {hasHeartRate && (
-                    <td className={right}>
+                    <td className={numberClass}>
                       {heartRate(row.averageHeartrateBpm)}
                     </td>
                   )}
-                  <td className={right}>
-                    {climb(row.elevationGainMeters, row.elevationLossMeters)}
+                  <td className={`${numberClass} ${lapsWide}`}>
+                    {signed(row.elevationGainMeters, "+")}{" "}
+                    <span className="text-gray-500">
+                      {signed(row.elevationLossMeters, "−")}
+                    </span>
                   </td>
                 </tr>
               );

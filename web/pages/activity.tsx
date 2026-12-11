@@ -340,11 +340,12 @@ const ActivityPage: React.FC = () => {
           )}
           {track.profile.length > 1 && (
             <Card
-              title={
-                series === undefined
-                  ? "Elevation"
-                  : `Elevation and ${SERIES_LABELS[series].toLowerCase()}`
-              }
+              /*
+               * The title stays the same whatever the series, so that the
+               * toggle doesn't wrap onto its own line for some series and
+               * jump around on narrow screens.
+               */
+              title="Elevation"
               actions={
                 availableSeries.length > 1 && (
                   <div
@@ -358,6 +359,7 @@ const ActivityPage: React.FC = () => {
                         type="button"
                         role="radio"
                         aria-checked={series === option}
+                        title={SERIES_LABELS[option]}
                         className={`px-2 py-1 text-xs font-medium ${series === option ? "bg-ink text-white" : "bg-white text-gray-700 hover:bg-gray-50"}`}
                         onClick={() => {
                           setPickedSeries(option);
