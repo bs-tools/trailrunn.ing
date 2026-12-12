@@ -32,12 +32,21 @@ const DefaultSweatRateMLPerHour = 800
 // sweatColdPerDegree for each degree below it, down to minSweatColdFactor.
 // Hard running sweats hardRunSweatFactor as much as easy running, as more
 // heat is made.
+//
+// The fall in the cold follows marathon sweat rates: about 0.81 L an hour
+// at 7 °C and 0.96 at 10 to 12 °C, against 1.52 at 20 °C, as collected in
+// "Rehydration during Endurance Exercise: Challenges, Research, Options,
+// Methods" (Nutrients, 2021): about 4% a degree. Easy
+// running makes less heat to lose than racing, so the air takes a larger
+// share of it, and the fall is if anything steeper. It stops at
+// minSweatColdFactor, from 0 °C: below that, runners dress to keep their
+// heat in, and breathing out cold, dry air loses water too.
 const (
 	sweatMildCelsius     = 15
 	sweatHeatPerDegree   = 0.05
 	maxSweatHeatIncrease = 1
-	sweatColdPerDegree   = 0.02
-	minSweatColdFactor   = 0.6
+	sweatColdPerDegree   = 0.04
+	minSweatColdFactor   = 0.4
 	hardRunSweatFactor   = 1.2
 )
 

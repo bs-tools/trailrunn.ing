@@ -75,7 +75,7 @@ func TestRunFuelingValidate(t *testing.T) {
 
 func TestFuelAmountsFromSweat(t *testing.T) {
 	t.Parallel()
-	hot, cold := 25.0, 5.0
+	hot, cold, freezing := 25.0, 5.0, -2.0
 	salty := &SweatProfile{SodiumMGPerLiter: 1000}
 	for _, tc := range []struct {
 		name     string
@@ -102,15 +102,30 @@ func TestFuelAmountsFromSweat(t *testing.T) {
 			},
 		},
 		{
-			// A measured rate, 20% less in the cold, and the run's own
-			// sodium rate kept, with the loss for comparison.
+			// A measured rate, 40% less 10 degrees below mild, and the
+			// run's own sodium rate kept, with the loss for comparison.
 			name: "own rate",
 			workout: Workout{
 				Type: WorkoutTypeBase, TargetDurationSeconds: 3600,
 				RunFueling: &RunFueling{SodiumMGPerHour: 300}, Sweat: &SweatProfile{SodiumMGPerLiter: 500, RateMLPerHour: 1000},
 			},
 			apparent: &cold,
-			want:     FuelAmounts{ExpectedDuration: time.Hour, SodiumMG: 300, ApparentTemperatureCelsius: &cold, SweatML: 800, SodiumLossMG: 400},
+			want:     FuelAmounts{ExpectedDuration: time.Hour, SodiumMG: 300, ApparentTemperatureCelsius: &cold, SweatML: 600, SodiumLossMG: 300},
+		},
+		{
+			/*
+			 * Below freezing, the sweat is 40% of the mild rate, and the
+			 * fluid no more than it, though the plan's hourly rate is
+			 * higher: like a 650 ml an hour sweater on a 4 hour run at
+			 * -2 degrees, who drank 800 ml and finished fine.
+			 */
+			name: "freezing",
+			workout: Workout{
+				Type: WorkoutTypeBase, TargetDurationSeconds: 4 * 3600,
+				RunFueling: &RunFueling{FluidMLPerHour: 400}, Sweat: &SweatProfile{RateMLPerHour: 650},
+			},
+			apparent: &freezing,
+			want:     FuelAmounts{ExpectedDuration: 4 * time.Hour, FluidML: 1050, ApparentTemperatureCelsius: &freezing, SweatML: 1050},
 		},
 		{
 			// A sweat rate alone gives the sweat, but no sodium loss.

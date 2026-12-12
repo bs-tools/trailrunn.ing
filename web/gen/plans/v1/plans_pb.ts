@@ -531,7 +531,9 @@ export type FuelAmounts = Message<"plans.v1.FuelAmounts"> & {
   carbsGrams: number;
 
   /**
-   * Fluid in milliliters.
+   * Fluid in milliliters: the hourly rate, raised in the heat, but no more
+   * than sweat_ml where the user has a sweat profile, as drinking more than
+   * is sweated out risks hyponatremia.
    *
    * @generated from field: double fluid_ml = 3;
    */
@@ -2478,8 +2480,9 @@ export type SweatProfile = Message<"plans.v1.SweatProfile"> & {
    * temperatures, from 200 to 3000, e.g. weighed before and after an hour's
    * run: each kilogram lost is a liter, plus what they drank. Unset if
    * unmeasured: 800 ml an hour is assumed. It rises 5% for each degree the
-   * run feels above 15 degrees Celsius, up to double, falls 2% for each
-   * degree below, down to 60%, and is 20% higher for hard runs.
+   * run feels above 15 degrees Celsius, up to double, falls 4% for each
+   * degree below, down to 40% from 0 degrees, and is 20% higher for hard
+   * runs. A run's fluid is never planned above its expected sweat.
    *
    * @generated from field: optional double rate_ml_per_hour = 2;
    */

@@ -87,6 +87,12 @@ func (w *Workout) FuelAmounts(apparentCelsius *float64) (FuelAmounts, bool) {
 	}
 	hours := a.ExpectedDuration.Hours()
 	a.SweatML = math.Round(w.Sweat.SweatRate(apparentCelsius, w.Type == WorkoutTypeIntensity)*hours/50) * 50
+	/*
+	 * Drinking more than is sweated out gains weight and risks
+	 * hyponatremia, so the fluid is at most the sweat: in the cold, a plan's
+	 * hourly rate can be well above it.
+	 */
+	a.FluidML = math.Min(a.FluidML, a.SweatML)
 	if w.Sweat.SodiumMGPerLiter > 0 {
 		a.SodiumLossMG = math.Round(a.SweatML/1000*w.Sweat.SodiumMGPerLiter/50) * 50
 		if w.RunFueling.SodiumMGPerHour == 0 {
