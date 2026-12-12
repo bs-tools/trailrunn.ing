@@ -2524,7 +2524,9 @@ type FuelAmounts_builder struct {
 	ExpectedDurationSeconds int32
 	// Carbohydrate in grams.
 	CarbsGrams float64
-	// Fluid in milliliters.
+	// Fluid in milliliters: the hourly rate, raised in the heat, but no more
+	// than sweat_ml where the user has a sweat profile, as drinking more than
+	// is sweated out risks hyponatremia.
 	FluidMl float64
 	// Sodium in milligrams.
 	SodiumMg float64
@@ -7612,8 +7614,9 @@ type SweatProfile_builder struct {
 	// temperatures, from 200 to 3000, e.g. weighed before and after an hour's
 	// run: each kilogram lost is a liter, plus what they drank. Unset if
 	// unmeasured: 800 ml an hour is assumed. It rises 5% for each degree the
-	// run feels above 15 degrees Celsius, up to double, falls 2% for each
-	// degree below, down to 60%, and is 20% higher for hard runs.
+	// run feels above 15 degrees Celsius, up to double, falls 4% for each
+	// degree below, down to 40% from 0 degrees, and is 20% higher for hard
+	// runs. A run's fluid is never planned above its expected sweat.
 	RateMlPerHour *float64
 	// When the profile was last set. Unset if it never was.
 	UpdateTime *timestamppb.Timestamp
