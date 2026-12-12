@@ -27,8 +27,8 @@
     "@types/leaflet": "^1.9.23",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "oxfmt": "^0.80.0",
-    "oxlint": "^1.95.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2007",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2"
