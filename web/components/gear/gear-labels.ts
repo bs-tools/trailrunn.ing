@@ -9,7 +9,14 @@ export interface GearGroup {
 // GEAR_GROUPS lists all the gear, grouped as it's worn.
 export const GEAR_GROUPS: GearGroup[] = [
   {
-    gear: [Gear.SHORTS, Gear.TIGHTS, Gear.THERMAL_TIGHTS, Gear.RAIN_PANTS],
+    gear: [
+      Gear.SHORTS,
+      Gear.TIGHTS,
+      Gear.THERMAL_TIGHTS,
+      Gear.BASE_LAYER_BOTTOMS,
+      Gear.WIND_PANTS,
+      Gear.RAIN_PANTS,
+    ],
     title: "Legs",
   },
   {
@@ -28,6 +35,7 @@ export const GEAR_GROUPS: GearGroup[] = [
     gear: [
       Gear.CAP,
       Gear.TOQUE,
+      Gear.BALACLAVA,
       Gear.BUFF,
       Gear.SUNGLASSES,
       Gear.LINER_GLOVES,
@@ -104,6 +112,9 @@ const GEAR_LABELS: Record<Gear, string> = {
   [Gear.SHOVEL]: "Shovel",
   [Gear.PROBE]: "Probe",
   [Gear.SKI_CRAMPONS]: "Ski crampons",
+  [Gear.WIND_PANTS]: "Wind pants",
+  [Gear.BASE_LAYER_BOTTOMS]: "Base layer bottoms",
+  [Gear.BALACLAVA]: "Balaclava",
 };
 
 // GearLabel names a piece of gear, e.g. "Rain jacket".

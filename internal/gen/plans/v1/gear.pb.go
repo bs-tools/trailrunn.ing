@@ -36,13 +36,14 @@ const (
 	// Waterproof pants.
 	Gear_GEAR_RAIN_PANTS Gear = 4
 	Gear_GEAR_T_SHIRT    Gear = 5
-	// A long sleeve running shirt.
+	// A long sleeve running shirt, the first layer for the cold.
 	Gear_GEAR_LONG_SLEEVE Gear = 6
-	// A thermal base layer top, like merino.
+	// A thermal base layer top, like merino, worn under the long sleeve in
+	// the deep cold.
 	Gear_GEAR_BASE_LAYER Gear = 7
 	// A fleece or other mid layer.
 	Gear_GEAR_FLEECE Gear = 8
-	// A light windproof jacket.
+	// A light windproof jacket, the outer layer in the deep cold.
 	Gear_GEAR_WIND_JACKET Gear = 9
 	// A light waterproof running jacket.
 	Gear_GEAR_RAIN_JACKET Gear = 10
@@ -50,7 +51,7 @@ const (
 	Gear_GEAR_INSULATED_JACKET Gear = 11
 	// A cap or visor.
 	Gear_GEAR_CAP Gear = 12
-	// A warm hat.
+	// A warm hat, for below about −5 °C, when a buff isn't enough.
 	Gear_GEAR_TOQUE Gear = 13
 	// A neck tube, like a Buff, also worn as a headband.
 	Gear_GEAR_BUFF       Gear = 14
@@ -92,6 +93,13 @@ const (
 	Gear_GEAR_PROBE Gear = 35
 	// Ski crampons, or harscheisen, for hard snow on the climb.
 	Gear_GEAR_SKI_CRAMPONS Gear = 36
+	// Windproof running pants, worn over tights in the deep cold.
+	Gear_GEAR_WIND_PANTS Gear = 37
+	// Thermal base layer leggings, like merino, worn under tights in the
+	// deep cold.
+	Gear_GEAR_BASE_LAYER_BOTTOMS Gear = 38
+	// A thermal balaclava for the deep cold.
+	Gear_GEAR_BALACLAVA Gear = 39
 )
 
 // Enum value maps for Gear.
@@ -134,6 +142,9 @@ var (
 		34: "GEAR_SHOVEL",
 		35: "GEAR_PROBE",
 		36: "GEAR_SKI_CRAMPONS",
+		37: "GEAR_WIND_PANTS",
+		38: "GEAR_BASE_LAYER_BOTTOMS",
+		39: "GEAR_BALACLAVA",
 	}
 	Gear_value = map[string]int32{
 		"GEAR_UNSPECIFIED":           0,
@@ -173,6 +184,9 @@ var (
 		"GEAR_SHOVEL":                34,
 		"GEAR_PROBE":                 35,
 		"GEAR_SKI_CRAMPONS":          36,
+		"GEAR_WIND_PANTS":            37,
+		"GEAR_BASE_LAYER_BOTTOMS":    38,
+		"GEAR_BALACLAVA":             39,
 	}
 )
 
@@ -1660,7 +1674,7 @@ const file_plans_v1_gear_proto_rawDesc = "" +
 	"\x15SetGearProfileRequest\x12/\n" +
 	"\aprofile\x18\x01 \x01(\v2\x15.plans.v1.GearProfileR\aprofile\"I\n" +
 	"\x16SetGearProfileResponse\x12/\n" +
-	"\aprofile\x18\x01 \x01(\v2\x15.plans.v1.GearProfileR\aprofile*\x86\x06\n" +
+	"\aprofile\x18\x01 \x01(\v2\x15.plans.v1.GearProfileR\aprofile*\xcc\x06\n" +
 	"\x04Gear\x12\x14\n" +
 	"\x10GEAR_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vGEAR_SHORTS\x10\x01\x12\x0f\n" +
@@ -1702,7 +1716,10 @@ const file_plans_v1_gear_proto_rawDesc = "" +
 	"\vGEAR_SHOVEL\x10\"\x12\x0e\n" +
 	"\n" +
 	"GEAR_PROBE\x10#\x12\x15\n" +
-	"\x11GEAR_SKI_CRAMPONS\x10$*v\n" +
+	"\x11GEAR_SKI_CRAMPONS\x10$\x12\x13\n" +
+	"\x0fGEAR_WIND_PANTS\x10%\x12\x1b\n" +
+	"\x17GEAR_BASE_LAYER_BOTTOMS\x10&\x12\x12\n" +
+	"\x0eGEAR_BALACLAVA\x10'*v\n" +
 	"\bGearArea\x12\x19\n" +
 	"\x15GEAR_AREA_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eGEAR_AREA_LEGS\x10\x01\x12\x12\n" +

@@ -38,14 +38,22 @@ func TestAdviseGear(t *testing.T) {
 		wantBasis string
 	}{
 		{
-			// Below 5 °C: tights and a long sleeve, with the rain jacket in
-			// the vest.
+			// Below 5 °C: tights, a long sleeve and a buff, with the rain
+			// jacket in the vest.
 			name:      "cold and dry",
 			c:         GearConditions{TimeKnown: true, MinApparentCelsius: 3, MaxApparentCelsius: 4, Duration: time.Hour},
 			profile:   full,
-			wantWear:  []string{"tights", "long_sleeve", "liner_gloves", "trail_shoes", "running_vest"},
-			wantCarry: []string{"rain_jacket", "buff"},
+			wantWear:  []string{"tights", "long_sleeve", "liner_gloves", "buff", "trail_shoes", "running_vest"},
+			wantCarry: []string{"rain_jacket"},
 			wantBasis: "Feels like 3 to 4 °C",
+		},
+		{
+			// Around freezing it's still a buff rather than a toque, and the
+			// jacket is carried rather than worn.
+			name:      "freezing",
+			c:         GearConditions{TimeKnown: true, MinApparentCelsius: -2, MaxApparentCelsius: 1, Duration: time.Hour},
+			wantWear:  []string{"tights", "long_sleeve", "gloves", "buff", "trail_shoes", "running_belt"},
+			wantCarry: []string{"wind_jacket"},
 		},
 		{
 			name:     "warm and sunny on the road",
@@ -73,15 +81,32 @@ func TestAdviseGear(t *testing.T) {
 			name:      "freezing without winter gear",
 			c:         GearConditions{TimeKnown: true, MinApparentCelsius: -8, MaxApparentCelsius: -6, SnowOnGround: true, Duration: 2 * time.Hour, FluidML: 750, Fuel: true},
 			profile:   full,
-			wantWear:  []string{"tights", "long_sleeve", "rain_jacket", "gloves", "toque", "sunglasses", "trail_shoes", "running_vest"},
-			wantCarry: []string{"insulated_jacket!", "buff"},
+			wantWear:  []string{"tights", "base_layer!", "long_sleeve", "gloves", "toque", "sunglasses", "trail_shoes", "running_vest"},
+			wantCarry: []string{"rain_jacket", "insulated_jacket!", "buff"},
 		},
 		{
 			// Without a gear profile, any gear is suggested.
-			name:      "freezing with any gear",
-			c:         GearConditions{TimeKnown: true, MinApparentCelsius: -8, MaxApparentCelsius: -6, SnowOnGround: true},
-			wantWear:  []string{"thermal_tights", "base_layer", "wind_jacket", "gloves", "toque", "sunglasses", "waterproof_shoes", "running_vest"},
-			wantCarry: []string{"buff", "microspikes"},
+			name: "freezing with any gear",
+			c:    GearConditions{TimeKnown: true, MinApparentCelsius: -8, MaxApparentCelsius: -6, SnowOnGround: true},
+			// Below −5 °C, thermal tights, and a base layer under the long
+			// sleeve.
+			wantWear:  []string{"thermal_tights", "base_layer", "long_sleeve", "gloves", "toque", "sunglasses", "waterproof_shoes", "running_vest"},
+			wantCarry: []string{"wind_jacket", "buff", "microspikes"},
+		},
+		{
+			// Below −12 °C, base layers under the thermal tights and the long
+			// sleeve, with the wind jacket over them.
+			name:      "deep cold",
+			c:         GearConditions{TimeKnown: true, MinApparentCelsius: -14, MaxApparentCelsius: -10},
+			wantWear:  []string{"base_layer_bottoms", "thermal_tights", "base_layer", "long_sleeve", "wind_jacket", "thick_gloves", "toque", "trail_shoes", "running_belt"},
+			wantCarry: []string{"buff"},
+		},
+		{
+			// Below −18 °C, wind pants over the tights, and a balaclava.
+			name:      "bitter cold",
+			c:         GearConditions{TimeKnown: true, MinApparentCelsius: -20, MaxApparentCelsius: -18},
+			wantWear:  []string{"base_layer_bottoms", "thermal_tights", "wind_pants", "base_layer", "long_sleeve", "wind_jacket", "thick_gloves", "balaclava", "trail_shoes", "running_belt"},
+			wantCarry: []string{"buff"},
 		},
 		{
 			name:      "ski tour",
