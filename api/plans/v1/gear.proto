@@ -17,13 +17,14 @@ enum Gear {
   // Waterproof pants.
   GEAR_RAIN_PANTS = 4;
   GEAR_T_SHIRT = 5;
-  // A long sleeve running shirt.
+  // A long sleeve running shirt, the first layer for the cold.
   GEAR_LONG_SLEEVE = 6;
-  // A thermal base layer top, like merino.
+  // A thermal base layer top, like merino, worn under the long sleeve in
+  // the deep cold.
   GEAR_BASE_LAYER = 7;
   // A fleece or other mid layer.
   GEAR_FLEECE = 8;
-  // A light windproof jacket.
+  // A light windproof jacket, the outer layer in the deep cold.
   GEAR_WIND_JACKET = 9;
   // A light waterproof running jacket.
   GEAR_RAIN_JACKET = 10;
@@ -31,7 +32,7 @@ enum Gear {
   GEAR_INSULATED_JACKET = 11;
   // A cap or visor.
   GEAR_CAP = 12;
-  // A warm hat.
+  // A warm hat, for below about −5 °C, when a buff isn't enough.
   GEAR_TOQUE = 13;
   // A neck tube, like a Buff, also worn as a headband.
   GEAR_BUFF = 14;
@@ -73,6 +74,13 @@ enum Gear {
   GEAR_PROBE = 35;
   // Ski crampons, or harscheisen, for hard snow on the climb.
   GEAR_SKI_CRAMPONS = 36;
+  // Windproof running pants, worn over tights in the deep cold.
+  GEAR_WIND_PANTS = 37;
+  // Thermal base layer leggings, like merino, worn under tights in the
+  // deep cold.
+  GEAR_BASE_LAYER_BOTTOMS = 38;
+  // A thermal balaclava for the deep cold.
+  GEAR_BALACLAVA = 39;
 }
 
 // The running and touring gear the user has, and how they like to dress,
