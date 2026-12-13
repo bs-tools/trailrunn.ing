@@ -220,3 +220,18 @@ func TestInitWithoutEndpoint(t *testing.T) {
 		t.Error("Init accepted a sample rate of 2")
 	}
 }
+
+// TestInitWithEndpoint checks that tracing starts, as it does in
+// production: the resource's semantic conventions must be the version the
+// SDK's own detectors use, or Init fails with a conflicting schema URL and
+// the server doesn't start. Not parallel, as Init sets the global tracer
+// provider.
+func TestInitWithEndpoint(t *testing.T) {
+	shutdown, err := Init(context.Background(), &Config{Endpoint: LocalEndpoint, ServiceName: "test", SampleRate: 1})
+	if err != nil {
+		t.Fatalf("Init with an endpoint: %v", err)
+	}
+	if err := shutdown(context.Background()); err != nil {
+		t.Errorf("shutdown: %v", err)
+	}
+}
