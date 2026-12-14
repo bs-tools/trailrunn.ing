@@ -36,6 +36,7 @@ import (
 	"github.com/bs-tools/trailrunn.ing/internal/gen/auth/v1/authv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/garmin/v1/garminv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/geo/v1/geov1connect"
+	"github.com/bs-tools/trailrunn.ing/internal/gen/intervals/v1/intervalsv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/lactate/v1/lactatev1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/oauth/v1/oauthv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/plans/v1/plansv1connect"
@@ -46,6 +47,7 @@ import (
 	"github.com/bs-tools/trailrunn.ing/internal/gen/trips/v1/tripsv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/users/v1/usersv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/html"
+	"github.com/bs-tools/trailrunn.ing/internal/intervals"
 	"github.com/bs-tools/trailrunn.ing/internal/lactate"
 	"github.com/bs-tools/trailrunn.ing/internal/livetrack"
 	"github.com/bs-tools/trailrunn.ing/internal/mapdata"
@@ -59,6 +61,7 @@ import (
 	"github.com/bs-tools/trailrunn.ing/internal/services/auth"
 	garminsvc "github.com/bs-tools/trailrunn.ing/internal/services/garmin"
 	geosvc "github.com/bs-tools/trailrunn.ing/internal/services/geo"
+	intervalssvc "github.com/bs-tools/trailrunn.ing/internal/services/intervals"
 	lactatesvc "github.com/bs-tools/trailrunn.ing/internal/services/lactate"
 	mapdatasvc "github.com/bs-tools/trailrunn.ing/internal/services/mapdata"
 	oauthsvc "github.com/bs-tools/trailrunn.ing/internal/services/oauth"
@@ -97,6 +100,7 @@ const (
 	stravaTimeout    = 60 * time.Second
 	garminTimeout    = 60 * time.Second
 	liveTrackTimeout = 20 * time.Second
+	intervalsTimeout = 30 * time.Second
 	geofabrikTimeout = 2 * time.Minute
 	// avalancheTimeout bounds getting an avalanche forecast, which a
 	// route's weather forecast waits for: it's a small response, and the
@@ -712,6 +716,13 @@ func run(
 		stravaService.SetSegments(stravaSegments)
 	}
 	garminService := garminsvc.NewService(report, activityRepo, garminSyncer)
+	// intervals.icu puts indoor rides on Zwift. It needs no server
+	// credentials: each user connects with their own API key.
+	intervalsSyncer := intervalssvc.NewSyncer(log, report, intervals.NewClient(intervals.DefaultURL, telemetry.NewClient(intervalsTimeout)), planRepo)
+	if stravaSyncMode == "background" {
+		go intervalsSyncer.RunBackground(ctx)
+	}
+	intervalsService := intervalssvc.NewService(report, planRepo, intervalsSyncer)
 	// Avalanche forecasts are shared by the services, so they share their
 	// cache too.
 	avalanches := avalanche.New(avalanche.DefaultURL, telemetry.NewClient(avalancheTimeout))
@@ -734,6 +745,8 @@ func run(
 		// right away.
 		planService.OnWorkoutsChanged(garminSyncer.WorkoutsChanged)
 	}
+	// And indoor rides go on intervals.icu, which sends them to Zwift.
+	planService.OnWorkoutsChanged(intervalsSyncer.WorkoutsChanged)
 	exerciseService := plan.NewExerciseService(log, report, planRepo)
 	raceService := race.NewService(log, report, raceRepo, routeRepo)
 	racePlanService := raceplan.NewService(log, report, raceRepo, routeRepo, livetrack.New("", telemetry.NewClient(liveTrackTimeout)), baseURL)
@@ -775,6 +788,7 @@ func run(
 	activitiesv1connect.RegisterActivityServiceHandler(server, activityService)
 	stravav1connect.RegisterStravaServiceHandler(server, stravaService)
 	garminv1connect.RegisterGarminServiceHandler(server, garminService)
+	intervalsv1connect.RegisterIntervalsServiceHandler(server, intervalsService)
 	routesv1connect.RegisterRouteServiceHandler(server, routeService)
 	geov1connect.RegisterGeoServiceHandler(server, geoService)
 	routingv1connect.RegisterMapDataServiceHandler(server, mapDataService)
@@ -821,6 +835,7 @@ func run(
 		mcp.Service{Name: activitiesv1connect.ActivityServiceName, Handler: activityService},
 		mcp.Service{Name: stravav1connect.StravaServiceName, Handler: stravaService},
 		mcp.Service{Name: garminv1connect.GarminServiceName, Handler: garminService},
+		mcp.Service{Name: intervalsv1connect.IntervalsServiceName, Handler: intervalsService},
 		mcp.Service{Name: routesv1connect.RouteServiceName, Handler: routeService},
 		mcp.Service{Name: geov1connect.GeoServiceName, Handler: geoService},
 		mcp.Service{Name: plansv1connect.TrainingPlanServiceName, Handler: planService},
@@ -861,7 +876,7 @@ func run(
 		mux.Handle(garminWebhook.Pattern(), garminWebhook)
 	}
 	// Serve the scheduled sync endpoint, only for the scheduler. It syncs
-	// Strava and Garmin.
+	// Strava, Garmin and intervals.icu.
 	var scheduledStrava *stravasvc.Syncer
 	if stravaSyncer != nil && !stravaSyncer.Background() {
 		scheduledStrava = stravaSyncer
@@ -869,6 +884,9 @@ func run(
 	var otherSyncs []stravasvc.ScheduledSync
 	if garminSyncer != nil && stravaSyncMode == "scheduled" {
 		otherSyncs = append(otherSyncs, garminSyncer.SyncDue)
+	}
+	if stravaSyncMode == "scheduled" {
+		otherSyncs = append(otherSyncs, intervalsSyncer.SyncDue)
 	}
 	if scheduledStrava != nil || len(otherSyncs) > 0 {
 		syncHandler, err := authn.RequireGoogleServiceAccount(googleCtx, log, schedulerAudience, schedulerServiceAccount,

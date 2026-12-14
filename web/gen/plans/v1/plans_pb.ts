@@ -3443,7 +3443,8 @@ export enum CrossTrainingSport {
   /**
    * Indoor cycling on a smart trainer, guided by an app like Zwift, with
    * the structure in blocks. Completed by the day's ride, like Zwift's
-   * virtual rides on Strava.
+   * virtual rides on Strava. With an intervals.icu connection (see
+   * IntervalsService), upcoming rides go on Zwift on their own.
    *
    * @generated from enum value: CROSS_TRAINING_SPORT_INDOOR_CYCLING = 2;
    */

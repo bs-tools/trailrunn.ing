@@ -1152,6 +1152,28 @@ type HomeEquipment struct {
 	UpdateTime pgtype.Timestamptz
 }
 
+type IntervalsConnection struct {
+	UserID              pgtype.UUID
+	AthleteID           string
+	APIKey              string
+	AthleteName         string
+	ZwiftConnected      bool
+	ZwiftUploadWorkouts bool
+	SyncTime            pgtype.Timestamptz
+	SyncMessage         string
+	CreateTime          pgtype.Timestamptz
+	UpdateTime          pgtype.Timestamptz
+}
+
+type IntervalsEvent struct {
+	ID          pgtype.UUID
+	UserID      pgtype.UUID
+	WorkoutID   pgtype.UUID
+	EventID     int64
+	ContentHash string
+	CreateTime  pgtype.Timestamptz
+}
+
 type Invitation struct {
 	ID          pgtype.UUID
 	TokenSHA256 []byte

@@ -1,4 +1,5 @@
 import GarminCard from "@components/garmin/garmin-card";
+import IntervalsCard from "@components/intervals/intervals-card";
 import Loading from "@components/loading";
 import AvatarCard from "@components/settings/avatar-card";
 import CalendarFeedCard from "@components/settings/calendar-feed";
@@ -267,6 +268,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ user }) => (
         <StravaCard showDisconnect />
         <StravaArchiveImport />
         <GarminCard showDisconnect />
+        <IntervalsCard />
       </div>
       <div className="flex flex-col gap-4">
         <PublicProfileCard />
