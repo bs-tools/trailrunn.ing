@@ -495,14 +495,77 @@ message CrossTrainingWorkout {
   // Target moving time in seconds. 0 if not set.
   int32 target_duration_seconds = 3;
   // The sport. Set it for a ski tour, so it's completed by the user's ski
-  // touring activity of the day and shown as one; unspecified for any other
-  // sport.
+  // touring activity of the day and shown as one, and for an indoor ride,
+  // for its structure; unspecified for any other sport.
   CrossTrainingSport sport = 4;
   // The ID of the route, if any, like a ski tour's. See RouteService. The
   // workout is forecast at its start, unless it has a location, and a ski
   // tour at its highest point too, see WorkoutWeather.high_point. Like a
   // run's route, it's put on the user's Garmin calendar as a course.
   string route_id = 5;
+  // The structure of an indoor ride, in order: e.g. a warm-up, 3 x (8
+  // minutes at 90% of FTP, 4 minutes at 55%) and a cool-down. Only for
+  // CROSS_TRAINING_SPORT_INDOOR_CYCLING. Empty for the default easy ride
+  // for aerobic fitness: a warm-up ramping from 45 to 65% of FTP, 10
+  // minutes long, or 5 for a ride shorter than 30 minutes; 65% of FTP for
+  // the rest of target_duration_seconds, an hour if unset, at 85 rpm; and a
+  // cool-down from 60 to 45%, 5 minutes long, or 3. Plan easy rides
+  // without blocks, and give hard ones blocks. Zwift and other trainer
+  // apps ride the powers from their own FTP for the rider, which they
+  // estimate from the rider's rides without a test, so a ride needs no
+  // FTP here. A ride with blocks and no target_duration_seconds gets the
+  // duration of its blocks. The ride is downloaded as a Zwift workout file
+  // at /workouts/{id}.zwo. At most 20 blocks, and 50 steps in all,
+  // counting each block's steps once however often it's repeated.
+  repeated RideBlock blocks = 6;
+}
+
+// A block of a structured indoor ride: its steps, done once or repeated.
+message RideBlock {
+  // How often the steps are done, e.g. 3 for 3 x (8 minutes hard, 4
+  // minutes easy). From 1 to 50; 0 means 1.
+  int32 repeats = 1;
+  // The steps, in order. At least one.
+  repeated RideStep steps = 2;
+}
+
+// RideStepKind is what a step of a structured indoor ride is.
+enum RideStepKind {
+  RIDE_STEP_KIND_UNSPECIFIED = 0;
+  // Warming up.
+  RIDE_STEP_KIND_WARM_UP = 1;
+  // Riding, e.g. an interval or a steady section.
+  RIDE_STEP_KIND_RIDE = 2;
+  // Easy spinning between hard steps.
+  RIDE_STEP_KIND_RECOVERY = 3;
+  // Cooling down.
+  RIDE_STEP_KIND_COOL_DOWN = 4;
+}
+
+// A step of a structured indoor ride, at a power in percent of the rider's
+// functional threshold power (FTP), which the trainer app holds by setting
+// the trainer's resistance. Coggan's power zones as percentages of FTP:
+// zone 1 (recovery) below 55, zone 2 (endurance) 56 to 75, zone 3 (tempo)
+// 76 to 90, zone 4 (threshold) 91 to 105, zone 5 (VO2 max) 106 to 120, and
+// zone 6 (anaerobic) above.
+message RideStep {
+  // What the step is. Required.
+  RideStepKind kind = 1;
+  // How long the step lasts in seconds, from 10 to 6 hours. Required, as
+  // trainer apps need it.
+  int32 duration_seconds = 2;
+  // The power in percent of FTP, from 20 to 200, e.g. 65 for an easy zone
+  // 2 effort. For a ramp, the power at its start.
+  double power_percent_ftp = 3;
+  // The power at the end of a ramp, e.g. for a warm-up from 45 to 65% of
+  // FTP. 0 for a steady step.
+  double end_power_percent_ftp = 4;
+  // The cadence to hold in revolutions per minute, from 40 to 140. 0 for
+  // any.
+  int32 cadence_rpm = 5;
+  // A short cue shown during the step, e.g. "Seated, smooth pedaling".
+  // Empty if none. At most 200 characters.
+  string notes = 6;
 }
 
 // CrossTrainingSport is the sport of a cross-training workout.
@@ -513,6 +576,10 @@ enum CrossTrainingSport {
   // groomed runs, including splitboarding. Completed by a backcountry ski
   // activity (Strava's BackcountrySki).
   CROSS_TRAINING_SPORT_SKI_TOURING = 1;
+  // Indoor cycling on a smart trainer, guided by an app like Zwift, with
+  // the structure in blocks. Completed by the day's ride, like Zwift's
+  // virtual rides on Strava.
+  CROSS_TRAINING_SPORT_INDOOR_CYCLING = 2;
 }
 
 // A race, either a goal race or a tune-up. The race itself is managed with

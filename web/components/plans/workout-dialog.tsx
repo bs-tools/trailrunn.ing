@@ -134,6 +134,10 @@ const WorkoutDialog: React.FC<WorkoutDialogProps> = ({
   const [sport, setSport] = useState(
     String(stored?.crossTrainingSport ?? CrossTrainingSport.UNSPECIFIED)
   );
+  // An indoor ride has no route.
+  const indoorRide =
+    type === String(WorkoutType.CROSS_TRAINING) &&
+    sport === String(CrossTrainingSport.INDOOR_CYCLING);
   const [routeId, setRouteId] = useState(stored?.routeId ?? "");
   const [lactateTest, setLactateTest] = useState(stored?.lactateTest ?? false);
   const storedRun =
@@ -250,7 +254,7 @@ const WorkoutDialog: React.FC<WorkoutDialogProps> = ({
       durationSeconds: durationSeconds,
       elevationGainMeters: vertMeters,
       lactateTest,
-      routeId: hasRoute(workoutType) ? routeId : "",
+      routeId: hasRoute(workoutType) && !indoorRide ? routeId : "",
       terrain: targetTerrain,
     };
     const details = workoutDetails(workoutType, targets, workout);
@@ -557,7 +561,7 @@ const WorkoutDialog: React.FC<WorkoutDialogProps> = ({
             the exercise library.
           </p>
         )}
-        {hasRoute(selectedType) && (
+        {hasRoute(selectedType) && !indoorRide && (
           <div className="flex flex-col gap-1">
             <SelectField
               label="Route"

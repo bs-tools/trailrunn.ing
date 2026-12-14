@@ -1856,6 +1856,7 @@ type Workout struct {
 	CrossTrainingSport        string
 	RunHeartRate              json.RawMessage
 	Recovery                  json.RawMessage
+	RideBlocks                json.RawMessage
 }
 
 type WorkoutExercise struct {

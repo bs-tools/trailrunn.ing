@@ -6,6 +6,7 @@ import { useAerobicThreshold } from "@components/lactate/use-aerobic-threshold";
 import WorkoutLactateTest from "@components/lactate/workout-lactate-test";
 import Loading from "@components/loading";
 import RecoveryWorkoutView from "@components/plans/recovery-workout";
+import RideSteps from "@components/plans/ride-steps";
 import RunFuelingCard from "@components/plans/run-fueling";
 import RunSteps from "@components/plans/run-steps";
 import WorkoutDialog from "@components/plans/workout-dialog";
@@ -43,6 +44,7 @@ import { styleOfWorkout } from "helpers/labels";
 import { invalidateServices } from "helpers/query";
 import {
   isCompleted,
+  isIndoorRide,
   isSkiTour,
   startWindow,
   workoutTargets,
@@ -52,12 +54,14 @@ import { Link, useNavigate, useParams } from "react-router";
 
 /**
  * Outdoors reports whether a workout is outside, so it has a route and the
- * weather matters: not rest days, strength training or recovery work.
+ * weather matters: not rest days, strength training, recovery work or
+ * indoor rides.
  */
 const outdoors = (workout: Workout): boolean =>
   workout.type !== WorkoutType.REST &&
   workout.type !== WorkoutType.STRENGTH &&
-  workout.type !== WorkoutType.RECOVERY;
+  workout.type !== WorkoutType.RECOVERY &&
+  !isIndoorRide(workout);
 
 /**
  * WET_PERCENT and WET_MM are the chance of rain, and the rain, from which
@@ -436,6 +440,14 @@ const WorkoutPage: React.FC = () => {
                       },
                     });
                   }}
+                />
+              )}
+            {isIndoorRide(workout) &&
+              workout.details.case === "crossTraining" && (
+                <RideSteps
+                  workout={workout}
+                  blocks={workout.details.value.blocks}
+                  durationSeconds={workout.details.value.targetDurationSeconds}
                 />
               )}
             {workout.details.case === "recovery" && (
