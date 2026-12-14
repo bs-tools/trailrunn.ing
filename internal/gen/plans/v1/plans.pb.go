@@ -408,7 +408,8 @@ const (
 	CrossTrainingSport_CROSS_TRAINING_SPORT_SKI_TOURING CrossTrainingSport = 1
 	// Indoor cycling on a smart trainer, guided by an app like Zwift, with
 	// the structure in blocks. Completed by the day's ride, like Zwift's
-	// virtual rides on Strava.
+	// virtual rides on Strava. With an intervals.icu connection (see
+	// IntervalsService), upcoming rides go on Zwift on their own.
 	CrossTrainingSport_CROSS_TRAINING_SPORT_INDOOR_CYCLING CrossTrainingSport = 2
 )
 

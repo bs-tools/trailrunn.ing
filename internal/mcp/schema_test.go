@@ -11,6 +11,7 @@ import (
 	// every API method's schema can be validated.
 	_ "github.com/bs-tools/trailrunn.ing/internal/gen/auth/v1"
 	_ "github.com/bs-tools/trailrunn.ing/internal/gen/garmin/v1"
+	_ "github.com/bs-tools/trailrunn.ing/internal/gen/intervals/v1"
 	_ "github.com/bs-tools/trailrunn.ing/internal/gen/oauth/v1"
 	_ "github.com/bs-tools/trailrunn.ing/internal/gen/plans/v1"
 	_ "github.com/bs-tools/trailrunn.ing/internal/gen/routing/v1"

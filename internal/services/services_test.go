@@ -30,6 +30,7 @@ import (
 	"github.com/bs-tools/trailrunn.ing/internal/gen/auth/v1/authv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/garmin/v1/garminv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/geo/v1/geov1connect"
+	"github.com/bs-tools/trailrunn.ing/internal/gen/intervals/v1/intervalsv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/lactate/v1/lactatev1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/oauth/v1/oauthv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/plans/v1/plansv1connect"
@@ -40,6 +41,7 @@ import (
 	"github.com/bs-tools/trailrunn.ing/internal/gen/trips/v1/tripsv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/users/v1/usersv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/geo"
+	"github.com/bs-tools/trailrunn.ing/internal/intervals"
 	"github.com/bs-tools/trailrunn.ing/internal/lactate"
 	"github.com/bs-tools/trailrunn.ing/internal/livetrack"
 	"github.com/bs-tools/trailrunn.ing/internal/mapdata"
@@ -53,6 +55,7 @@ import (
 	"github.com/bs-tools/trailrunn.ing/internal/services/auth"
 	garminsvc "github.com/bs-tools/trailrunn.ing/internal/services/garmin"
 	geosvc "github.com/bs-tools/trailrunn.ing/internal/services/geo"
+	intervalssvc "github.com/bs-tools/trailrunn.ing/internal/services/intervals"
 	lactatesvc "github.com/bs-tools/trailrunn.ing/internal/services/lactate"
 	mapdatasvc "github.com/bs-tools/trailrunn.ing/internal/services/mapdata"
 	oauthsvc "github.com/bs-tools/trailrunn.ing/internal/services/oauth"
@@ -98,6 +101,8 @@ type env struct {
 	garmin        *fakeGarmin
 	garminSyncer  *garminsvc.Syncer
 	garminTrigger *fakeTrigger
+	// intervals.icu, which puts indoor rides on Zwift.
+	intervals *fakeIntervals
 	// The URL Garmin sends notifications to.
 	garminWebhookURL string
 
@@ -109,12 +114,16 @@ type env struct {
 	garminAPI garminv1connect.GarminServiceClient
 	// The Garmin service signed in with the session, to disconnect.
 	garminSession garminv1connect.GarminServiceClient
-	routes        routesv1connect.RouteServiceClient
-	geo           geov1connect.GeoServiceClient
-	mapDataAPI    routingv1connect.MapDataServiceClient
-	imports       *fakeImportRunner
-	plans         plansv1connect.TrainingPlanServiceClient
-	exercises     plansv1connect.ExerciseServiceClient
+	// The intervals.icu service, signed in with the API token and with the
+	// session, to connect and disconnect.
+	intervalsAPI     intervalsv1connect.IntervalsServiceClient
+	intervalsSession intervalsv1connect.IntervalsServiceClient
+	routes           routesv1connect.RouteServiceClient
+	geo              geov1connect.GeoServiceClient
+	mapDataAPI       routingv1connect.MapDataServiceClient
+	imports          *fakeImportRunner
+	plans            plansv1connect.TrainingPlanServiceClient
+	exercises        plansv1connect.ExerciseServiceClient
 	// Workout shares of the user, anyone and another user.
 	shares      plansv1connect.WorkoutShareServiceClient
 	anonShares  plansv1connect.WorkoutShareServiceClient
@@ -240,6 +249,10 @@ func newEnv(t *testing.T) *env {
 	e.garminSyncer = garminsvc.NewSyncer(log, report, e.garmin, activityRepo, planRepo, routeRepo, lactateRepo, e.garminTrigger)
 	planService.OnWorkoutsChanged(e.garminSyncer.WorkoutsChanged)
 	garminService := garminsvc.NewService(report, activityRepo, e.garminSyncer)
+	e.intervals = newFakeIntervals(t)
+	intervalsSyncer := intervalssvc.NewSyncer(log, report, intervals.NewClient(e.intervals.srv.URL, e.intervals.srv.Client()), planRepo)
+	planService.OnWorkoutsChanged(intervalsSyncer.WorkoutsChanged)
+	intervalsService := intervalssvc.NewService(report, planRepo, intervalsSyncer)
 	raceService := race.NewService(log, report, raceRepo, routeRepo)
 	e.liveTrack = &fakeLiveTrack{}
 	racePlanService := raceplan.NewService(log, report, raceRepo, routeRepo, e.liveTrack, "https://trail.example")
@@ -272,6 +285,7 @@ func newEnv(t *testing.T) *env {
 	activitiesv1connect.RegisterActivityServiceHandler(srv2, activityService)
 	stravav1connect.RegisterStravaServiceHandler(srv2, stravaService)
 	garminv1connect.RegisterGarminServiceHandler(srv2, garminService)
+	intervalsv1connect.RegisterIntervalsServiceHandler(srv2, intervalsService)
 	routesv1connect.RegisterRouteServiceHandler(srv2, routeService)
 	geov1connect.RegisterGeoServiceHandler(srv2, geoService)
 	plansv1connect.RegisterTrainingPlanServiceHandler(srv2, planService)
@@ -345,6 +359,8 @@ func newEnv(t *testing.T) *env {
 	e.stravaAPI = stravav1connect.NewStravaServiceClient(authed)
 	e.garminAPI = garminv1connect.NewGarminServiceClient(authed)
 	e.garminSession = garminv1connect.NewGarminServiceClient(signedIn)
+	e.intervalsAPI = intervalsv1connect.NewIntervalsServiceClient(authed)
+	e.intervalsSession = intervalsv1connect.NewIntervalsServiceClient(signedIn)
 	e.garminWebhookURL = garminWebhook.CallbackURL()
 	e.routes = routesv1connect.NewRouteServiceClient(authed)
 	e.geo = geov1connect.NewGeoServiceClient(authed)

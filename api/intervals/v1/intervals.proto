@@ -1,0 +1,89 @@
+syntax = "proto3";
+
+package intervals.v1;
+
+import "google/protobuf/timestamp.proto";
+import "mcp/v1/options.proto";
+
+// IntervalsService manages the connection to the user's intervals.icu
+// account, which gets their planned indoor rides onto Zwift. Zwift has no
+// open API, but intervals.icu is one of its training partners: once
+// connected, the indoor rides (TrainingPlanService workouts with the
+// cross-training sport CROSS_TRAINING_SPORT_INDOOR_CYCLING) of the next two
+// weeks are put on the user's intervals.icu calendar, and intervals.icu
+// sends the coming week's to Zwift, where they're under Workouts, Custom
+// Workouts, Intervals.icu, on every device, including iPads and Apple TVs.
+// For that, the user connects Zwift in their intervals.icu settings and
+// allows uploading workouts. Rides are updated when they change, and
+// removed once deleted, moved away, done or past. The account is connected
+// in the browser, on the settings page, with the API key from the user's
+// intervals.icu settings.
+service IntervalsService {
+  // Get the status of the intervals.icu connection.
+  rpc GetIntervalsConnection(GetIntervalsConnectionRequest) returns (GetIntervalsConnectionResponse);
+  // Connect the user's intervals.icu account with its API key, replacing
+  // any connection, and put the upcoming indoor rides on it. Fails with
+  // INVALID_ARGUMENT if intervals.icu rejects the key.
+  rpc ConnectIntervals(ConnectIntervalsRequest) returns (ConnectIntervalsResponse) {
+    option (mcp.v1.method).exclude = true;
+  }
+  // Put the upcoming indoor rides on the user's intervals.icu calendar now.
+  // This also happens on its own after workouts change and every hour.
+  // Fails with FAILED_PRECONDITION without a connection.
+  rpc SyncIntervals(SyncIntervalsRequest) returns (SyncIntervalsResponse);
+  // Disconnect the intervals.icu account, removing the upcoming rides put
+  // on its calendar.
+  rpc DisconnectIntervals(DisconnectIntervalsRequest) returns (DisconnectIntervalsResponse) {
+    option (mcp.v1.method).exclude = true;
+  }
+}
+
+// The status of the intervals.icu connection.
+message IntervalsConnection {
+  // Whether an intervals.icu account is connected.
+  bool connected = 1;
+  // The athlete's name on intervals.icu. Empty if not connected.
+  string athlete_name = 2;
+  // intervals.icu's ID of the athlete, like "i12345". Empty if not
+  // connected.
+  string athlete_id = 3;
+  // Whether the athlete connected Zwift in their intervals.icu settings,
+  // as of the last sync. Without it, rides stay on intervals.icu.
+  bool zwift_connected = 4;
+  // Whether intervals.icu uploads planned workouts to Zwift, a setting of
+  // its Zwift connection, as of the last sync.
+  bool zwift_upload_workouts = 5;
+  // When rides were last put on intervals.icu. Unset if never.
+  google.protobuf.Timestamp sync_time = 6;
+  // What the last sync did, or why it failed.
+  string sync_message = 7;
+}
+
+message GetIntervalsConnectionRequest {}
+
+message GetIntervalsConnectionResponse {
+  // The connection status.
+  IntervalsConnection connection = 1;
+}
+
+message ConnectIntervalsRequest {
+  // The API key from the Developer Settings at the bottom of the user's
+  // intervals.icu settings page. Required.
+  string api_key = 1;
+}
+
+message ConnectIntervalsResponse {
+  // The connection status after the first sync.
+  IntervalsConnection connection = 1;
+}
+
+message SyncIntervalsRequest {}
+
+message SyncIntervalsResponse {
+  // The connection status after the sync.
+  IntervalsConnection connection = 1;
+}
+
+message DisconnectIntervalsRequest {}
+
+message DisconnectIntervalsResponse {}

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+	"sync"
 	"time"
 
 	"connectrpc.com/connect/v2"
@@ -63,8 +64,8 @@ type Service struct {
 	routes     RouteSource
 	activities ActivitySource
 	weather    WeatherSource
-	// Called after the user's workouts changed, nil if nothing listens.
-	workoutsChanged WorkoutsChangedFunc
+	// Called after the user's workouts changed.
+	workoutsChanged []WorkoutsChangedFunc
 	// Shares workouts, nil if sharing isn't set up, with links under
 	// baseURL.
 	shares  ShareRepository
@@ -83,16 +84,20 @@ type Service struct {
 // handle its own work: a failure doesn't fail the change.
 type WorkoutsChangedFunc func(ctx context.Context, userID pgtype.UUID, dates []time.Time)
 
-// OnWorkoutsChanged sets the function told about changes to workouts.
+// OnWorkoutsChanged adds a function told about changes to workouts.
 func (s *Service) OnWorkoutsChanged(fn WorkoutsChangedFunc) {
-	s.workoutsChanged = fn
+	s.workoutsChanged = append(s.workoutsChanged, fn)
 }
 
-// notifyWorkoutsChanged tells the listener, if any, about changed workouts.
+// notifyWorkoutsChanged tells the listeners about changed workouts. They
+// run at once, as each can take seconds, like putting workouts on Garmin
+// and rides on intervals.icu, and the response waits for them.
 func (s *Service) notifyWorkoutsChanged(ctx context.Context, userID pgtype.UUID, dates ...time.Time) {
-	if s.workoutsChanged != nil {
-		s.workoutsChanged(ctx, userID, dates)
+	var wg sync.WaitGroup
+	for _, fn := range s.workoutsChanged {
+		wg.Go(func() { fn(ctx, userID, dates) })
 	}
+	wg.Wait()
 }
 
 // NewService creates a new Service. The routes, activities and weather

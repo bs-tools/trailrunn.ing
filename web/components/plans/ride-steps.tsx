@@ -8,6 +8,7 @@ import {
   RideStepSchema,
 } from "gen/plans/v1/plans_pb";
 import React from "react";
+import { Link } from "react-router";
 
 const KIND_LABELS: Record<RideStepKind, string> = {
   [RideStepKind.UNSPECIFIED]: "Step",
@@ -154,14 +155,19 @@ const RideSteps: React.FC<Props> = ({ workout, blocks, durationSeconds }) => {
       </ol>
       <p className="mt-2 text-sm text-gray-600">
         Powers are a percentage of your FTP, which Zwift estimates from your
-        rides.{" "}
+        rides. To get your rides on Zwift on any device, including iPad and
+        Apple TV, connect intervals.icu in{" "}
+        <Link to="/settings" className={linkClass}>
+          Settings
+        </Link>
+        . Or{" "}
         <a
           href={`/workouts/${workout.id}.zwo`}
           download
           className={linkClass}
           title="A Zwift workout file"
         >
-          Download it for Zwift
+          download it for Zwift
         </a>
         : on a Mac or PC, put it in Documents/Zwift/Workouts/ in the folder
         named with your Zwift ID, and it's under Custom Workouts.
