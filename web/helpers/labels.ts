@@ -76,17 +76,43 @@ const SKI_TOUR_STYLE: WorkoutStyle = {
 export const CROSS_TRAINING_SPORT_OPTIONS = [
   { label: "Other (see title)", value: String(CrossTrainingSport.UNSPECIFIED) },
   { label: "Ski touring", value: String(CrossTrainingSport.SKI_TOURING) },
+  {
+    label: "Indoor cycling (Zwift)",
+    value: String(CrossTrainingSport.INDOOR_CYCLING),
+  },
 ];
+
+/**
+ * INDOOR_RIDE_STYLE is the style of indoor rides, cross-training in lime,
+ * apart from the orange of hard runs.
+ */
+const INDOOR_RIDE_STYLE: WorkoutStyle = {
+  cardClass: "bg-lime-50 border-lime-400 text-lime-950",
+  dotClass: "bg-lime-600",
+  label: "Indoor ride",
+  type: WorkoutType.CROSS_TRAINING,
+};
 
 /**
  * StyleOfWorkout returns the style of a workout: of its type, or of its
  * sport for cross-training with one.
  */
-export const styleOfWorkout = (workout: Workout): WorkoutStyle =>
-  workout.details.case === "crossTraining" &&
-  workout.details.value.sport === CrossTrainingSport.SKI_TOURING
-    ? SKI_TOUR_STYLE
-    : workoutStyle(workout.type);
+export const styleOfWorkout = (workout: Workout): WorkoutStyle => {
+  if (workout.details.case === "crossTraining") {
+    switch (workout.details.value.sport) {
+      case CrossTrainingSport.SKI_TOURING: {
+        return SKI_TOUR_STYLE;
+      }
+      case CrossTrainingSport.INDOOR_CYCLING: {
+        return INDOOR_RIDE_STYLE;
+      }
+      default: {
+        break;
+      }
+    }
+  }
+  return workoutStyle(workout.type);
+};
 
 export const workoutStyle = (type: WorkoutType): WorkoutStyle => {
   for (const style of WORKOUT_STYLES) {

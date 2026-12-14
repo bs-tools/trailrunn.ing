@@ -156,9 +156,21 @@ export const workoutDetails = (
       };
     }
     case WorkoutType.CROSS_TRAINING: {
+      /*
+       * The structure of an existing indoor ride is kept while it stays
+       * one: it's edited by agents, not in the dialog.
+       */
+      const existingCrossTraining =
+        existing?.details.case === "crossTraining"
+          ? existing.details.value
+          : undefined;
       return {
         case: "crossTraining",
         value: create(CrossTrainingWorkoutSchema, {
+          blocks:
+            targets.crossTrainingSport === CrossTrainingSport.INDOOR_CYCLING
+              ? (existingCrossTraining?.blocks ?? [])
+              : [],
           routeId: targets.routeId,
           sport: targets.crossTrainingSport,
           targetDistanceMeters: targets.distanceMeters,
@@ -211,6 +223,14 @@ export const workoutDetails = (
     }
   }
 };
+
+/**
+ * IsIndoorRide reports whether a workout is an indoor ride, which Zwift
+ * can guide.
+ */
+export const isIndoorRide = (workout: Workout): boolean =>
+  workout.details.case === "crossTraining" &&
+  workout.details.value.sport === CrossTrainingSport.INDOOR_CYCLING;
 
 // IsSkiTour reports whether a workout is a ski tour.
 export const isSkiTour = (workout: Workout): boolean =>

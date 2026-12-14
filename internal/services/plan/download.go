@@ -20,13 +20,19 @@ import (
 var unsafeFilenameChars = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
 
 // DownloadHandler serves strength workouts as FIT workout files for Garmin
-// watches at /workouts/{id}.fit. It must be mounted at /workouts/ behind the
-// authn middleware. Other paths are passed to next, so the frontend can
-// serve its own /workouts pages.
+// watches at /workouts/{id}.fit, and indoor rides as Zwift workout files at
+// /workouts/{id}.zwo. It must be mounted at /workouts/ behind the authn
+// middleware. Other paths are passed to next, so the frontend can serve its
+// own /workouts pages.
 func (s *Service) DownloadHandler(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		id, isFIT := strings.CutSuffix(strings.TrimPrefix(r.URL.Path, "/workouts/"), ".fit")
-		if !isFIT || strings.Contains(id, "/") || r.Method != http.MethodGet {
+		name := strings.TrimPrefix(r.URL.Path, "/workouts/")
+		id, isFIT := strings.CutSuffix(name, ".fit")
+		isZWO := false
+		if !isFIT {
+			id, isZWO = strings.CutSuffix(name, ".zwo")
+		}
+		if (!isFIT && !isZWO) || strings.Contains(id, "/") || r.Method != http.MethodGet {
 			next.ServeHTTP(w, r)
 			return
 		}
@@ -50,8 +56,32 @@ func (s *Service) DownloadHandler(next http.Handler) http.Handler {
 			http.Error(w, "failed to get workout", http.StatusInternalServerError)
 			return
 		}
+		if isZWO {
+			writeRideZWO(w, workout)
+			return
+		}
 		writeStrengthFIT(w, workout)
 	})
+}
+
+// writeRideZWO writes an indoor ride as a Zwift workout download.
+func writeRideZWO(w http.ResponseWriter, workout *plans.Workout) {
+	if !workout.IsIndoorRide() {
+		http.Error(w, "only indoor rides can be downloaded as Zwift workouts", http.StatusConflict)
+		return
+	}
+	var buf bytes.Buffer
+	if err := plans.WriteZWO(&buf, workout.Title, workout.Description, workout.RideBlocks()); err != nil {
+		http.Error(w, fmt.Sprintf("failed to write the workout: %v", err), http.StatusInternalServerError)
+		return
+	}
+	name := strings.Trim(unsafeFilenameChars.ReplaceAllString(workout.Title, "-"), "-")
+	if name == "" {
+		name = "indoor-ride"
+	}
+	w.Header().Set("Content-Type", "application/xml")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s.zwo"`, name))
+	_, _ = w.Write(buf.Bytes())
 }
 
 // writeStrengthFIT writes a strength workout as a FIT workout download.

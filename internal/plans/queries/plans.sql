@@ -89,6 +89,7 @@ insert into workouts (
   lactate_test,
   run_fueling,
   cross_training_sport,
+  ride_blocks,
   recovery
 )
 select
@@ -114,6 +115,7 @@ select
   w.lactate_test,
   nullif(w.run_fueling, '')::jsonb,
   w.cross_training_sport,
+  nullif(w.ride_blocks, '')::jsonb,
   nullif(w.recovery, '')::jsonb
 from (
   select
@@ -144,8 +146,10 @@ from (
     unnest(sqlc.arg(lactate_tests)::boolean[]) as lactate_test,
     -- Empty for runs without a fueling plan.
     unnest(sqlc.arg(run_fuelings)::text[]) as run_fueling,
-    -- Empty for workouts other than ski tours.
+    -- Empty for workouts other than ski tours and indoor rides.
     unnest(sqlc.arg(cross_training_sports)::text[]) as cross_training_sport,
+    -- Empty for indoor rides without structure, and other workouts.
+    unnest(sqlc.arg(ride_blocks)::text[]) as ride_blocks,
     -- Empty for workouts other than recovery.
     unnest(sqlc.arg(recoveries)::text[]) as recovery
 ) w
@@ -202,6 +206,7 @@ update workouts set
   lactate_test = sqlc.arg(lactate_test),
   run_fueling = nullif(sqlc.arg(run_fueling)::text, '')::jsonb,
   cross_training_sport = sqlc.arg(cross_training_sport),
+  ride_blocks = nullif(sqlc.arg(ride_blocks)::text, '')::jsonb,
   recovery = nullif(sqlc.arg(recovery)::text, '')::jsonb
 where id = $1
 returning *;

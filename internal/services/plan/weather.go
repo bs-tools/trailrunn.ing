@@ -117,9 +117,9 @@ func (s *Service) GetWorkoutWeather(ctx context.Context, req *plansv1.GetWorkout
 }
 
 // indoors reports whether a workout doesn't need a forecast: rest days,
-// strength training and recovery work.
+// strength training, recovery work and indoor rides.
 func indoors(w *plans.Workout) bool {
-	return w.Type == plans.WorkoutTypeRest || w.Type == plans.WorkoutTypeStrength || w.Type == plans.WorkoutTypeRecovery
+	return w.Type == plans.WorkoutTypeRest || w.Type == plans.WorkoutTypeStrength || w.Type == plans.WorkoutTypeRecovery || w.IsIndoorRide()
 }
 
 // weatherLocation is where a workout's forecast is for.

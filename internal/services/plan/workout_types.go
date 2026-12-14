@@ -40,8 +40,9 @@ var workoutTypes = map[plansv1.WorkoutType]plans.WorkoutType{
 }
 
 var crossTrainingSports = map[plansv1.CrossTrainingSport]plans.CrossTrainingSport{
-	plansv1.CrossTrainingSport_CROSS_TRAINING_SPORT_UNSPECIFIED: plans.CrossTrainingSportOther,
-	plansv1.CrossTrainingSport_CROSS_TRAINING_SPORT_SKI_TOURING: plans.CrossTrainingSportSkiTouring,
+	plansv1.CrossTrainingSport_CROSS_TRAINING_SPORT_UNSPECIFIED:    plans.CrossTrainingSportOther,
+	plansv1.CrossTrainingSport_CROSS_TRAINING_SPORT_SKI_TOURING:    plans.CrossTrainingSportSkiTouring,
+	plansv1.CrossTrainingSport_CROSS_TRAINING_SPORT_INDOOR_CYCLING: plans.CrossTrainingSportIndoorCycling,
 }
 
 func crossTrainingSportToProto(s plans.CrossTrainingSport) plansv1.CrossTrainingSport {
@@ -124,6 +125,19 @@ func workoutDetailsFromProto(w *plansv1.Workout, workout *plans.Workout) error {
 			return invalidArgument("cross_training.sport %v is unknown", ct.GetSport())
 		}
 		workout.CrossTrainingSport = sport
+		if len(ct.GetBlocks()) > 0 && sport != plans.CrossTrainingSportIndoorCycling {
+			return invalidArgument("cross_training.blocks are only for indoor rides: set sport to CROSS_TRAINING_SPORT_INDOOR_CYCLING")
+		}
+		blocks, err := rideBlocksFromProto(ct.GetBlocks())
+		if err != nil {
+			return invalidArgument("cross_training.%v", err)
+		}
+		workout.RideSteps = blocks
+		// A structured ride takes as long as its steps, which the plan's
+		// totals count.
+		if len(blocks) > 0 && workout.TargetDurationSeconds == 0 {
+			workout.TargetDurationSeconds = plans.RideDurationSeconds(blocks)
+		}
 		return parseRouteID("cross_training.route_id", ct.GetRouteId(), workout)
 	case plansv1.Workout_Strength_case:
 		st := w.GetStrength()
@@ -436,6 +450,7 @@ func workoutToProto(w *plans.Workout) *plansv1.Workout {
 			TargetDurationSeconds:     w.TargetDurationSeconds,
 			Sport:                     crossTrainingSportToProto(w.CrossTrainingSport),
 			RouteId:                   store.UUIDToString(w.RouteID),
+			Blocks:                    rideBlocksToProto(w.RideSteps),
 		}.Build()
 	case plans.WorkoutTypeStrength:
 		exercises := make([]*plansv1.PlannedExercise, len(w.Exercises))

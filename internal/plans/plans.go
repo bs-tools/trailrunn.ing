@@ -91,6 +91,8 @@ type CrossTrainingSport string
 const (
 	CrossTrainingSportOther      CrossTrainingSport = ""
 	CrossTrainingSportSkiTouring CrossTrainingSport = "ski_touring"
+	// Indoor cycling on a smart trainer, guided by an app like Zwift.
+	CrossTrainingSportIndoorCycling CrossTrainingSport = "indoor_cycling"
 )
 
 // Workout is a workout planned for a day.
@@ -145,6 +147,9 @@ type Workout struct {
 	Log *StrengthLog
 	// The sport of a cross-training workout. Other for other workouts.
 	CrossTrainingSport CrossTrainingSport
+	// The structure of an indoor ride, in order. Nil for the default easy
+	// ride, see RideBlocks, and other workouts.
+	RideSteps []RideBlock
 	// What a recovery workout is. Nil for other workouts.
 	Recovery *RecoveryWorkout
 }
@@ -416,6 +421,7 @@ func (r *Repository) CreateWorkouts(ctx context.Context, userID, planID pgtype.U
 		params.LocationNames = append(params.LocationNames, w.LocationName)
 		params.CrossTrainingSports = append(params.CrossTrainingSports, string(w.CrossTrainingSport))
 		params.RunBlocks = append(params.RunBlocks, runBlocksToDB(w.RunBlocks))
+		params.RideBlocks = append(params.RideBlocks, rideBlocksToDB(w.RideSteps))
 		params.RunHeartRates = append(params.RunHeartRates, heartRateToDB(w.RunHeartRate))
 		params.LactateTests = append(params.LactateTests, w.LactateTest)
 		params.RunFuelings = append(params.RunFuelings, runFuelingToDB(w.RunFueling))
@@ -544,6 +550,7 @@ func (r *Repository) UpdateWorkout(ctx context.Context, userID pgtype.UUID, w *W
 				LactateTest:               w.LactateTest,
 				RunFueling:                runFuelingToDB(w.RunFueling),
 				CrossTrainingSport:        string(w.CrossTrainingSport),
+				RideBlocks:                rideBlocksToDB(w.RideSteps),
 				Recovery:                  recoveryToDB(w.Recovery),
 			})
 			if errors.Is(err, pgx.ErrNoRows) {
@@ -682,6 +689,7 @@ func workoutFromDB(w *gen.Workout) *Workout {
 		RunFueling:                runFuelingFromDB(w.RunFueling),
 		ShareToken:                w.ShareToken.String,
 		CrossTrainingSport:        CrossTrainingSport(w.CrossTrainingSport),
+		RideSteps:                 rideBlocksFromDB(w.RideBlocks),
 		Recovery:                  recoveryFromDB(w.Recovery),
 	}
 	if w.LocationLat.Valid && w.LocationLng.Valid {
