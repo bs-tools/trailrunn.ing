@@ -12,9 +12,12 @@ import (
 	"maps"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/bs-tools/trailrunn.ing/internal/blob"
 	"github.com/exaring/otelpgx"
 	migrate "github.com/golang-migrate/migrate/v4"
 	"github.com/golang-migrate/migrate/v4/database"
@@ -67,9 +70,36 @@ type DB struct {
 // overrides it.
 const maxConns = 45
 
-// New creates a new Directory, connecting it to the postgres server on
-// the URL provided.
-func New(ctx context.Context, logger *slog.Logger, pgURL *url.URL) (*DB, error) {
+// Option configures New.
+type Option func(*options)
+
+type options struct {
+	marker blob.Store
+}
+
+// WithSchemaMarker records the last migration applied in a blob store, like
+// a Cloud Storage bucket, and skips migrating when it's this binary's last:
+// a new instance of a revision that already migrated then starts without
+// waking the database, which Neon suspends when idle, until a request needs
+// it. If the database is restored to before a migration, delete the
+// marker, SchemaMarkerKey, so the next start migrates again.
+func WithSchemaMarker(marker blob.Store) Option {
+	return func(o *options) { o.marker = marker }
+}
+
+// SchemaMarkerKey is the key of the schema marker, with the version of the
+// last migration applied.
+const SchemaMarkerKey = "schema/version"
+
+// New connects to the Postgres server at the URL, migrating its schema
+// first. It doesn't connect to the database otherwise: the pool connects
+// when a query needs a connection, and loads the database's enum types
+// with the first.
+func New(ctx context.Context, logger *slog.Logger, pgURL *url.URL, opts ...Option) (*DB, error) {
+	var o options
+	for _, opt := range opts {
+		opt(&o)
+	}
 	poolConf, err := pgxpool.ParseConfig((*pgURL).String())
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse postgres URI: %w", err)
@@ -93,18 +123,13 @@ func New(ctx context.Context, logger *slog.Logger, pgURL *url.URL) (*DB, error) 
 		otelpgx.NewTracer(otelpgx.WithSpanNameFunc(querySpanName)),
 	)
 
-	// Validate and/or run migrations
-	err = validateSchema(ctx, logger, *poolConf.ConnConfig, pgURL.Scheme)
-	if err != nil {
-		return nil, fmt.Errorf("failed to validate schema: %w", err)
+	if err := migrateUnlessMarked(ctx, logger, o.marker, *poolConf.ConnConfig, pgURL.Scheme); err != nil {
+		return nil, err
 	}
 
-	// Automatically register our enum types on each new connection
-	enumTypes, err := getEnumTypes(ctx, poolConf.ConnConfig)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get enum types: %w", err)
-	}
-	poolConf.AfterConnect = registerEnums(enumTypes)
+	// Register the enum types on each new connection, finding them with the
+	// first.
+	poolConf.AfterConnect = new(enumTypes).register
 
 	pool, err := pgxpool.NewWithConfig(ctx, poolConf)
 	if err != nil {
@@ -112,6 +137,41 @@ func New(ctx context.Context, logger *slog.Logger, pgURL *url.URL) (*DB, error) 
 	}
 
 	return &DB{Pool: pool}, nil
+}
+
+// migrateUnlessMarked migrates the schema, unless the marker says the last
+// migration was applied, and then records that it was. Failing to read or
+// write the marker only costs migrating again, so it isn't an error.
+func migrateUnlessMarked(ctx context.Context, logger *slog.Logger, marker blob.Store, conf pgx.ConnConfig, scheme string) error {
+	src, err := migrateiofs.New(fs, "migrations")
+	if err != nil {
+		return err
+	}
+	last, err := lastVersion(src)
+	src.Close()
+	if err != nil {
+		return fmt.Errorf("failed to find the last migration: %w", err)
+	}
+	if marker != nil {
+		data, err := marker.Get(ctx, SchemaMarkerKey)
+		switch version, parseErr := strconv.Atoi(strings.TrimSpace(string(data))); {
+		case errors.Is(err, blob.ErrNotFound):
+		case err != nil:
+			logger.WarnContext(ctx, "Failed to read the schema marker, migrating", slog.String("error", err.Error()))
+		case parseErr == nil && version >= last:
+			logger.InfoContext(ctx, "The schema marker says the database is migrated, starting without connecting", slog.Int("version", version))
+			return nil
+		}
+	}
+	if err := validateSchema(ctx, logger, conf, scheme); err != nil {
+		return fmt.Errorf("failed to validate schema: %w", err)
+	}
+	if marker != nil {
+		if err := marker.Put(ctx, SchemaMarkerKey, []byte(strconv.Itoa(last)), "text/plain"); err != nil {
+			logger.WarnContext(ctx, "Failed to write the schema marker", slog.String("error", err.Error()))
+		}
+	}
+	return nil
 }
 
 // Timeouts of migrations. Migrations run while the previous revision
@@ -277,57 +337,60 @@ func isLockTimeout(err error) bool {
 	return errors.As(err, &pgErr) && pgErr.Code == pgerrcode.LockNotAvailable
 }
 
-// getEnumTypes returns a list of all enum types in the database.
-func getEnumTypes(ctx context.Context, conf *pgx.ConnConfig) ([]string, error) {
-	conn, err := pgx.ConnectConfig(ctx, conf)
+// enumTypes registers the database's enum types on new connections,
+// finding them with the first connection that succeeds.
+type enumTypes struct {
+	mu    sync.Mutex
+	names []string
+}
+
+// register is the pool's AfterConnect. A failure fails the connection, and
+// the next one tries again.
+func (e *enumTypes) register(ctx context.Context, conn *pgx.Conn) error {
+	names, err := e.find(ctx, conn)
 	if err != nil {
-		return nil, fmt.Errorf("failed to connect to postgres: %w", err)
+		return err
 	}
-	defer conn.Close(ctx)
+	// Register all enums and their arrays, loaded with a single query rather
+	// than several per type, as each new connection waits for it.
+	types, err := conn.LoadTypes(ctx, names)
+	if err != nil {
+		return err
+	}
+	conn.TypeMap().RegisterTypes(types)
+	return nil
+}
+
+// find returns the names of the enum types and their arrays, querying them
+// on conn the first time.
+func (e *enumTypes) find(ctx context.Context, conn *pgx.Conn) ([]string, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.names != nil {
+		return e.names, nil
+	}
 	const queryEnums = `
-   select t.typname as name 
-     from pg_type t 
-left join pg_catalog.pg_namespace n on n.oid = t.typnamespace 
-    where (t.typrelid = 0 or (select c.relkind = 'c' from pg_catalog.pg_class c where c.oid = t.typrelid)) 
+   select t.typname as name
+     from pg_type t
+left join pg_catalog.pg_namespace n on n.oid = t.typnamespace
+    where (t.typrelid = 0 or (select c.relkind = 'c' from pg_catalog.pg_class c where c.oid = t.typrelid))
       and not exists(select 1 from pg_catalog.pg_type el where el.oid = t.typelem and el.typarray = t.oid)
       and n.nspname not in ('pg_catalog', 'information_schema')
       -- Only enums: extensions such as PostGIS add other types pgx can't load.
       and t.typtype = 'e';
 `
-
 	rows, err := conn.Query(ctx, queryEnums)
 	if err != nil {
 		return nil, fmt.Errorf("failed to query enums in postgres: %w", err)
 	}
-
-	var enums []string
-	for rows.Next() {
-		var enum string
-		if err := rows.Scan(&enum); err != nil {
-			return nil, fmt.Errorf("failed to scan enum: %w", err)
-		}
-		enums = append(enums, enum)
-	}
-	if err := rows.Err(); err != nil {
+	enums, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
 		return nil, fmt.Errorf("failed to scan enums in postgres: %w", err)
 	}
-	return enums, nil
-}
-
-// registerEnums returns a function that registers all enums in the database on each new connection.
-func registerEnums(enums []string) func(ctx context.Context, conn *pgx.Conn) error {
 	names := make([]string, 0, 2*len(enums))
 	for _, enum := range enums {
 		names = append(names, enum, "_"+enum)
 	}
-	return func(ctx context.Context, conn *pgx.Conn) error {
-		// Register all enums and their arrays, loaded with a single query
-		// rather than several per type, as each new connection waits for it.
-		types, err := conn.LoadTypes(ctx, names)
-		if err != nil {
-			return err
-		}
-		conn.TypeMap().RegisterTypes(types)
-		return nil
-	}
+	e.names = names
+	return names, nil
 }

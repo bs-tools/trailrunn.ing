@@ -98,3 +98,42 @@ resource "google_storage_bucket_iam_member" "run_strava_segments" {
   role   = "roles/storage.objectUser"
   member = google_service_account.run.member
 }
+
+# The cache of rendered calendar feeds, so the apps polling them, like Home
+# Assistant every 15 minutes, don't wake the database, which Neon only
+# suspends after 5 idle minutes: about 33 compute-hours a month otherwise,
+# a third of the free plan's. It also holds the schema marker, the last
+# migration applied, so new instances start without connecting to the
+# database. Feeds are tens of kilobytes, under hashes of their tokens, and
+# polling them is within the free tier's 50,000 reads and 5,000 writes a
+# month. Only the service account can read and write it.
+resource "google_storage_bucket" "cache" {
+  name                        = "${var.project}-cache"
+  location                    = upper(var.region)
+  storage_class               = "STANDARD"
+  uniform_bucket_level_access = true
+  public_access_prevention    = "enforced"
+
+  # Feeds are rendered again every day, so ones no longer polled, and
+  # invalidated ones, are deleted after a few. Not the schema marker, which
+  # would only cost a migration check, but has no reason to go.
+  lifecycle_rule {
+    condition {
+      age            = 3
+      matches_prefix = ["calendar-feeds/"]
+    }
+    action {
+      type = "Delete"
+    }
+  }
+
+  depends_on = [google_project_service.services]
+}
+
+# The service caches, reads and invalidates feeds, and reads and writes the
+# schema marker.
+resource "google_storage_bucket_iam_member" "run_cache" {
+  bucket = google_storage_bucket.cache.name
+  role   = "roles/storage.objectUser"
+  member = google_service_account.run.member
+}

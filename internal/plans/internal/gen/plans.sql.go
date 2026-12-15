@@ -531,6 +531,36 @@ func (q *Queries) GetTrainingPlan(ctx context.Context, arg *GetTrainingPlanParam
 	return &i, err
 }
 
+const getUserCalendarFeed = `-- name: GetUserCalendarFeed :one
+select u.calendar_token, coalesce(nullif(u.time_zone, ''), (
+  select a.timezone from strava_activities a
+  where a.user_id = u.id and a.timezone <> '' and a.min_lat is not null
+  order by a.start_time desc
+  limit 1
+), (
+  select a.timezone from strava_activities a
+  where a.user_id = u.id and a.timezone <> ''
+  order by a.start_time desc
+  limit 1
+), '')::text as timezone
+from users u
+where u.id = $1
+`
+
+type GetUserCalendarFeedRow struct {
+	CalendarToken pgtype.Text
+	Timezone      string
+}
+
+// Returns the token of the user's calendar feed, null if they have none,
+// and the time zone of its local times, as GetCalendarFeedUser does.
+func (q *Queries) GetUserCalendarFeed(ctx context.Context, id pgtype.UUID) (*GetUserCalendarFeedRow, error) {
+	row := q.db.QueryRow(ctx, getUserCalendarFeed, id)
+	var i GetUserCalendarFeedRow
+	err := row.Scan(&i.CalendarToken, &i.Timezone)
+	return &i, err
+}
+
 const getWorkout = `-- name: GetWorkout :one
 select w.id, w.plan_id, w.date, w.type, w.title, w.description, w.target_distance_meters, w.target_elevation_gain_meters, w.target_duration_seconds, w.target_terrain, w.route_id, w.completed_activity_id, w.create_time, w.start_time, w.start_window_minutes, w.location_lat, w.location_lng, w.location_name, w.run_blocks, w.share_token, w.link_dismissed, w.lactate_test, w.run_fueling, w.cross_training_sport, w.run_heart_rate, w.recovery, w.ride_blocks from workouts w
 join training_plans p on p.id = w.plan_id

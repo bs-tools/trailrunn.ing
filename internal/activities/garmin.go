@@ -329,12 +329,14 @@ func (r *Repository) UpsertGarminActivity(ctx context.Context, userID pgtype.UUI
 	}); err != nil {
 		return nil, fmt.Errorf("failed to update activity: %w", err)
 	}
-	if err := queueLinkWorkouts(ctx, q, userID); err != nil {
+	linked, err := q.LinkWorkouts(ctx, linkParams(userID))
+	if err != nil {
 		return nil, fmt.Errorf("failed to link workouts: %w", err)
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, fmt.Errorf("failed to commit activity: %w", err)
 	}
+	r.activitiesChanged(ctx, userID, linked)
 	return &StoredGarminActivity{
 		ID:         stored.ID,
 		OnStrava:   stored.StravaID.Valid,
@@ -384,6 +386,10 @@ func (r *Repository) StoreGarminActivityFile(ctx context.Context, userID, activi
 	if err := batch.Send(ctx, r.db); err != nil {
 		return fmt.Errorf("failed to store Garmin samples: %w", err)
 	}
+	if bounds != nil {
+		// The activity has a GPS track now, so it might be the latest.
+		r.activitiesChanged(ctx, userID, 0)
+	}
 	return nil
 }
 
@@ -414,6 +420,7 @@ func (r *Repository) DeleteGarminActivity(ctx context.Context, userID pgtype.UUI
 	}
 	if row.Deleted {
 		keys = append(keys, streamsKey(userID, row.ID))
+		r.activitiesDeleted(ctx, userID)
 	}
 	if err := r.deleteObjects(ctx, keys); err != nil {
 		return fmt.Errorf("failed to delete activity data: %w", err)

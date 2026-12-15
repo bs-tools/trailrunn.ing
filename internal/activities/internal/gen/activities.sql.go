@@ -199,7 +199,7 @@ func (q *Queries) GetLatestActivityStartTime(ctx context.Context, userID pgtype.
 	return column_1, err
 }
 
-const linkWorkouts = `-- name: LinkWorkouts :exec
+const linkWorkouts = `-- name: LinkWorkouts :execrows
 with workout_kinds as (
   select w.id, w.date, k.kind,
     row_number() over (partition by w.date, k.kind order by w.start_time nulls last, w.id) as n
@@ -259,15 +259,18 @@ type LinkWorkoutsParams struct {
 // time and the activities by theirs, so the morning run completes the
 // morning workout without comparing times across time zones. Workouts whose
 // link the user removed are left alone.
-func (q *Queries) LinkWorkouts(ctx context.Context, arg *LinkWorkoutsParams) error {
-	_, err := q.db.Exec(ctx, linkWorkouts,
+func (q *Queries) LinkWorkouts(ctx context.Context, arg *LinkWorkoutsParams) (int64, error) {
+	result, err := q.db.Exec(ctx, linkWorkouts,
 		arg.UserID,
 		arg.StrengthSportTypes,
 		arg.RunSportTypes,
 		arg.UnplannedSportTypes,
 		arg.SkiTouringSportTypes,
 	)
-	return err
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
 }
 
 const listActivities = `-- name: ListActivities :many

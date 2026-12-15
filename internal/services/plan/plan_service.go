@@ -13,6 +13,7 @@ import (
 	"connectrpc.com/connect/v2"
 	"github.com/bs-tools/trailrunn.ing/internal/authn"
 	"github.com/bs-tools/trailrunn.ing/internal/errreport"
+	"github.com/bs-tools/trailrunn.ing/internal/feedcache"
 	plansv1 "github.com/bs-tools/trailrunn.ing/internal/gen/plans/v1"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/plans/v1/plansv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/plans"
@@ -48,7 +49,7 @@ type PlanRepository interface {
 	ListUserWorkouts(ctx context.Context, userID pgtype.UUID, startDate, endDate time.Time) ([]*plans.Workout, error)
 	GetWorkout(ctx context.Context, userID, workoutID pgtype.UUID) (*plans.Workout, error)
 	UpdateWorkout(ctx context.Context, userID pgtype.UUID, w *plans.Workout) (*plans.Workout, error)
-	DeleteWorkouts(ctx context.Context, planID pgtype.UUID, ids []pgtype.UUID) error
+	DeleteWorkouts(ctx context.Context, userID, planID pgtype.UUID, ids []pgtype.UUID) error
 	FindReferences(ctx context.Context, userID pgtype.UUID, routeIDs, activityIDs []pgtype.UUID) (routes, activities map[pgtype.UUID]bool, err error)
 	RacesExist(ctx context.Context, userID pgtype.UUID, raceIDs []pgtype.UUID) (bool, error)
 	FindExercises(ctx context.Context, userID pgtype.UUID, ids []pgtype.UUID) (map[pgtype.UUID]*plans.Exercise, error)
@@ -72,6 +73,8 @@ type Service struct {
 	baseURL string
 	// Serves calendar feeds, nil if they aren't set up.
 	calendars CalendarRepository
+	// Caches the feeds served, nil if they aren't cached.
+	feeds *feedcache.Cache
 	// Looks up forests for wind warnings, nil if there are none.
 	forests ForestSource
 	// Gets the avalanche forecasts of ski tours, nil if there are none.
@@ -446,7 +449,7 @@ func (s *Service) DeleteWorkouts(ctx context.Context, req *plansv1.DeleteWorkout
 	if err != nil {
 		return nil, connect.NewError(connect.CodeInvalidArgument, err.Error()).WithCause(err)
 	}
-	if err := s.plans.DeleteWorkouts(ctx, plan.ID, ids); err != nil {
+	if err := s.plans.DeleteWorkouts(ctx, plan.UserID, plan.ID, ids); err != nil {
 		return nil, s.toConnectError(ctx, err, "failed to delete workouts")
 	}
 	s.notifyWorkoutsChanged(ctx, plan.UserID)

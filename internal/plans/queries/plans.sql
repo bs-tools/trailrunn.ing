@@ -295,6 +295,23 @@ select u.id, coalesce(nullif(u.time_zone, ''), (
 from users u
 where u.calendar_token = $1;
 
+-- name: GetUserCalendarFeed :one
+-- Returns the token of the user's calendar feed, null if they have none,
+-- and the time zone of its local times, as GetCalendarFeedUser does.
+select u.calendar_token, coalesce(nullif(u.time_zone, ''), (
+  select a.timezone from strava_activities a
+  where a.user_id = u.id and a.timezone <> '' and a.min_lat is not null
+  order by a.start_time desc
+  limit 1
+), (
+  select a.timezone from strava_activities a
+  where a.user_id = u.id and a.timezone <> ''
+  order by a.start_time desc
+  limit 1
+), '')::text as timezone
+from users u
+where u.id = $1;
+
 -- name: GetGearProfile :many
 -- Gets the user's gear profile: no rows if they haven't set one. It's a
 -- :many query so a batch can read it without failing.

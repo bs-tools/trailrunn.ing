@@ -25,6 +25,7 @@ import (
 	"github.com/bs-tools/trailrunn.ing/internal/avalanche"
 	"github.com/bs-tools/trailrunn.ing/internal/blob"
 	"github.com/bs-tools/trailrunn.ing/internal/errreport"
+	"github.com/bs-tools/trailrunn.ing/internal/feedcache"
 	activitiesv1 "github.com/bs-tools/trailrunn.ing/internal/gen/activities/v1"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/activities/v1/activitiesv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/auth/v1/authv1connect"
@@ -107,6 +108,8 @@ type env struct {
 	intervals *fakeIntervals
 	// The URL Garmin sends notifications to.
 	garminWebhookURL string
+	// Caches the calendar feeds, in a directory.
+	feeds *feedcache.Cache
 
 	// The user's settings, and OAuth connections below, are signed in with
 	// the session; the other clients with the API token.
@@ -248,6 +251,15 @@ func newEnv(t *testing.T) *env {
 	planService := plan.NewService(log, report, planRepo, routeRepo, activityRepo, e.mapData)
 	planService.SetSharing(planRepo, "https://trail.example")
 	planService.SetCalendars(planRepo)
+	feedDir, err := blob.NewDir(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.feeds = feedcache.New(feedDir, planRepo, report)
+	planRepo.SetFeedInvalidator(e.feeds)
+	activityRepo.SetFeedInvalidator(e.feeds)
+	userRepo.SetFeedInvalidator(e.feeds)
+	planService.SetFeedCache(e.feeds)
 	planService.SetForests(routing.NewFinder(e.db))
 	planService.SetAvalanches(e.avalanches)
 	e.garmin = newFakeGarmin()
