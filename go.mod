@@ -6,6 +6,7 @@ require (
 	cloud.google.com/go/errorreporting v0.11.1
 	connectrpc.com/connect/v2 v2.0.2
 	github.com/coreos/go-oidc/v3 v3.22.0
+	github.com/emersion/go-ical v0.0.0-20261112170022-46c5b53a1723
 	github.com/exaring/otelpgx v0.14.0
 	github.com/go-passkeys/go-passkeys v0.4.1
 	github.com/golang-migrate/migrate/v4 v4.20.1
@@ -224,6 +225,7 @@ require (
 	github.com/sqlc-dev/doubleclick v1.0.0 // indirect
 	github.com/sqlc-dev/sqlc v1.31.1 // indirect
 	github.com/subosito/gotenv v1.6.0 // indirect
+	github.com/teambition/rrule-go v1.8.2 // indirect
 	github.com/teivah/broadcast v0.1.0 // indirect
 	github.com/tetratelabs/wazero v1.12.0 // indirect
 	github.com/theupdateframework/go-tuf v0.7.0 // indirect

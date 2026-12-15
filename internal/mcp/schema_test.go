@@ -10,6 +10,7 @@ import (
 	// Register the types of the services the tests don't otherwise use, so
 	// every API method's schema can be validated.
 	_ "github.com/bs-tools/trailrunn.ing/internal/gen/auth/v1"
+	_ "github.com/bs-tools/trailrunn.ing/internal/gen/calendars/v1"
 	_ "github.com/bs-tools/trailrunn.ing/internal/gen/garmin/v1"
 	_ "github.com/bs-tools/trailrunn.ing/internal/gen/intervals/v1"
 	_ "github.com/bs-tools/trailrunn.ing/internal/gen/oauth/v1"

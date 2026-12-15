@@ -1,3 +1,4 @@
+import { useCalendarEvents } from "@components/calendars/calendar-events";
 import Loading from "@components/loading";
 import {
   groupActivitiesByDate,
@@ -78,6 +79,7 @@ const CalendarPage: React.FC = () => {
     startDate: viewStart,
   });
   const weather = useWorkoutWeather(viewStart, viewEnd);
+  const events = useCalendarEvents(viewStart, viewEnd);
 
   let content: React.ReactNode = null;
   const error = races.error ?? workouts.error ?? activities.error;
@@ -155,6 +157,7 @@ const CalendarPage: React.FC = () => {
                 workoutsByDate={workoutsByDate}
                 activitiesByDate={activitiesByDate}
                 goalRacesByDate={racesByDate}
+                eventsByDate={events}
                 rangeStart={viewStart}
                 rangeEnd={viewEnd}
                 monthStart={month}
@@ -174,7 +177,7 @@ const CalendarPage: React.FC = () => {
     <div>
       <PageHeader
         title="Calendar"
-        subtitle="The races you're running, your planned workouts and your activities."
+        subtitle="The races you're running, your planned workouts, your activities and the appointments of your other calendars."
         actions={
           <Link to="/races" className={secondaryButton}>
             <TrophyIcon className="size-4" />

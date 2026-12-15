@@ -1,6 +1,8 @@
 import { ActivityChip } from "@components/activities/activity-bits";
+import { CalendarEventChip } from "@components/calendars/calendar-events";
 import { PlusIcon, TrophyIcon } from "@heroicons/react/24/outline";
 import type { Activity } from "gen/activities/v1/activities_pb";
+import type { CalendarEvent } from "gen/calendars/v1/calendars_pb";
 import type { Workout, WorkoutWeather } from "gen/plans/v1/plans_pb";
 import type { Race } from "gen/races/v1/races_pb";
 import { WEEKDAY_NAMES, isWithin, parseDate, today } from "helpers/dates";
@@ -14,6 +16,8 @@ interface WeekDaysProps {
   workoutsByDate: Map<string, Workout[]>;
   activitiesByDate: Map<string, Activity[]>;
   goalRacesByDate: Map<string, Race>;
+  // The events of the user's imported calendars, like appointments.
+  eventsByDate?: Map<string, CalendarEvent[]>;
   // Days outside this range are shown dimmed and cannot have workouts.
   rangeStart: string;
   rangeEnd: string;
@@ -37,6 +41,7 @@ const WeekDays: React.FC<WeekDaysProps> = ({
   workoutsByDate,
   activitiesByDate,
   goalRacesByDate,
+  eventsByDate,
   rangeStart,
   rangeEnd,
   monthStart,
@@ -56,6 +61,7 @@ const WeekDays: React.FC<WeekDaysProps> = ({
           monthEnd === undefined ||
           isWithin(day, monthStart, monthEnd);
         const race = goalRacesByDate.get(day);
+        const events = eventsByDate?.get(day) ?? [];
         const workouts = workoutsByDate.get(day) ?? [];
         const dayActivities = activitiesByDate.get(day) ?? [];
         // Activities that completed a workout are shown in its card.
@@ -75,7 +81,8 @@ const WeekDays: React.FC<WeekDaysProps> = ({
         const empty =
           race === undefined &&
           workouts.length === 0 &&
-          dayActivities.length === 0;
+          dayActivities.length === 0 &&
+          events.length === 0;
         let cellClass = "border-gray-200 bg-white";
         if (race !== undefined) {
           cellClass = "border-yellow-400 bg-yellow-50";
@@ -111,6 +118,14 @@ const WeekDays: React.FC<WeekDaysProps> = ({
                 <span className="truncate">{race.name}</span>
               </div>
             )}
+            {events.map((event, eventIndex) => (
+              <CalendarEventChip
+                // Events have no IDs: the same event can repeat in a day.
+                // oxlint-disable-next-line no-array-index-key
+                key={`${event.calendarId}-${event.startLocalTime}-${eventIndex}`}
+                event={event}
+              />
+            ))}
             {workouts.map((workout) => (
               <WorkoutCard
                 key={workout.id}

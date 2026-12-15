@@ -28,6 +28,7 @@ import (
 	activitiesv1 "github.com/bs-tools/trailrunn.ing/internal/gen/activities/v1"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/activities/v1/activitiesv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/auth/v1/authv1connect"
+	"github.com/bs-tools/trailrunn.ing/internal/gen/calendars/v1/calendarsv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/garmin/v1/garminv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/geo/v1/geov1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/intervals/v1/intervalsv1connect"
@@ -53,6 +54,7 @@ import (
 	"github.com/bs-tools/trailrunn.ing/internal/routing"
 	"github.com/bs-tools/trailrunn.ing/internal/services/activity"
 	"github.com/bs-tools/trailrunn.ing/internal/services/auth"
+	calendarsvc "github.com/bs-tools/trailrunn.ing/internal/services/calendar"
 	garminsvc "github.com/bs-tools/trailrunn.ing/internal/services/garmin"
 	geosvc "github.com/bs-tools/trailrunn.ing/internal/services/geo"
 	intervalssvc "github.com/bs-tools/trailrunn.ing/internal/services/intervals"
@@ -118,12 +120,18 @@ type env struct {
 	// session, to connect and disconnect.
 	intervalsAPI     intervalsv1connect.IntervalsServiceClient
 	intervalsSession intervalsv1connect.IntervalsServiceClient
-	routes           routesv1connect.RouteServiceClient
-	geo              geov1connect.GeoServiceClient
-	mapDataAPI       routingv1connect.MapDataServiceClient
-	imports          *fakeImportRunner
-	plans            plansv1connect.TrainingPlanServiceClient
-	exercises        plansv1connect.ExerciseServiceClient
+	// The calendar service, signed in with the API token and with the
+	// session, to add and remove calendars.
+	calendarsAPI     calendarsv1connect.CalendarServiceClient
+	calendarsSession calendarsv1connect.CalendarServiceClient
+	// Serves the calendars tests import, over TLS.
+	calendarFiles *fakeCalendarFiles
+	routes        routesv1connect.RouteServiceClient
+	geo           geov1connect.GeoServiceClient
+	mapDataAPI    routingv1connect.MapDataServiceClient
+	imports       *fakeImportRunner
+	plans         plansv1connect.TrainingPlanServiceClient
+	exercises     plansv1connect.ExerciseServiceClient
 	// Workout shares of the user, anyone and another user.
 	shares      plansv1connect.WorkoutShareServiceClient
 	anonShares  plansv1connect.WorkoutShareServiceClient
@@ -253,6 +261,10 @@ func newEnv(t *testing.T) *env {
 	intervalsSyncer := intervalssvc.NewSyncer(log, report, intervals.NewClient(e.intervals.srv.URL, e.intervals.srv.Client()), planRepo)
 	planService.OnWorkoutsChanged(intervalsSyncer.WorkoutsChanged)
 	intervalsService := intervalssvc.NewService(report, planRepo, intervalsSyncer)
+	e.calendarFiles = newFakeCalendarFiles(t)
+	// The test server is on a loopback address, which the server's own
+	// client refuses.
+	calendarService := calendarsvc.NewService(report, planRepo, calendarsvc.NewSyncer(log, report, planRepo, e.calendarFiles.srv.Client()))
 	raceService := race.NewService(log, report, raceRepo, routeRepo)
 	e.liveTrack = &fakeLiveTrack{}
 	racePlanService := raceplan.NewService(log, report, raceRepo, routeRepo, e.liveTrack, "https://trail.example")
@@ -286,6 +298,7 @@ func newEnv(t *testing.T) *env {
 	stravav1connect.RegisterStravaServiceHandler(srv2, stravaService)
 	garminv1connect.RegisterGarminServiceHandler(srv2, garminService)
 	intervalsv1connect.RegisterIntervalsServiceHandler(srv2, intervalsService)
+	calendarsv1connect.RegisterCalendarServiceHandler(srv2, calendarService)
 	routesv1connect.RegisterRouteServiceHandler(srv2, routeService)
 	geov1connect.RegisterGeoServiceHandler(srv2, geoService)
 	plansv1connect.RegisterTrainingPlanServiceHandler(srv2, planService)
@@ -361,6 +374,8 @@ func newEnv(t *testing.T) *env {
 	e.garminSession = garminv1connect.NewGarminServiceClient(signedIn)
 	e.intervalsAPI = intervalsv1connect.NewIntervalsServiceClient(authed)
 	e.intervalsSession = intervalsv1connect.NewIntervalsServiceClient(signedIn)
+	e.calendarsAPI = calendarsv1connect.NewCalendarServiceClient(authed)
+	e.calendarsSession = calendarsv1connect.NewCalendarServiceClient(signedIn)
 	e.garminWebhookURL = garminWebhook.CallbackURL()
 	e.routes = routesv1connect.NewRouteServiceClient(authed)
 	e.geo = geov1connect.NewGeoServiceClient(authed)
