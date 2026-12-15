@@ -1156,8 +1156,9 @@ func (b0 GearItem_builder) Build() *GearItem {
 // What to wear and carry on a workout, from the forecast during it, the
 // workout, and the user's gear. Runs are dressed for the coldest it feels:
 // shorts from the user's temperature for them, tights below it and thermal
-// tights below -5 °C; a t-shirt from 5 °C, a long sleeve below it, and a
-// base layer and wind jacket below -5 °C; gloves below 8 °C and a toque
+// tights below -5 °C; a t-shirt from 10 °C, a long sleeve below it, a
+// thermal long sleeve below 3 °C, a base layer under it below -5 °C and a
+// wind jacket over them below -12 °C; gloves below 8 °C and a toque
 // below 0 °C. A rain jacket is worn when rain is likely, and carried when
 // it's possible or below 5 °C. Shoes are for the surface, snow and wet; a
 // headlamp is for the dark, and a vest or belt carries the rest, with the
