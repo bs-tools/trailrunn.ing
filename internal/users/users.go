@@ -22,6 +22,21 @@ type Repository struct {
 	log     *slog.Logger
 	querier *gen.Queries
 	db      *store.DB
+	// Told about changes to what users' calendar feeds show, nil if feeds
+	// aren't cached.
+	feeds FeedInvalidator
+}
+
+// FeedInvalidator invalidates the cached calendar feeds of a user, whose
+// local times are in the time zone the user set.
+type FeedInvalidator interface {
+	Invalidate(ctx context.Context, userID pgtype.UUID)
+}
+
+// SetFeedInvalidator makes the repository invalidate users' cached
+// calendar feeds when they set their time zone.
+func (r *Repository) SetFeedInvalidator(feeds FeedInvalidator) {
+	r.feeds = feeds
 }
 
 // NewRepository creates a new Repository from the provided logger and database.
@@ -38,6 +53,9 @@ func NewRepository(log *slog.Logger, db *store.DB) (*Repository, error) {
 func (r *Repository) SetTimeZone(ctx context.Context, userID pgtype.UUID, timeZone string) error {
 	if err := r.querier.SetTimeZone(ctx, &gen.SetTimeZoneParams{ID: userID, TimeZone: timeZone}); err != nil {
 		return fmt.Errorf("failed to set time zone: %w", err)
+	}
+	if r.feeds != nil {
+		r.feeds.Invalidate(ctx, userID)
 	}
 	return nil
 }

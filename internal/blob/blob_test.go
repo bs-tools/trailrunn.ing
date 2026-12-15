@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -59,6 +60,43 @@ func testStore(t *testing.T, s Store) {
 	}
 }
 
+// testVersioned checks conditional writes, shared by all stores.
+func testVersioned(t *testing.T, s Versioned) {
+	t.Helper()
+	ctx := context.Background()
+	if _, _, err := s.GetGeneration(ctx, "feeds/a"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("GetGeneration of a missing object returned %v, want ErrNotFound", err)
+	}
+	// Generation 0 writes an object that doesn't exist, once.
+	if err := s.PutIfGeneration(ctx, "feeds/a", []byte("one"), "text/plain", 0); err != nil {
+		t.Fatalf("PutIfGeneration of a new object: %v", err)
+	}
+	if err := s.PutIfGeneration(ctx, "feeds/a", []byte("again"), "text/plain", 0); !errors.Is(err, ErrConflict) {
+		t.Fatalf("PutIfGeneration 0 of an existing object returned %v, want ErrConflict", err)
+	}
+	data, gen, err := s.GetGeneration(ctx, "feeds/a")
+	if err != nil || string(data) != "one" || gen == 0 {
+		t.Fatalf("GetGeneration = %q, %d, %v, want one at a generation", data, gen, err)
+	}
+	// A write in between makes a write at the generation read fail.
+	if err := s.Put(ctx, "feeds/a", []byte("invalidated"), "text/plain"); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.PutIfGeneration(ctx, "feeds/a", []byte("stale"), "text/plain", gen); !errors.Is(err, ErrConflict) {
+		t.Fatalf("PutIfGeneration after another write returned %v, want ErrConflict", err)
+	}
+	data, gen2, err := s.GetGeneration(ctx, "feeds/a")
+	if err != nil || string(data) != "invalidated" || gen2 == gen {
+		t.Fatalf("GetGeneration = %q, %d, %v, want invalidated at a new generation", data, gen2, err)
+	}
+	if err := s.PutIfGeneration(ctx, "feeds/a", []byte("fresh"), "text/plain", gen2); err != nil {
+		t.Fatalf("PutIfGeneration at the current generation: %v", err)
+	}
+	if data, err := s.Get(ctx, "feeds/a"); err != nil || string(data) != "fresh" {
+		t.Fatalf("Get = %q, %v, want fresh", data, err)
+	}
+}
+
 func TestDir(t *testing.T) {
 	root := filepath.Join(t.TempDir(), "photos")
 	s, err := NewDir(root)
@@ -66,6 +104,10 @@ func TestDir(t *testing.T) {
 		t.Fatal(err)
 	}
 	testStore(t, s)
+	testVersioned(t, s)
+	if err := s.Delete(context.Background(), "feeds/a"); err != nil {
+		t.Fatal(err)
+	}
 	if err := s.Delete(context.Background(), "photos/a/thumb.jpg"); err != nil {
 		t.Fatal(err)
 	}
@@ -82,9 +124,11 @@ func TestDir(t *testing.T) {
 // fakeGCS implements the parts of the Cloud Storage JSON API the store
 // uses.
 type fakeGCS struct {
-	mu      sync.Mutex
-	objects map[string][]byte
-	types   map[string]string
+	mu          sync.Mutex
+	objects     map[string][]byte
+	types       map[string]string
+	generations map[string]int64
+	generation  int64
 }
 
 func (f *fakeGCS) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -99,8 +143,14 @@ func (f *fakeGCS) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		data, _ := io.ReadAll(r.Body)
 		name := r.URL.Query().Get("name")
+		if match := r.URL.Query().Get("ifGenerationMatch"); match != "" && match != strconv.FormatInt(f.generations[name], 10) {
+			http.Error(w, "precondition failed", http.StatusPreconditionFailed)
+			return
+		}
+		f.generation++
 		f.objects[name] = data
 		f.types[name] = r.Header.Get("Content-Type")
+		f.generations[name] = f.generation
 		_, _ = io.WriteString(w, `{"name":"`+name+`"}`)
 	case strings.HasPrefix(r.URL.EscapedPath(), bucketPath):
 		// Object names are a single, escaped path segment.
@@ -121,9 +171,11 @@ func (f *fakeGCS) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				http.Error(w, "metadata not supported", http.StatusBadRequest)
 				return
 			}
+			w.Header().Set("X-Goog-Generation", strconv.FormatInt(f.generations[name], 10))
 			_, _ = w.Write(data)
 		case http.MethodDelete:
 			delete(f.objects, name)
+			delete(f.generations, name)
 			w.WriteHeader(http.StatusNoContent)
 		default:
 			http.Error(w, "bad method", http.StatusMethodNotAllowed)
@@ -134,11 +186,12 @@ func (f *fakeGCS) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func TestGCS(t *testing.T) {
-	fake := &fakeGCS{objects: map[string][]byte{}, types: map[string]string{}}
+	fake := &fakeGCS{objects: map[string][]byte{}, types: map[string]string{}, generations: map[string]int64{}}
 	srv := httptest.NewServer(fake)
 	t.Cleanup(srv.Close)
 	s := NewGCSWithClient("bucket", srv.URL, srv.Client())
 	testStore(t, s)
+	testVersioned(t, s)
 	if got := fake.types["photos/a/thumb.jpg"]; got != "image/jpeg" {
 		t.Errorf("content type = %q, want image/jpeg", got)
 	}

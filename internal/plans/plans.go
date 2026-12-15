@@ -23,6 +23,30 @@ type Repository struct {
 	log *slog.Logger
 	db  *store.DB
 	q   *gen.Queries
+	// Told about changes to what users' calendar feeds show, nil if feeds
+	// aren't cached.
+	feeds FeedInvalidator
+}
+
+// FeedInvalidator invalidates the cached calendar feeds of a user, after a
+// change to what they show, like their workouts. *feedcache.Cache is one;
+// the repository doesn't import it, as the cache finds feeds with it.
+type FeedInvalidator interface {
+	Invalidate(ctx context.Context, userID pgtype.UUID)
+}
+
+// SetFeedInvalidator makes the repository invalidate users' cached
+// calendar feeds after every change to the workouts and logs they show.
+func (r *Repository) SetFeedInvalidator(feeds FeedInvalidator) {
+	r.feeds = feeds
+}
+
+// feedsChanged invalidates the user's cached calendar feeds, once a change
+// committed.
+func (r *Repository) feedsChanged(ctx context.Context, userID pgtype.UUID) {
+	if r.feeds != nil {
+		r.feeds.Invalidate(ctx, userID)
+	}
 }
 
 // NewRepository creates a new Repository from the provided logger and database.
@@ -329,6 +353,7 @@ func (r *Repository) DeleteTrainingPlan(ctx context.Context, userID, planID pgty
 	if n == 0 {
 		return store.ErrNotFound
 	}
+	r.feedsChanged(ctx, userID)
 	return nil
 }
 
@@ -443,6 +468,7 @@ func (r *Repository) CreateWorkouts(ctx context.Context, userID, planID pgtype.U
 	if err != nil {
 		return nil, fmt.Errorf("failed to create workouts: %w", err)
 	}
+	r.feedsChanged(ctx, userID)
 	byID := map[pgtype.UUID]*Workout{}
 	for _, w := range wr.workouts() {
 		byID[w.ID] = w
@@ -571,16 +597,18 @@ func (r *Repository) UpdateWorkout(ctx context.Context, userID pgtype.UUID, w *W
 	if err != nil {
 		return nil, fmt.Errorf("failed to update workout: %w", err)
 	}
+	r.feedsChanged(ctx, userID)
 	return wr.workouts()[0], nil
 }
 
 // DeleteWorkouts deletes workouts of a plan, with their exercises. Their
 // logs are kept as the history of their exercises. The caller must check the
 // plan belongs to the user.
-func (r *Repository) DeleteWorkouts(ctx context.Context, planID pgtype.UUID, ids []pgtype.UUID) error {
+func (r *Repository) DeleteWorkouts(ctx context.Context, userID, planID pgtype.UUID, ids []pgtype.UUID) error {
 	if _, err := r.q.DeleteWorkouts(ctx, &gen.DeleteWorkoutsParams{PlanID: planID, Ids: ids}); err != nil {
 		return fmt.Errorf("failed to delete workouts: %w", err)
 	}
+	r.feedsChanged(ctx, userID)
 	return nil
 }
 
@@ -793,6 +821,20 @@ func (r *Repository) SetCalendarToken(ctx context.Context, userID pgtype.UUID, t
 		return fmt.Errorf("failed to set calendar token: %w", err)
 	}
 	return nil
+}
+
+// GetUserCalendarFeed returns the token of the user's calendar feed, empty
+// if they have none, and the time zone of its local times, as
+// GetCalendarFeedUser does.
+func (r *Repository) GetUserCalendarFeed(ctx context.Context, userID pgtype.UUID) (token, timezone string, err error) {
+	row, err := r.q.GetUserCalendarFeed(ctx, userID)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return "", "", nil
+	}
+	if err != nil {
+		return "", "", fmt.Errorf("failed to get calendar feed: %w", err)
+	}
+	return row.CalendarToken.String, row.Timezone, nil
 }
 
 // GetCalendarFeedUser returns the user of a calendar feed, and the time zone

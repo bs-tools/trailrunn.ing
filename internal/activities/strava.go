@@ -224,6 +224,9 @@ func (r *Repository) PurgeStravaActivities(ctx context.Context, userID pgtype.UU
 	if err := batch.Send(ctx, r.db); err != nil {
 		return false, fmt.Errorf("failed to delete Strava activities: %w", err)
 	}
+	if len(rows) > 0 {
+		r.activitiesDeleted(ctx, userID)
+	}
 	return done, nil
 }
 
@@ -423,6 +426,7 @@ func (r *Repository) DeleteActivityByStravaID(ctx context.Context, userID pgtype
 	if _, err := r.q.DeleteActivityByStravaID(ctx, &gen.DeleteActivityByStravaIDParams{UserID: userID, StravaID: stravaID}); err != nil {
 		return fmt.Errorf("failed to delete activity: %w", err)
 	}
+	r.activitiesDeleted(ctx, userID)
 	return nil
 }
 

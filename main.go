@@ -31,6 +31,7 @@ import (
 	"github.com/bs-tools/trailrunn.ing/internal/elevation"
 	"github.com/bs-tools/trailrunn.ing/internal/errreport"
 	"github.com/bs-tools/trailrunn.ing/internal/fakestrava"
+	"github.com/bs-tools/trailrunn.ing/internal/feedcache"
 	"github.com/bs-tools/trailrunn.ing/internal/garmin"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/activities/v1/activitiesv1connect"
 	"github.com/bs-tools/trailrunn.ing/internal/gen/auth/v1/authv1connect"
@@ -329,6 +330,20 @@ var (
 			" <public-url>"+garminsvc.WebhookPath+"/<secret>, to configure for every notification in Garmin's developer portal."+
 			" Required with -garmin-client-id",
 	)
+	cacheBucket = flag.String(
+		"cache-bucket",
+		"",
+		"The Google Cloud Storage bucket to cache calendar feeds in, using the application default credentials,"+
+			" so apps polling them don't wake the database, and to record the last migration applied in,"+
+			" so instances start without connecting to the database. It must delete objects under "+feedcache.Prefix+
+			" after a few days. If unset, they're kept in -cache-dir",
+	)
+	cacheDir = flag.String(
+		"cache-dir",
+		"",
+		"The local directory to cache calendar feeds and record the last migration in, if -cache-bucket is unset."+
+			" If both are unset, feeds aren't cached and every start migrates",
+	)
 	demBucket = flag.String(
 		"dem-bucket",
 		"",
@@ -396,6 +411,8 @@ func main() {
 		*activityDir,
 		*segmentBucket,
 		*segmentDir,
+		*cacheBucket,
+		*cacheDir,
 		*demBucket,
 		garminConfig{ClientID: *garminClientID, ClientSecret: *garminClientSecret, WebhookSecret: *garminWebhookSecret},
 		mapdata.Config{},
@@ -492,6 +509,8 @@ func run(
 	activityDir string,
 	segmentBucket string,
 	segmentDir string,
+	cacheBucket string,
+	cacheDir string,
 	demBucket string,
 	garminConf garminConfig,
 	mapConfig mapdata.Config,
@@ -544,7 +563,21 @@ func run(
 			" so it's only allowed for a server on localhost, not %s", baseURL)
 	}
 
-	db, err := store.New(ctx, log, dbURL)
+	// Every outgoing request is traced: clients are made by the telemetry
+	// package, and Google's API clients take theirs from the context.
+	googleCtx := telemetry.WithClient(ctx, telemetry.NewClient(0))
+
+	// The cache holds calendar feeds and the schema marker, so neither apps
+	// polling feeds nor new instances wake the database.
+	cache, err := newCacheStore(googleCtx, log, cacheBucket, cacheDir)
+	if err != nil {
+		return err
+	}
+	var storeOpts []store.Option
+	if cache != nil {
+		storeOpts = append(storeOpts, store.WithSchemaMarker(cache))
+	}
+	db, err := store.New(ctx, log, dbURL, storeOpts...)
 	if err != nil {
 		return fmt.Errorf("failed to create store: %w", err)
 	}
@@ -572,9 +605,6 @@ func run(
 	if err != nil {
 		return fmt.Errorf("failed to create trip repository: %w", err)
 	}
-	// Every outgoing request is traced: clients are made by the telemetry
-	// package, and Google's API clients take theirs from the context.
-	googleCtx := telemetry.WithClient(ctx, telemetry.NewClient(0))
 
 	// Photos and activity data are stored in Cloud Storage on Cloud Run,
 	// whose file system doesn't outlive an instance, and in local directories
@@ -590,6 +620,14 @@ func run(
 	activityRepo, err := activities.NewRepository(report, db, activityBlobs)
 	if err != nil {
 		return fmt.Errorf("failed to create activity repository: %w", err)
+	}
+	// Feeds are cached, and every change to what they show invalidates them.
+	var feeds *feedcache.Cache
+	if cache != nil {
+		feeds = feedcache.New(cache, planRepo, report)
+		planRepo.SetFeedInvalidator(feeds)
+		activityRepo.SetFeedInvalidator(feeds)
+		users.SetFeedInvalidator(feeds)
 	}
 	// Elevations come from public elevation tiles, for routes and for imports
 	// run in the server.
@@ -751,6 +789,7 @@ func run(
 	planService := plan.NewService(log, report, planRepo, routeRepo, activityRepo, mapData)
 	planService.SetSharing(planRepo, baseURL)
 	planService.SetCalendars(planRepo)
+	planService.SetFeedCache(feeds)
 	planService.SetForests(routing.NewFinder(db))
 	planService.SetAvalanches(avalanches)
 	if garminSyncer != nil {
@@ -1099,6 +1138,29 @@ func setFlagsFromEnv(fs *flag.FlagSet) error {
 		}
 	})
 	return err
+}
+
+// newCacheStore creates the cache in the bucket, or else the directory, or
+// returns nil if both are unset.
+func newCacheStore(ctx context.Context, log *slog.Logger, bucket, dir string) (blob.Versioned, error) {
+	switch {
+	case bucket != "":
+		blobs, err := blob.NewGCS(ctx, bucket)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create the cache bucket client: %w", err)
+		}
+		log.InfoContext(ctx, "Caching calendar feeds in Cloud Storage", slog.String("bucket", bucket))
+		return blobs, nil
+	case dir != "":
+		blobs, err := blob.NewDir(dir)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create the cache directory: %w", err)
+		}
+		log.InfoContext(ctx, "Caching calendar feeds in a local directory", slog.String("dir", dir))
+		return blobs, nil
+	default:
+		return nil, nil
+	}
 }
 
 // newBlobStore returns a store of what it stores in the Cloud Storage

@@ -159,12 +159,12 @@ func (r *Repository) ImportArchiveActivity(ctx context.Context, userID pgtype.UU
 		})
 		return err
 	})
-	if err := queueLinkWorkouts(ctx, q, userID); err != nil {
-		return pgtype.UUID{}, err
-	}
+	var linked int64
+	queueLinkWorkouts(ctx, &batch, userID, &linked)
 	if err := batch.Send(ctx, r.db); err != nil {
 		return pgtype.UUID{}, fmt.Errorf("failed to store archive activity: %w", err)
 	}
+	r.activitiesChanged(ctx, userID, linked)
 	// Garmin's samples stay; the archive's replace Strava's otherwise, so
 	// none of the activity's data comes from Strava's API.
 	streams := a.Streams

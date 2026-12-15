@@ -12,6 +12,7 @@ import (
 
 	"connectrpc.com/connect/v2"
 	"github.com/bs-tools/trailrunn.ing/internal/authn"
+	"github.com/bs-tools/trailrunn.ing/internal/feedcache"
 	plansv1 "github.com/bs-tools/trailrunn.ing/internal/gen/plans/v1"
 	"github.com/bs-tools/trailrunn.ing/internal/plans"
 	"github.com/bs-tools/trailrunn.ing/internal/store"
@@ -51,6 +52,32 @@ type CalendarRepository interface {
 // sharing base URL.
 func (s *Service) SetCalendars(calendars CalendarRepository) {
 	s.calendars = calendars
+}
+
+// SetFeedCache caches the feeds served, so apps polling them don't wake the
+// database. Whatever changes the feeds must invalidate them in the cache.
+func (s *Service) SetFeedCache(feeds *feedcache.Cache) {
+	s.feeds = feeds
+}
+
+// setCalendarToken replaces the user's calendar token, invalidating the
+// old one's cached feeds before, so a failure leaves the old token as it
+// was, and again after, for a feed cached from the database in between.
+func (s *Service) setCalendarToken(ctx context.Context, userID pgtype.UUID, token string) error {
+	old, err := s.calendars.GetCalendarToken(ctx, userID)
+	if err != nil {
+		return err
+	}
+	if err := s.feeds.Clear(ctx, old); err != nil {
+		return err
+	}
+	if err := s.calendars.SetCalendarToken(ctx, userID, token); err != nil {
+		return err
+	}
+	if err := s.feeds.Clear(ctx, old); err != nil {
+		s.report.Report(ctx, "Failed to invalidate the cached feeds of a replaced calendar token", err)
+	}
+	return nil
 }
 
 func (s *Service) calendarUser(ctx context.Context) (pgtype.UUID, error) {
@@ -96,7 +123,7 @@ func (s *Service) CreateCalendarFeed(ctx context.Context, _ *plansv1.CreateCalen
 		return nil, err
 	}
 	token := rand.Text()
-	if err := s.calendars.SetCalendarToken(ctx, userID, token); err != nil {
+	if err := s.setCalendarToken(ctx, userID, token); err != nil {
 		return nil, s.toConnectError(ctx, err, "failed to create calendar feed")
 	}
 	return plansv1.CreateCalendarFeedResponse_builder{Feed: s.calendarFeed(token)}.Build(), nil
@@ -107,7 +134,7 @@ func (s *Service) DeleteCalendarFeed(ctx context.Context, _ *plansv1.DeleteCalen
 	if err != nil {
 		return nil, err
 	}
-	if err := s.calendars.SetCalendarToken(ctx, userID, ""); err != nil {
+	if err := s.setCalendarToken(ctx, userID, ""); err != nil {
 		return nil, s.toConnectError(ctx, err, "failed to delete calendar feed")
 	}
 	return &plansv1.DeleteCalendarFeedResponse{}, nil
@@ -129,9 +156,11 @@ func calendarToken(r *http.Request) string {
 }
 
 // CalendarHandler serves calendar feeds, without signing in: the token
-// identifies the user. Calendar apps refresh often, so it takes two
-// round trips to the database. Paths under CalendarPath that aren't feeds
-// are passed to next, so the frontend serves its calendar pages.
+// identifies the user. Calendar apps refresh often, so feeds are served
+// from the cache when it has the day's, without waking the database, and
+// otherwise take two round trips to it. Paths under CalendarPath that
+// aren't feeds are passed to next, so the frontend serves its calendar
+// pages.
 func (s *Service) CalendarHandler(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		file := strings.TrimPrefix(r.URL.Path, CalendarPath)
@@ -145,18 +174,35 @@ func (s *Service) CalendarHandler(next http.Handler) http.Handler {
 			return
 		}
 		homeAssistant := false
-		switch format := r.URL.Query().Get("format"); format {
+		format := feedcache.FormatCalendar
+		switch query := r.URL.Query().Get("format"); query {
 		case "":
 		case calendarFormatHomeAssistant:
 			homeAssistant = true
+			format = feedcache.FormatHomeAssistant
 		default:
-			http.Error(w, fmt.Sprintf("unknown format %q: leave it out for calendar apps, or use format=%s", format, calendarFormatHomeAssistant), http.StatusBadRequest)
+			http.Error(w, fmt.Sprintf("unknown format %q: leave it out for calendar apps, or use format=%s", query, calendarFormatHomeAssistant), http.StatusBadRequest)
 			return
 		}
 		token := calendarToken(r)
 		if s.calendars == nil || token == "" {
 			s.calendarUnauthorized(w, r)
 			return
+		}
+		// A feed is only cached once its token was found, and its cached
+		// feeds are invalidated when the token is replaced or deleted.
+		generation := int64(-1)
+		if s.feeds != nil {
+			entry, err := s.feeds.Get(ctx, token, format)
+			switch {
+			case err != nil:
+				s.report.Report(ctx, "Failed to get a cached calendar feed, getting it from the database", err)
+			case entry.Body != nil && entry.Date == localToday(entry.TimeZone).Format(time.DateOnly):
+				writeCalendar(w, entry.Body)
+				return
+			default:
+				generation = entry.Generation
+			}
 		}
 		userID, timezone, err := s.calendars.GetCalendarFeedUser(ctx, token)
 		if errors.Is(err, store.ErrNotFound) {
@@ -168,10 +214,7 @@ func (s *Service) CalendarHandler(next http.Handler) http.Handler {
 			http.Error(w, "failed to get the calendar", http.StatusInternalServerError)
 			return
 		}
-		loc, err := time.LoadLocation(timezone)
-		if err != nil || timezone == "" {
-			loc = time.UTC
-		}
+		loc := feedLocation(timezone)
 		now := time.Now().In(loc)
 		today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
 		daysBack := calendarDaysBack
@@ -184,10 +227,39 @@ func (s *Service) CalendarHandler(next http.Handler) http.Handler {
 			http.Error(w, "failed to get the calendar", http.StatusInternalServerError)
 			return
 		}
-		w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
-		w.Header().Set("Cache-Control", "private, no-store")
-		_, _ = w.Write([]byte(workoutCalendar(workouts, loc, now, s.baseURL, homeAssistant)))
+		body := []byte(workoutCalendar(workouts, loc, now, s.baseURL, homeAssistant))
+		if generation >= 0 {
+			entry := feedcache.Entry{Body: body, Date: today.Format(time.DateOnly), TimeZone: timezone, Generation: generation}
+			if err := s.feeds.Put(ctx, token, format, entry); err != nil {
+				s.report.Report(ctx, "Failed to cache a calendar feed", err)
+			}
+		}
+		writeCalendar(w, body)
 	})
+}
+
+// writeCalendar writes a feed. Its responses aren't cached, as a calendar
+// app's cache would keep showing changed workouts as they were.
+func writeCalendar(w http.ResponseWriter, body []byte) {
+	w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
+	w.Header().Set("Cache-Control", "private, no-store")
+	_, _ = w.Write(body)
+}
+
+// feedLocation returns the time zone of a feed's local times, UTC if the
+// user has none.
+func feedLocation(timezone string) *time.Location {
+	loc, err := time.LoadLocation(timezone)
+	if err != nil || timezone == "" {
+		return time.UTC
+	}
+	return loc
+}
+
+// localToday returns the date in a feed's time zone, at midnight UTC.
+func localToday(timezone string) time.Time {
+	now := time.Now().In(feedLocation(timezone))
+	return time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
 }
 
 func (s *Service) calendarUnauthorized(w http.ResponseWriter, r *http.Request) {

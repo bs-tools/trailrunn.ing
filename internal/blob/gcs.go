@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 
 	"golang.org/x/oauth2/google"
@@ -25,7 +26,7 @@ type GCS struct {
 	client  *http.Client
 }
 
-var _ Store = (*GCS)(nil)
+var _ Versioned = (*GCS)(nil)
 
 // NewGCS creates a store in the bucket. It authenticates with the
 // application default credentials, such as the service account of a Cloud
@@ -51,10 +52,23 @@ func (g *GCS) objectURL(key string) string {
 }
 
 func (g *GCS) Put(ctx context.Context, key string, data []byte, contentType string) error {
+	return g.put(ctx, key, data, contentType, nil)
+}
+
+func (g *GCS) PutIfGeneration(ctx context.Context, key string, data []byte, contentType string, generation int64) error {
+	return g.put(ctx, key, data, contentType, &generation)
+}
+
+// put uploads an object, if generation isn't nil only if it's still at
+// that generation, as Cloud Storage checks ifGenerationMatch atomically.
+func (g *GCS) put(ctx context.Context, key string, data []byte, contentType string, generation *int64) error {
 	if err := ValidateKey(key); err != nil {
 		return err
 	}
 	query := url.Values{"uploadType": {"media"}, "name": {key}}
+	if generation != nil {
+		query.Set("ifGenerationMatch", strconv.FormatInt(*generation, 10))
+	}
 	u := g.baseURL + "/upload/storage/v1/b/" + url.PathEscape(g.bucket) + "/o?" + query.Encode()
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, u, bytes.NewReader(data))
 	if err != nil {
@@ -66,40 +80,54 @@ func (g *GCS) Put(ctx context.Context, key string, data []byte, contentType stri
 		return fmt.Errorf("failed to upload %s: %w", key, err)
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
+	switch {
+	case resp.StatusCode == http.StatusOK:
+		return nil
+	case resp.StatusCode == http.StatusPreconditionFailed && generation != nil:
+		return ErrConflict
+	default:
 		return fmt.Errorf("failed to upload %s: %w", key, statusError(resp))
 	}
-	return nil
 }
 
 func (g *GCS) Get(ctx context.Context, key string) ([]byte, error) {
+	data, _, err := g.GetGeneration(ctx, key)
+	return data, err
+}
+
+func (g *GCS) GetGeneration(ctx context.Context, key string) ([]byte, int64, error) {
 	if err := ValidateKey(key); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, g.objectURL(key)+"?alt=media", nil)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	resp, err := g.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to download %s: %w", key, err)
+		return nil, 0, fmt.Errorf("failed to download %s: %w", key, err)
 	}
 	defer resp.Body.Close()
 	switch resp.StatusCode {
 	case http.StatusOK:
 	case http.StatusNotFound:
-		return nil, ErrNotFound
+		return nil, 0, ErrNotFound
 	default:
-		return nil, fmt.Errorf("failed to download %s: %w", key, statusError(resp))
+		return nil, 0, fmt.Errorf("failed to download %s: %w", key, statusError(resp))
 	}
 	data, err := io.ReadAll(io.LimitReader(resp.Body, maxObjectBytes+1))
 	if err != nil {
-		return nil, fmt.Errorf("failed to download %s: %w", key, err)
+		return nil, 0, fmt.Errorf("failed to download %s: %w", key, err)
 	}
 	if len(data) > maxObjectBytes {
-		return nil, fmt.Errorf("object %s is larger than %d bytes", key, maxObjectBytes)
+		return nil, 0, fmt.Errorf("object %s is larger than %d bytes", key, maxObjectBytes)
 	}
-	return data, nil
+	// Downloads have the object's generation in a header.
+	generation, err := strconv.ParseInt(resp.Header.Get("X-Goog-Generation"), 10, 64)
+	if err != nil {
+		return nil, 0, fmt.Errorf("failed to download %s: no generation: %w", key, err)
+	}
+	return data, generation, nil
 }
 
 func (g *GCS) Delete(ctx context.Context, key string) error {

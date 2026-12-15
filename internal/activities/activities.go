@@ -26,6 +26,47 @@ type Repository struct {
 	q      *gen.Queries
 	// Stores the activities' streams and Strava's responses about them.
 	blobs blob.Store
+	// Told about changes to what users' calendar feeds show, nil if feeds
+	// aren't cached.
+	feeds FeedInvalidator
+}
+
+// FeedInvalidator invalidates users' cached calendar feeds. Activities
+// change the feeds when workouts are linked to them, which marks the
+// workouts done, and when the latest one with a GPS track changes, whose
+// time zone is the feeds' until the user sets one.
+type FeedInvalidator interface {
+	// Invalidate invalidates the user's cached feeds.
+	Invalidate(ctx context.Context, userID pgtype.UUID)
+	// CheckZone invalidates them if their time zone changed.
+	CheckZone(ctx context.Context, userID pgtype.UUID)
+}
+
+// SetFeedInvalidator makes the repository invalidate users' cached
+// calendar feeds after changes to their activities.
+func (r *Repository) SetFeedInvalidator(feeds FeedInvalidator) {
+	r.feeds = feeds
+}
+
+// activitiesChanged tells the feeds about a committed change to the user's
+// activities, which linked workouts to them: then the feeds changed, and
+// otherwise their time zone might have.
+func (r *Repository) activitiesChanged(ctx context.Context, userID pgtype.UUID, linked int64) {
+	switch {
+	case r.feeds == nil:
+	case linked > 0:
+		r.feeds.Invalidate(ctx, userID)
+	default:
+		r.feeds.CheckZone(ctx, userID)
+	}
+}
+
+// activitiesDeleted tells the feeds about deleted activities, which unlinks
+// the workouts they completed.
+func (r *Repository) activitiesDeleted(ctx context.Context, userID pgtype.UUID) {
+	if r.feeds != nil {
+		r.feeds.Invalidate(ctx, userID)
+	}
 }
 
 // NewRepository creates a new Repository on the database and blob store,
@@ -136,12 +177,12 @@ func (r *Repository) UpsertActivity(ctx context.Context, userID pgtype.UUID, a *
 		row, err = gen.New(db).UpsertActivity(ctx, upsertActivityParams(userID, a))
 		return err
 	})
-	if err := queueLinkWorkouts(ctx, q, userID); err != nil {
-		return pgtype.UUID{}, false, err
-	}
+	var linked int64
+	queueLinkWorkouts(ctx, &batch, userID, &linked)
 	if err := batch.Send(ctx, r.db); err != nil {
 		return pgtype.UUID{}, false, fmt.Errorf("failed to upsert activity: %w", err)
 	}
+	r.activitiesChanged(ctx, userID, linked)
 	return row.ID, row.HasGarminSamples, nil
 }
 
@@ -176,19 +217,32 @@ var unplannedSportTypes = []string{"Walk"}
 // LinkWorkouts links the user's workouts that have no activity to the
 // activities of the same day that no workout has, if any.
 func (r *Repository) LinkWorkouts(ctx context.Context, userID pgtype.UUID) error {
-	if err := queueLinkWorkouts(ctx, r.q, userID); err != nil {
+	linked, err := r.q.LinkWorkouts(ctx, linkParams(userID))
+	if err != nil {
 		return fmt.Errorf("failed to link workouts: %w", err)
 	}
+	r.activitiesChanged(ctx, userID, linked)
 	return nil
 }
 
-func queueLinkWorkouts(ctx context.Context, q *gen.Queries, userID pgtype.UUID) error {
-	return q.LinkWorkouts(ctx, &gen.LinkWorkoutsParams{
+// linkParams returns the parameters to link the user's workouts.
+func linkParams(userID pgtype.UUID) *gen.LinkWorkoutsParams {
+	return &gen.LinkWorkoutsParams{
 		UserID:               userID,
 		StrengthSportTypes:   StrengthSportTypes,
 		RunSportTypes:        RunSportTypes,
 		UnplannedSportTypes:  unplannedSportTypes,
 		SkiTouringSportTypes: SkiTouringSportTypes,
+	}
+}
+
+// queueLinkWorkouts queues linking the user's workouts, setting linked to
+// how many were once the batch is sent.
+func queueLinkWorkouts(ctx context.Context, b *store.Batch, userID pgtype.UUID, linked *int64) {
+	b.Read(func(db store.Querier) error {
+		var err error
+		*linked, err = gen.New(db).LinkWorkouts(ctx, linkParams(userID))
+		return err
 	})
 }
 
@@ -212,10 +266,9 @@ func (r *Repository) StoreListedActivities(ctx context.Context, userID pgtype.UU
 			return err
 		}
 	}
+	var linked int64
 	if len(page) > 0 {
-		if err := queueLinkWorkouts(ctx, q, userID); err != nil {
-			return err
-		}
+		queueLinkWorkouts(ctx, &batch, userID, &linked)
 	}
 	if err := q.UpdateStravaListBefore(ctx, &gen.UpdateStravaListBeforeParams{
 		UserID:     userID,
@@ -225,6 +278,9 @@ func (r *Repository) StoreListedActivities(ctx context.Context, userID pgtype.UU
 	}
 	if err := batch.Send(ctx, r.db); err != nil {
 		return fmt.Errorf("failed to store listed activities: %w", err)
+	}
+	if len(page) > 0 {
+		r.activitiesChanged(ctx, userID, linked)
 	}
 	return nil
 }
@@ -503,6 +559,10 @@ func (r *Repository) StoreActivityDetail(ctx context.Context, userID, activityID
 	}
 	if err := batch.Send(ctx, r.db); err != nil {
 		return fmt.Errorf("failed to store activity detail: %w", err)
+	}
+	if bounds != nil {
+		// The activity has a GPS track now, so it might be the latest.
+		r.activitiesChanged(ctx, userID, 0)
 	}
 	return nil
 }

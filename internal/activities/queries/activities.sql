@@ -230,7 +230,7 @@ where user_id = $1
 order by start_date_local desc, id
 limit sqlc.arg(max_activities);
 
--- name: LinkWorkouts :exec
+-- name: LinkWorkouts :execrows
 -- Links the user's workouts that have no activity to the activities of the
 -- same day that no workout has: runs and races to runs, strength workouts
 -- to strength training, ski tours to ski touring and other cross-training

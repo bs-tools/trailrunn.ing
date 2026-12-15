@@ -433,7 +433,7 @@ func exerciseWriteError(does string, err error) error {
 // matches the nth time it's planned.
 func (r *Repository) SetStrengthLog(ctx context.Context, userID pgtype.UUID, w *Workout, log *StrengthLog) error {
 	var logID pgtype.UUID
-	return r.db.Transact(ctx, func(b *store.Batch) error {
+	err := r.db.Transact(ctx, func(b *store.Batch) error {
 		b.Read(func(db store.Querier) error {
 			row, err := gen.New(db).UpsertStrengthLog(ctx, &gen.UpsertStrengthLogParams{
 				UserID:    userID,
@@ -507,6 +507,11 @@ func (r *Repository) SetStrengthLog(ctx context.Context, userID pgtype.UUID, w *
 		}
 		return nil
 	})
+	if err != nil {
+		return err
+	}
+	r.feedsChanged(ctx, userID)
+	return nil
 }
 
 // plannedMatches returns what was planned for each logged exercise: the
@@ -536,6 +541,7 @@ func (r *Repository) DeleteStrengthLog(ctx context.Context, userID, workoutID pg
 	if n == 0 {
 		return store.ErrNotFound
 	}
+	r.feedsChanged(ctx, userID)
 	return nil
 }
 
