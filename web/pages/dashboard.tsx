@@ -3,6 +3,7 @@ import {
   hasDistance,
   useActivityMuscles,
 } from "@components/activities/activity-bits";
+import { useCalendarEvents } from "@components/calendars/calendar-events";
 import VolumeChart from "@components/charts/volume-chart";
 import GarminCard from "@components/garmin/garmin-card";
 import Loading from "@components/loading";
@@ -195,6 +196,7 @@ const ThisWeek: React.FC<ThisWeekProps> = ({
     startDate: monday,
   });
   const weather = useWorkoutWeather(monday, sunday);
+  const events = useCalendarEvents(monday, sunday);
   const navigate = useNavigate();
   if (workouts.isPending || activities.isPending) {
     return <Loading />;
@@ -234,6 +236,7 @@ const ThisWeek: React.FC<ThisWeekProps> = ({
         workoutsByDate={groupWorkoutsByDate(workouts.data.workouts)}
         activitiesByDate={groupActivitiesByDate(activities.data.activities)}
         goalRacesByDate={racesByDate(races, plan.goalRaceIds)}
+        eventsByDate={events}
         rangeStart={plan.startDate}
         rangeEnd={plan.endDate}
         weather={weather}

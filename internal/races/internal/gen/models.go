@@ -1061,6 +1061,17 @@ type APIToken struct {
 	ExpireTime   pgtype.Timestamptz
 }
 
+type CalendarEvent struct {
+	ID         pgtype.UUID
+	CalendarID pgtype.UUID
+	UserID     pgtype.UUID
+	Summary    string
+	Location   string
+	StartTime  pgtype.Timestamptz
+	EndTime    pgtype.Timestamptz
+	AllDay     bool
+}
+
 type Exercise struct {
 	ID               pgtype.UUID
 	UserID           pgtype.UUID
@@ -1149,6 +1160,17 @@ type GearProfile struct {
 type HomeEquipment struct {
 	UserID     pgtype.UUID
 	Equipment  json.RawMessage
+	UpdateTime pgtype.Timestamptz
+}
+
+type ImportedCalendar struct {
+	ID         pgtype.UUID
+	UserID     pgtype.UUID
+	Name       string
+	URL        string
+	FetchTime  pgtype.Timestamptz
+	FetchError string
+	CreateTime pgtype.Timestamptz
 	UpdateTime pgtype.Timestamptz
 }
 

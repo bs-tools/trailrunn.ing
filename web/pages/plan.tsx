@@ -1,3 +1,4 @@
+import { useCalendarEvents } from "@components/calendars/calendar-events";
 import Loading from "@components/loading";
 import MonthStrip from "@components/plans/month-strip";
 import PeriodDialog from "@components/plans/period-dialog";
@@ -139,6 +140,7 @@ const PlanDetail: React.FC<PlanDetailProps> = ({ plan, periods, races }) => {
   const viewStart = startOfWeek(maxDate(month, plan.startDate));
   const viewEnd = endOfWeek(minDate(monthEnd, plan.endDate));
   const weather = useWorkoutWeather(viewStart, viewEnd);
+  const events = useCalendarEvents(viewStart, viewEnd);
 
   const selectMonth = (value: string) => {
     setSearchParams({ month: value }, { replace: true });
@@ -412,6 +414,7 @@ const PlanDetail: React.FC<PlanDetailProps> = ({ plan, periods, races }) => {
                 workoutsByDate={workoutsByDate}
                 activitiesByDate={activitiesByDate}
                 goalRacesByDate={goalRacesByDate}
+                eventsByDate={events}
                 rangeStart={plan.startDate}
                 rangeEnd={plan.endDate}
                 monthStart={month}

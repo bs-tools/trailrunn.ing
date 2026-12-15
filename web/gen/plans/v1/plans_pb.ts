@@ -4048,6 +4048,8 @@ export const WeatherWarningKindSchema: GenEnum<WeatherWarningKind> = /*@__PURE__
  * what they did in them in the web app. Dates are local dates in the format
  * YYYY-MM-DD. Compare the plan with what was actually run using
  * ActivityService.SummarizeActivities and ActivityService.ListActivities.
+ * Before planning or moving workouts, check the user's appointments, like
+ * physio or massage, and travel with CalendarService.ListCalendarEvents.
  *
  * @generated from service plans.v1.TrainingPlanService
  */

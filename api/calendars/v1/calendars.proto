@@ -1,0 +1,134 @@
+syntax = "proto3";
+
+package calendars.v1;
+
+import "google/protobuf/timestamp.proto";
+import "mcp/v1/options.proto";
+
+// CalendarService imports the user's other calendars, like their physio,
+// massage therapy (RMT) or doctor's appointments, work shifts or travel,
+// from iCalendar links, so training is planned around them. Use
+// ListCalendarEvents before planning or moving workouts (see
+// TrainingPlanService): don't plan a hard or long workout the day before
+// or the day of a treatment like physio or massage, nor a workout that
+// clashes with an appointment's time, and plan around travel. The user adds
+// calendars in the browser, on the settings page, with their links: they're
+// fetched again every hour, keeping the events of the past 30 days and the
+// next 120. Events are read-only copies: change them in their own calendar.
+service CalendarService {
+  // List the user's imported calendars, oldest first.
+  rpc ListImportedCalendars(ListImportedCalendarsRequest) returns (ListImportedCalendarsResponse);
+  // Import a calendar from its iCalendar link, fetching it right away.
+  // Fails with INVALID_ARGUMENT if the link isn't an https:// or webcal://
+  // address, or isn't a calendar that can be read, and with
+  // RESOURCE_EXHAUSTED for more than 10 calendars.
+  rpc CreateImportedCalendar(CreateImportedCalendarRequest) returns (CreateImportedCalendarResponse) {
+    option (mcp.v1.method).exclude = true;
+  }
+  // Stop importing a calendar, deleting its events here.
+  rpc DeleteImportedCalendar(DeleteImportedCalendarRequest) returns (DeleteImportedCalendarResponse) {
+    option (mcp.v1.method).exclude = true;
+  }
+  // Fetch the user's calendars again now, rather than within the hour,
+  // e.g. after the user booked an appointment.
+  rpc SyncImportedCalendars(SyncImportedCalendarsRequest) returns (SyncImportedCalendarsResponse);
+  // List the events of the user's imported calendars between two dates, in
+  // the user's time zone, by start. Events that started before start_date
+  // but go on into it are included, and an event spanning several days is
+  // listed once.
+  rpc ListCalendarEvents(ListCalendarEventsRequest) returns (ListCalendarEventsResponse);
+}
+
+// A calendar imported from an iCalendar link.
+message ImportedCalendar {
+  // The calendar's ID.
+  string id = 1;
+  // The user's name for it, like "Physio".
+  string name = 2;
+  // The host its link is on, like "calendar.google.com". The link itself
+  // is a secret, and isn't returned.
+  string host = 3;
+  // When it was last fetched. Unset if never.
+  google.protobuf.Timestamp fetch_time = 4;
+  // Why the last fetch failed, keeping the events from the last one that
+  // worked. Empty if it didn't fail.
+  string fetch_error = 5;
+  // How many of its events are kept, of the past 30 days and next 120.
+  int32 event_count = 6;
+}
+
+// An event of an imported calendar.
+message CalendarEvent {
+  // The ID of its calendar.
+  string calendar_id = 1;
+  // The name of its calendar, like "Physio".
+  string calendar_name = 2;
+  // What it is, like "Physiotherapy". "Busy" if the calendar doesn't say.
+  string summary = 3;
+  // Where it is. Empty if the calendar doesn't say.
+  string location = 4;
+  // Whether it lasts whole days, with dates but no times.
+  bool all_day = 5;
+  // The local date it starts on (YYYY-MM-DD).
+  string date = 6;
+  // The local date it ends on, inclusive (YYYY-MM-DD): the same as date
+  // for events within a day.
+  string end_date = 7;
+  // The local time it starts at, "HH:MM". Empty for all-day events.
+  string start_local_time = 8;
+  // The local time it ends at, "HH:MM". Empty for all-day events.
+  string end_local_time = 9;
+  // When it starts. Unset for all-day events.
+  google.protobuf.Timestamp start_time = 10;
+  // When it ends. Unset for all-day events.
+  google.protobuf.Timestamp end_time = 11;
+}
+
+message ListImportedCalendarsRequest {}
+
+message ListImportedCalendarsResponse {
+  // The calendars, oldest first.
+  repeated ImportedCalendar calendars = 1;
+}
+
+message CreateImportedCalendarRequest {
+  // A name for the calendar, like "Physio". Required, at most 100
+  // characters.
+  string name = 1;
+  // The calendar's iCalendar link, starting with https:// or webcal://,
+  // like a Google Calendar's "Secret address in iCal format" or a booking
+  // system's calendar subscription link. Required.
+  string url = 2;
+}
+
+message CreateImportedCalendarResponse {
+  // The calendar, after its first fetch.
+  ImportedCalendar calendar = 1;
+}
+
+message DeleteImportedCalendarRequest {
+  // The ID of the calendar.
+  string id = 1;
+}
+
+message DeleteImportedCalendarResponse {}
+
+message SyncImportedCalendarsRequest {}
+
+message SyncImportedCalendarsResponse {
+  // The calendars after fetching them.
+  repeated ImportedCalendar calendars = 1;
+}
+
+message ListCalendarEventsRequest {
+  // The first date (YYYY-MM-DD), in the user's time zone. Today if empty.
+  string start_date = 1;
+  // The last date, inclusive (YYYY-MM-DD). Two weeks from start_date if
+  // empty. At most 120 days after start_date.
+  string end_date = 2;
+}
+
+message ListCalendarEventsResponse {
+  // The events starting on the dates, or spanning them, by start.
+  repeated CalendarEvent events = 1;
+}

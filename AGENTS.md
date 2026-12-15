@@ -20,8 +20,9 @@ Directories have their own AGENTS.md with the rules for their code: `api/`,
   database, with sqlc queries in `queries/`.
 - `internal/services/<name>/`: the Connect services implementing the API.
 - `internal/store/`: the database connection and migrations.
-- `internal/` also has clients for other services (`strava`, `livetrack`,
-  `mapdata`, `elevation`), routing (`routing`), land cover (`landcover`),
+- `internal/` also has clients for other services (`strava`, `garmin`,
+  `intervals`, `livetrack`, `mapdata`, `elevation`), iCalendar import
+  (`icalendar`), routing (`routing`), land cover (`landcover`),
   geometry (`geo`), and telemetry and error reporting (`telemetry`,
   `errreport`).
 - `web/`: the React app. Its bundle in `web/dist/` is embedded in the server.

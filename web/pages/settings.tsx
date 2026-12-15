@@ -1,3 +1,4 @@
+import ImportedCalendarsCard from "@components/calendars/imported-calendars-card";
 import GarminCard from "@components/garmin/garmin-card";
 import IntervalsCard from "@components/intervals/intervals-card";
 import Loading from "@components/loading";
@@ -278,6 +279,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({ user }) => (
         <TouringLimitsCard />
         <PrivacyZonesCard />
         <CalendarFeedCard />
+        <ImportedCalendarsCard />
         <ApiTokens />
         <Connections />
         <McpInstructions />
