@@ -92,7 +92,7 @@ func SkiTourPhases(advice GearAdvice, profile *GearProfile, start, top PhaseWeat
 
 	// The ascent, warm from the climb, from the start to the top.
 	climb := coldest + climbWarmthCelsius
-	ascent := []layer{{"Next to the skin, wicks sweat", []Gear{GearBaseLayer, GearLongSleeve}}}
+	ascent := []layer{{"Next to the skin, wicks sweat", []Gear{GearBaseLayer, GearLongSleeve, GearThermalLongSleeve}}}
 	if climb+body < 0 {
 		ascent = append(ascent, layer{"Cold even while climbing", []Gear{GearFleece}})
 	}
@@ -126,7 +126,7 @@ func SkiTourPhases(advice GearAdvice, profile *GearProfile, start, top PhaseWeat
 	// The transitions and stops on top: standing still, skins off, in the
 	// wind.
 	stop := top.MinApparentCelsius
-	transitions := []layer{{"Stays on", []Gear{GearBaseLayer, GearLongSleeve}}}
+	transitions := []layer{{"Stays on", []Gear{GearBaseLayer, GearLongSleeve, GearThermalLongSleeve}}}
 	switch {
 	case climb+body < 0:
 		transitions = append(transitions, layer{"Stays on", []Gear{GearFleece}})
@@ -144,7 +144,7 @@ func SkiTourPhases(advice GearAdvice, profile *GearProfile, start, top PhaseWeat
 	// ascent's layers again.
 	ride := top.MinApparentCelsius - descentChillCelsius
 	descent := []layer{
-		{"Stays on", []Gear{GearBaseLayer, GearLongSleeve}},
+		{"Stays on", []Gear{GearBaseLayer, GearLongSleeve, GearThermalLongSleeve}},
 	}
 	if ride+body < -5 {
 		descent = append(descent, layer{"An extra layer in the cold", []Gear{GearFleece}})

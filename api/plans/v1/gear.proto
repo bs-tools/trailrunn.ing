@@ -17,7 +17,8 @@ enum Gear {
   // Waterproof pants.
   GEAR_RAIN_PANTS = 4;
   GEAR_T_SHIRT = 5;
-  // A long sleeve running shirt, the first layer for the cold.
+  // A long sleeve running shirt, the first layer for the cold, from about
+  // 10 °C down.
   GEAR_LONG_SLEEVE = 6;
   // A thermal base layer top, like merino, worn under the long sleeve in
   // the deep cold.
@@ -81,6 +82,10 @@ enum Gear {
   GEAR_BASE_LAYER_BOTTOMS = 38;
   // A thermal balaclava for the deep cold.
   GEAR_BALACLAVA = 39;
+  // A thermal long sleeve running shirt, like brushed or merino, worn
+  // instead of the long sleeve from about 3 °C down, with the base layer
+  // under it in the deep cold.
+  GEAR_THERMAL_LONG_SLEEVE = 40;
 }
 
 // The running and touring gear the user has, and how they like to dress,
@@ -200,8 +205,9 @@ message GearItem {
 // What to wear and carry on a workout, from the forecast during it, the
 // workout, and the user's gear. Runs are dressed for the coldest it feels:
 // shorts from the user's temperature for them, tights below it and thermal
-// tights below -5 °C; a t-shirt from 5 °C, a long sleeve below it, and a
-// base layer and wind jacket below -5 °C; gloves below 8 °C and a toque
+// tights below -5 °C; a t-shirt from 10 °C, a long sleeve below it, a
+// thermal long sleeve below 3 °C, a base layer under it below -5 °C and a
+// wind jacket over them below -12 °C; gloves below 8 °C and a toque
 // below 0 °C. A rain jacket is worn when rain is likely, and carried when
 // it's possible or below 5 °C. Shoes are for the surface, snow and wet; a
 // headlamp is for the dark, and a vest or belt carries the rest, with the

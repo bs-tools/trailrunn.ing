@@ -20,35 +20,36 @@ type Gear string
 
 // Running gear.
 const (
-	GearShorts           Gear = "shorts"
-	GearTights           Gear = "tights"
-	GearThermalTights    Gear = "thermal_tights"
-	GearRainPants        Gear = "rain_pants"
-	GearWindPants        Gear = "wind_pants"
-	GearBaseLayerBottoms Gear = "base_layer_bottoms"
-	GearTShirt           Gear = "t_shirt"
-	GearLongSleeve       Gear = "long_sleeve"
-	GearBaseLayer        Gear = "base_layer"
-	GearFleece           Gear = "fleece"
-	GearWindJacket       Gear = "wind_jacket"
-	GearRainJacket       Gear = "rain_jacket"
-	GearInsulatedJacket  Gear = "insulated_jacket"
-	GearCap              Gear = "cap"
-	GearToque            Gear = "toque"
-	GearBalaclava        Gear = "balaclava"
-	GearBuff             Gear = "buff"
-	GearSunglasses       Gear = "sunglasses"
-	GearLinerGloves      Gear = "liner_gloves"
-	GearGloves           Gear = "gloves"
-	GearThickGloves      Gear = "thick_gloves"
-	GearRoadShoes        Gear = "road_shoes"
-	GearTrailShoes       Gear = "trail_shoes"
-	GearWaterproofShoes  Gear = "waterproof_shoes"
-	GearMicrospikes      Gear = "microspikes"
-	GearRunningVest      Gear = "running_vest"
-	GearRunningBelt      Gear = "running_belt"
-	GearHeadlamp         Gear = "headlamp"
-	GearPoles            Gear = "poles"
+	GearShorts            Gear = "shorts"
+	GearTights            Gear = "tights"
+	GearThermalTights     Gear = "thermal_tights"
+	GearRainPants         Gear = "rain_pants"
+	GearWindPants         Gear = "wind_pants"
+	GearBaseLayerBottoms  Gear = "base_layer_bottoms"
+	GearTShirt            Gear = "t_shirt"
+	GearLongSleeve        Gear = "long_sleeve"
+	GearThermalLongSleeve Gear = "thermal_long_sleeve"
+	GearBaseLayer         Gear = "base_layer"
+	GearFleece            Gear = "fleece"
+	GearWindJacket        Gear = "wind_jacket"
+	GearRainJacket        Gear = "rain_jacket"
+	GearInsulatedJacket   Gear = "insulated_jacket"
+	GearCap               Gear = "cap"
+	GearToque             Gear = "toque"
+	GearBalaclava         Gear = "balaclava"
+	GearBuff              Gear = "buff"
+	GearSunglasses        Gear = "sunglasses"
+	GearLinerGloves       Gear = "liner_gloves"
+	GearGloves            Gear = "gloves"
+	GearThickGloves       Gear = "thick_gloves"
+	GearRoadShoes         Gear = "road_shoes"
+	GearTrailShoes        Gear = "trail_shoes"
+	GearWaterproofShoes   Gear = "waterproof_shoes"
+	GearMicrospikes       Gear = "microspikes"
+	GearRunningVest       Gear = "running_vest"
+	GearRunningBelt       Gear = "running_belt"
+	GearHeadlamp          Gear = "headlamp"
+	GearPoles             Gear = "poles"
 )
 
 // Ski touring gear, with the running gear also worn touring, like base
@@ -76,7 +77,7 @@ var AllGear = []Gear{
 	GearRunningVest, GearRunningBelt, GearHeadlamp, GearPoles,
 	GearSoftshellPants, GearShellPants, GearShellJacket, GearSkiGloves, GearGoggles, GearHelmet,
 	GearAvalancheTransceiver, GearShovel, GearProbe, GearSkiCrampons,
-	GearWindPants, GearBaseLayerBottoms, GearBalaclava,
+	GearWindPants, GearBaseLayerBottoms, GearBalaclava, GearThermalLongSleeve,
 }
 
 // DefaultShortsMinApparentCelsius is the apparent temperature from which
@@ -273,12 +274,15 @@ const (
 	vestFluidML = 600
 	// Elevation gain in meters from which poles help.
 	polesElevationGainMeters = 1000
-	// The temperatures in degrees Celsius that add layers on a run: thermal
-	// tights and a base layer under the long sleeve, then a base layer
-	// under the tights and a windproof jacket, then windproof pants.
-	thermalCelsius   = -5
-	baseLayerCelsius = -12
-	windLayerCelsius = -18
+	// The temperatures in degrees Celsius that add layers on a run: a long
+	// sleeve, then a thermal one, then thermal tights and a base layer under
+	// the long sleeve, then a base layer under the tights and a windproof
+	// jacket, then windproof pants.
+	longSleeveCelsius = 10
+	thermalTopCelsius = 3
+	thermalCelsius    = -5
+	baseLayerCelsius  = -12
+	windLayerCelsius  = -18
 )
 
 // gearAdviser builds a workout's advice, picking the gear the user has.
@@ -476,18 +480,20 @@ func (a *gearAdviser) run(c GearConditions) {
 
 	// Body.
 	switch {
-	case body < 5:
+	case body < thermalTopCelsius:
 		if body < thermalCelsius {
 			a.wear("Below −5 °C, under the long sleeve", GearBaseLayer)
 		}
-		a.wear("Below 5 °C", GearLongSleeve, GearBaseLayer)
+		// Without a thermal long sleeve, the regular one does down to −5 °C,
+		// with the base layer under it below.
+		a.wear("Below 3 °C", GearThermalLongSleeve, GearLongSleeve, GearBaseLayer)
 		if body < baseLayerCelsius {
 			a.wear("Below −12 °C, over the layers", GearWindJacket, GearRainJacket)
 		}
-	case body < 10 && (c.windy() || c.rainLikely()):
-		a.wear("Cool and wet or windy", GearLongSleeve, GearTShirt)
+	case body < longSleeveCelsius:
+		a.wear("Below 10 °C", GearLongSleeve, GearThermalLongSleeve, GearTShirt)
 	default:
-		a.wear("From 5 °C", GearTShirt)
+		a.wear("From 10 °C", GearTShirt)
 	}
 	switch {
 	case c.rainLikely() && feels < 15 && (c.RainAtStart || c.Duration < vestDuration):
@@ -585,7 +591,7 @@ func (a *gearAdviser) run(c GearConditions) {
 // windproof ones for the descent and stops, and avalanche safety gear.
 func (a *gearAdviser) skiTour(c GearConditions) {
 	body, legs, head := a.feels(c, GearAreaBody), a.feels(c, GearAreaLegs), a.feels(c, GearAreaHead)
-	a.wear("Wicks sweat on the climb", GearBaseLayer, GearLongSleeve)
+	a.wear("Wicks sweat on the climb", GearBaseLayer, GearLongSleeve, GearThermalLongSleeve)
 	if body < -10 {
 		a.wear("Below −10 °C", GearFleece, GearInsulatedJacket)
 	}

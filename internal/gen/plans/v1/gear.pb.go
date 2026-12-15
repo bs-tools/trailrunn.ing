@@ -36,7 +36,8 @@ const (
 	// Waterproof pants.
 	Gear_GEAR_RAIN_PANTS Gear = 4
 	Gear_GEAR_T_SHIRT    Gear = 5
-	// A long sleeve running shirt, the first layer for the cold.
+	// A long sleeve running shirt, the first layer for the cold, from about
+	// 10 °C down.
 	Gear_GEAR_LONG_SLEEVE Gear = 6
 	// A thermal base layer top, like merino, worn under the long sleeve in
 	// the deep cold.
@@ -100,6 +101,10 @@ const (
 	Gear_GEAR_BASE_LAYER_BOTTOMS Gear = 38
 	// A thermal balaclava for the deep cold.
 	Gear_GEAR_BALACLAVA Gear = 39
+	// A thermal long sleeve running shirt, like brushed or merino, worn
+	// instead of the long sleeve from about 3 °C down, with the base layer
+	// under it in the deep cold.
+	Gear_GEAR_THERMAL_LONG_SLEEVE Gear = 40
 )
 
 // Enum value maps for Gear.
@@ -145,6 +150,7 @@ var (
 		37: "GEAR_WIND_PANTS",
 		38: "GEAR_BASE_LAYER_BOTTOMS",
 		39: "GEAR_BALACLAVA",
+		40: "GEAR_THERMAL_LONG_SLEEVE",
 	}
 	Gear_value = map[string]int32{
 		"GEAR_UNSPECIFIED":           0,
@@ -187,6 +193,7 @@ var (
 		"GEAR_WIND_PANTS":            37,
 		"GEAR_BASE_LAYER_BOTTOMS":    38,
 		"GEAR_BALACLAVA":             39,
+		"GEAR_THERMAL_LONG_SLEEVE":   40,
 	}
 )
 
@@ -1674,7 +1681,7 @@ const file_plans_v1_gear_proto_rawDesc = "" +
 	"\x15SetGearProfileRequest\x12/\n" +
 	"\aprofile\x18\x01 \x01(\v2\x15.plans.v1.GearProfileR\aprofile\"I\n" +
 	"\x16SetGearProfileResponse\x12/\n" +
-	"\aprofile\x18\x01 \x01(\v2\x15.plans.v1.GearProfileR\aprofile*\xcc\x06\n" +
+	"\aprofile\x18\x01 \x01(\v2\x15.plans.v1.GearProfileR\aprofile*\xea\x06\n" +
 	"\x04Gear\x12\x14\n" +
 	"\x10GEAR_UNSPECIFIED\x10\x00\x12\x0f\n" +
 	"\vGEAR_SHORTS\x10\x01\x12\x0f\n" +
@@ -1719,7 +1726,8 @@ const file_plans_v1_gear_proto_rawDesc = "" +
 	"\x11GEAR_SKI_CRAMPONS\x10$\x12\x13\n" +
 	"\x0fGEAR_WIND_PANTS\x10%\x12\x1b\n" +
 	"\x17GEAR_BASE_LAYER_BOTTOMS\x10&\x12\x12\n" +
-	"\x0eGEAR_BALACLAVA\x10'*v\n" +
+	"\x0eGEAR_BALACLAVA\x10'\x12\x1c\n" +
+	"\x18GEAR_THERMAL_LONG_SLEEVE\x10(*v\n" +
 	"\bGearArea\x12\x19\n" +
 	"\x15GEAR_AREA_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eGEAR_AREA_LEGS\x10\x01\x12\x12\n" +
