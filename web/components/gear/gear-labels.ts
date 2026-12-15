@@ -23,6 +23,7 @@ export const GEAR_GROUPS: GearGroup[] = [
     gear: [
       Gear.T_SHIRT,
       Gear.LONG_SLEEVE,
+      Gear.THERMAL_LONG_SLEEVE,
       Gear.BASE_LAYER,
       Gear.FLEECE,
       Gear.WIND_JACKET,
@@ -82,6 +83,7 @@ const GEAR_LABELS: Record<Gear, string> = {
   [Gear.RAIN_PANTS]: "Rain pants",
   [Gear.T_SHIRT]: "T-shirt",
   [Gear.LONG_SLEEVE]: "Long sleeve",
+  [Gear.THERMAL_LONG_SLEEVE]: "Thermal long sleeve",
   [Gear.BASE_LAYER]: "Base layer",
   [Gear.FLEECE]: "Fleece",
   [Gear.WIND_JACKET]: "Wind jacket",

@@ -52,8 +52,23 @@ func TestAdviseGear(t *testing.T) {
 			// jacket is carried rather than worn.
 			name:      "freezing",
 			c:         GearConditions{TimeKnown: true, MinApparentCelsius: -2, MaxApparentCelsius: 1, Duration: time.Hour},
-			wantWear:  []string{"tights", "long_sleeve", "gloves", "buff", "trail_shoes", "running_belt"},
+			wantWear:  []string{"tights", "thermal_long_sleeve", "gloves", "buff", "trail_shoes", "running_belt"},
 			wantCarry: []string{"wind_jacket"},
+		},
+		{
+			// Below 10 °C a long sleeve, and below 3 °C the thermal one
+			// instead, for those who have one.
+			name:     "cool",
+			c:        GearConditions{TimeKnown: true, MinApparentCelsius: 8, MaxApparentCelsius: 9},
+			profile:  &GearProfile{Gear: []Gear{GearShorts, GearLongSleeve, GearThermalLongSleeve, GearTrailShoes}},
+			wantWear: []string{"tights!", "long_sleeve", "trail_shoes"},
+		},
+		{
+			name:      "cold with a thermal long sleeve",
+			c:         GearConditions{TimeKnown: true, MinApparentCelsius: 2, MaxApparentCelsius: 4},
+			profile:   &GearProfile{Gear: []Gear{GearTights, GearLongSleeve, GearThermalLongSleeve, GearBaseLayer, GearTrailShoes}},
+			wantWear:  []string{"tights", "thermal_long_sleeve", "liner_gloves!", "trail_shoes", "running_belt!"},
+			wantCarry: []string{"wind_jacket!"},
 		},
 		{
 			name:     "warm and sunny on the road",
@@ -88,24 +103,24 @@ func TestAdviseGear(t *testing.T) {
 			// Without a gear profile, any gear is suggested.
 			name: "freezing with any gear",
 			c:    GearConditions{TimeKnown: true, MinApparentCelsius: -8, MaxApparentCelsius: -6, SnowOnGround: true},
-			// Below −5 °C, thermal tights, and a base layer under the long
-			// sleeve.
-			wantWear:  []string{"thermal_tights", "base_layer", "long_sleeve", "gloves", "toque", "sunglasses", "waterproof_shoes", "running_vest"},
+			// Below −5 °C, thermal tights, and a base layer under the thermal
+			// long sleeve.
+			wantWear:  []string{"thermal_tights", "base_layer", "thermal_long_sleeve", "gloves", "toque", "sunglasses", "waterproof_shoes", "running_vest"},
 			wantCarry: []string{"wind_jacket", "buff", "microspikes"},
 		},
 		{
-			// Below −12 °C, base layers under the thermal tights and the long
-			// sleeve, with the wind jacket over them.
+			// Below −12 °C, base layers under the thermal tights and the
+			// thermal long sleeve, with the wind jacket over them.
 			name:      "deep cold",
 			c:         GearConditions{TimeKnown: true, MinApparentCelsius: -14, MaxApparentCelsius: -10},
-			wantWear:  []string{"base_layer_bottoms", "thermal_tights", "base_layer", "long_sleeve", "wind_jacket", "thick_gloves", "toque", "trail_shoes", "running_belt"},
+			wantWear:  []string{"base_layer_bottoms", "thermal_tights", "base_layer", "thermal_long_sleeve", "wind_jacket", "thick_gloves", "toque", "trail_shoes", "running_belt"},
 			wantCarry: []string{"buff"},
 		},
 		{
 			// Below −18 °C, wind pants over the tights, and a balaclava.
 			name:      "bitter cold",
 			c:         GearConditions{TimeKnown: true, MinApparentCelsius: -20, MaxApparentCelsius: -18},
-			wantWear:  []string{"base_layer_bottoms", "thermal_tights", "wind_pants", "base_layer", "long_sleeve", "wind_jacket", "thick_gloves", "balaclava", "trail_shoes", "running_belt"},
+			wantWear:  []string{"base_layer_bottoms", "thermal_tights", "wind_pants", "base_layer", "thermal_long_sleeve", "wind_jacket", "thick_gloves", "balaclava", "trail_shoes", "running_belt"},
 			wantCarry: []string{"buff"},
 		},
 		{
@@ -182,8 +197,8 @@ func TestAdviseGearComfort(t *testing.T) {
 	if want := "Feels like 11 to 12 °C; dressed 3 °C colder for your legs, 4.5 °C colder for your hands, from your feedback"; got.Basis != want {
 		t.Errorf("got basis %q, want %q", got.Basis, want)
 	}
-	// Running warm, the top stays a t-shirt down to 2 °C.
-	got = AdviseGear(GearConditions{TimeKnown: true, MinApparentCelsius: 2, MaxApparentCelsius: 2}, &GearProfile{Comfort: map[ComfortKey]GearComfort{
+	// Running warm, the top stays a t-shirt down to 7 °C.
+	got = AdviseGear(GearConditions{TimeKnown: true, MinApparentCelsius: 7, MaxApparentCelsius: 7}, &GearProfile{Comfort: map[ComfortKey]GearComfort{
 		{Area: GearAreaBody}: {OffsetCelsius: -3, Ratings: 2},
 	}})
 	if !slices.Contains(gearOf(got.Wear), "t_shirt") {
@@ -205,14 +220,14 @@ func TestComfortWetAndDry(t *testing.T) {
 	if got := profile.Comfort[ComfortKey{Area: GearAreaBody, Wet: true}]; got.OffsetCelsius != 3 || got.Ratings != 2 {
 		t.Errorf("got wet body %+v, want 3 °C colder from 2 ratings", got)
 	}
-	// On a dry day at 6 °C, it's a t-shirt as always: the rain's cold
+	// On a dry day at 11 °C, it's a t-shirt as always: the rain's cold
 	// doesn't count.
-	dry := AdviseGear(GearConditions{TimeKnown: true, MinApparentCelsius: 6, MaxApparentCelsius: 6}, profile)
+	dry := AdviseGear(GearConditions{TimeKnown: true, MinApparentCelsius: 11, MaxApparentCelsius: 11}, profile)
 	if !slices.Contains(gearOf(dry.Wear), "t_shirt") || strings.Contains(dry.Basis, "feedback") {
 		t.Errorf("got dry wear %v and basis %q, want a t-shirt as without feedback", gearOf(dry.Wear), dry.Basis)
 	}
-	// In the rain at 6 °C, it's as if it were 3 °C: a long sleeve.
-	wet := AdviseGear(GearConditions{TimeKnown: true, MinApparentCelsius: 6, MaxApparentCelsius: 6, MaxPrecipitationProbability: 80, RainAtStart: true}, profile)
+	// In the rain at 11 °C, it's as if it were 8 °C: a long sleeve.
+	wet := AdviseGear(GearConditions{TimeKnown: true, MinApparentCelsius: 11, MaxApparentCelsius: 11, MaxPrecipitationProbability: 80, RainAtStart: true}, profile)
 	if !slices.Contains(gearOf(wet.Wear), "long_sleeve") || !strings.HasSuffix(wet.Basis, "dressed 3 °C colder for your body, from your feedback on wet workouts") {
 		t.Errorf("got wet wear %v and basis %q, want a long sleeve from wet feedback", gearOf(wet.Wear), wet.Basis)
 	}
