@@ -71,10 +71,26 @@ func (t redactingTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 // redactQuery returns the URL without user info and with the values of
 // secret query parameters redacted, and whether it had any.
 func redactQuery(u *url.URL) (string, bool) {
-	if u == nil || u.RawQuery == "" {
+	if u == nil {
 		return "", false
 	}
-	query := u.Query()
+	query, ok := redactedQuery(u.RawQuery)
+	if !ok {
+		return "", false
+	}
+	c := *u
+	c.User = nil
+	c.RawQuery = query
+	return c.String(), true
+}
+
+// redactedQuery returns a query with the values of secret query parameters
+// redacted, and whether it had any.
+func redactedQuery(rawQuery string) (string, bool) {
+	if rawQuery == "" {
+		return "", false
+	}
+	query, err := url.ParseQuery(rawQuery)
 	redacted := false
 	for _, name := range secretQueryParameters {
 		if values, ok := query[name]; ok {
@@ -84,13 +100,15 @@ func redactQuery(u *url.URL) (string, bool) {
 			redacted = true
 		}
 	}
+	// A query that doesn't parse might hide a secret where ParseQuery
+	// gave up, so it isn't recorded at all.
+	if err != nil {
+		return redactedValue, true
+	}
 	if !redacted {
 		return "", false
 	}
-	c := *u
-	c.User = nil
-	c.RawQuery = query.Encode()
-	return c.String(), true
+	return query.Encode(), true
 }
 
 // clientSpanName names a request after its method and host, e.g. "GET
@@ -144,7 +162,8 @@ func (t reportingTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 // Handler traces the requests to an HTTP server, except for static
 // assets, which would only add noise. The rest of the paths starting with
 // one of secretPathPrefixes, like the secret in the Strava webhook's path,
-// are redacted from the url.path attribute.
+// are redacted from the url.path attribute, and the values of secret query
+// parameters from url.query.
 //
 // The server is on the public internet, so it doesn't trust the trace
 // context of requests: each request starts a new trace, linked to the trace
@@ -154,11 +173,26 @@ func Handler(h http.Handler, secretPathPrefixes ...string) http.Handler {
 	if len(secretPathPrefixes) > 0 {
 		h = redactPaths(h, secretPathPrefixes)
 	}
+	h = redactServerQuery(h)
 	return otelhttp.NewHandler(h, "",
 		otelhttp.WithSpanNameFormatter(serverSpanName),
 		otelhttp.WithFilter(func(r *http.Request) bool { return !isStaticAsset(r.URL.Path) }),
 		otelhttp.WithPublicEndpointFn(func(*http.Request) bool { return true }),
 	)
+}
+
+// redactServerQuery redacts the values of secret query parameters from the
+// url.query attribute of the server span otelhttp started, which only
+// redacts a few signatures, like client secrets that apps put in the query
+// of the API's GET requests.
+func redactServerQuery(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if query, ok := redactedQuery(r.URL.RawQuery); ok {
+			// Setting an attribute again replaces its value.
+			trace.SpanFromContext(r.Context()).SetAttributes(semconv.URLQuery(query))
+		}
+		h.ServeHTTP(w, r)
+	})
 }
 
 // redactPaths redacts the rest of the paths starting with one of prefixes

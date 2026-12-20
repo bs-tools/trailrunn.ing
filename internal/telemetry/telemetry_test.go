@@ -188,6 +188,10 @@ func TestTracing(t *testing.T) {
 	if !ok {
 		t.Fatalf("got server spans %v, want one named after the route", names)
 	}
+	// The server span has the query, with the client secret redacted.
+	if !slices.Contains(server.Attributes, attribute.String("url.query", "client_secret=REDACTED&page=1")) {
+		t.Errorf("the server span has no url.query with the client secret redacted: %v", server.Attributes)
+	}
 	// The server doesn't trust the trace context from the client: it starts
 	// a new trace, linked to the client's.
 	if server.Parent.IsValid() {
@@ -233,5 +237,24 @@ func TestInitWithEndpoint(t *testing.T) {
 	}
 	if err := shutdown(context.Background()); err != nil {
 		t.Errorf("shutdown: %v", err)
+	}
+}
+
+func TestRedactedQuery(t *testing.T) {
+	t.Parallel()
+	for query, want := range map[string]string{
+		"":                               "",
+		"page=1":                         "",
+		"client_secret=hunter2&page=1":   "client_secret=REDACTED&page=1",
+		"code=abc&code=def":              "code=REDACTED&code=REDACTED",
+		"hub.verify_token=hunter2":       "hub.verify_token=REDACTED",
+		"client_%73ecret=hunter2":        "client_secret=REDACTED",
+		"page=1&token=hunter2%":          "REDACTED",
+		"page=%zz&client_secret=hunter2": "REDACTED",
+	} {
+		got, redacted := redactedQuery(query)
+		if got != want || redacted != (want != "") {
+			t.Errorf("redactedQuery(%q) = %q, %t, want %q", query, got, redacted, want)
+		}
 	}
 }
