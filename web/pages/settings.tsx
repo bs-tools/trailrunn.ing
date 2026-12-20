@@ -7,6 +7,7 @@ import CalendarFeedCard from "@components/settings/calendar-feed";
 import Connections from "@components/settings/connections";
 import Invitations from "@components/settings/invitations";
 import LactateProfileCard from "@components/settings/lactate-profile";
+import McpClientCredentials from "@components/settings/mcp-client-credentials";
 import Passkeys from "@components/settings/passkeys";
 import PrivacyZonesCard from "@components/settings/privacy-zones";
 import PublicProfileCard from "@components/settings/public-profile";
@@ -228,6 +229,7 @@ const McpInstructions: React.FC = () => {
             shows up under connected apps.
           </p>
         </div>
+        <McpClientCredentials origin={globalThis.location.origin} />
         <p>
           Clients can also use an API token instead, which is the simplest
           option for Claude Code: create one above and use it in place of{" "}
