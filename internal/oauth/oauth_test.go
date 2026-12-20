@@ -28,6 +28,7 @@ func TestValidateRedirectURI(t *testing.T) {
 		"https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-12345-trailrunn.ing",
 		"https://oauth-redirect-sandbox.googleusercontent.com/a/user_bound_custom-mcp-12345-trailrunn_ing",
 		"https://oauth-redirect-test.googleusercontent.com/r/user_bound_custom-mcp-12345-trailrunn_ing",
+		"https://vertexaisearch.cloud.google.com/oauth-redirect",
 	} {
 		if err := validateRedirectURI(uri); err != nil {
 			t.Errorf("validateRedirectURI(%q) = %v, want nil", uri, err)
@@ -56,6 +57,12 @@ func TestValidateRedirectURI(t *testing.T) {
 		"https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-1/../../r/evil-project",
 		"https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-1%2F..%2Fevil-project",
 		"http://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-1",
+		// Only Gemini Enterprise's redirect on its shared host.
+		"https://vertexaisearch.cloud.google.com/oauth-redirect-evil",
+		"https://vertexaisearch.cloud.google.com/oauth-redirect/evil",
+		"https://vertexaisearch.cloud.google.com/oauth-redirect?next=https://evil.example",
+		"https://vertexaisearch.cloud.google.com/",
+		"http://vertexaisearch.cloud.google.com/oauth-redirect",
 	} {
 		if err := validateRedirectURI(uri); err == nil {
 			t.Errorf("validateRedirectURI(%q) = nil, want an error", uri)
