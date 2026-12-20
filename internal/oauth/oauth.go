@@ -273,6 +273,15 @@ var allowedRedirectPrefixes = []string{
 	"https://oauth-redirect-test.googleusercontent.com/a/user_bound_custom-mcp-",
 }
 
+// allowedRedirectURIs are exact HTTPS redirect URIs of MCP clients on
+// shared hosts, where only one path belongs to the client.
+var allowedRedirectURIs = []string{
+	// Gemini Enterprise's custom MCP servers, which its admins add with a
+	// client ID they register themselves, so with POST /oauth/register.
+	// https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/set-up-custom-mcp-server
+	"https://vertexaisearch.cloud.google.com/oauth-redirect",
+}
+
 // allowedRedirectSchemes are the private use URI schemes of desktop MCP
 // clients.
 var allowedRedirectSchemes = []string{
@@ -302,7 +311,7 @@ func validateRedirectURI(uri string) error {
 		}
 		return nil
 	case "https":
-		if isLoopback(u.Hostname()) || slices.Contains(allowedRedirectHosts, u.Hostname()) || hasAllowedPrefix(u) {
+		if isLoopback(u.Hostname()) || slices.Contains(allowedRedirectHosts, u.Hostname()) || hasAllowedPrefix(u) || slices.Contains(allowedRedirectURIs, uri) {
 			return nil
 		}
 		return fmt.Errorf("host %q is not a known MCP client", u.Hostname())
