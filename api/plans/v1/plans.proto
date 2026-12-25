@@ -324,8 +324,10 @@ message RunWorkout {
   // The heart rate range to hold on a run without blocks, which the Garmin
   // watch alerts outside of. Unset for the default: zones 1 to 2 for a base
   // run, and none for a hard one. Set it to override that, e.g. zone 1 only
-  // for a recovery run, zones 1 to 3 for a hilly long run, or an exact
-  // range. In a run with blocks, the steps have their own targets instead.
+  // for a recovery run, zones 1 to 3 for a hilly long run, an exact range,
+  // or a ceiling only, e.g. up to the top of zone 2 for an easy run on
+  // trails where steep climbs are walked. In a run with blocks, the steps
+  // have their own targets instead.
   HeartRateTarget heart_rate = 10;
 }
 
@@ -421,9 +423,9 @@ message RunStep {
   double distance_meters = 3;
   // The intensity to hold, if any.
   oneof target {
-    // A heart rate range.
+    // A heart rate range, or a ceiling only.
     HeartRateTarget heart_rate = 4;
-    // A pace range.
+    // A pace range, or a fastest pace only.
     PaceTarget pace = 5;
   }
   // A short cue for the step, e.g. "Uphill, strong but relaxed". Empty if
@@ -454,6 +456,13 @@ enum HeartRateReference {
 //     top of the other, e.g. 1 to 2 for aerobic base running, or 3 to 3 for
 //     a tempo run.
 //
+// A range can also be a ceiling only, with ceiling_only set and no
+// bottom: low_bpm and low_zone unset, e.g. up to the aerobic threshold, or
+// up to the top of zone 2. The watch then alerts above the ceiling but not
+// below it, which suits easy runs better than a wide range: walking a
+// steep climb or stopping at a junction drops the heart rate, and
+// shouldn't set off an alert.
+//
 // Ranges relative to a threshold and zones follow the thresholds as new
 // lactate tests move them. The zones are those of Uphill Athlete's system:
 // zone 1 is from 80% to 90% of the heart rate of the aerobic threshold,
@@ -466,24 +475,32 @@ message HeartRateTarget {
   // minute.
   HeartRateReference reference = 1;
   // The bottom of the range, in beats per minute, or from the threshold.
+  // Unset if ceiling_only is set.
   int32 low_bpm = 2;
   // The top of the range, in beats per minute, or from the threshold. At
   // least low_bpm.
   int32 high_bpm = 3;
   // The zone the range starts at the bottom of, from 1 to 4. 0 if the
-  // range isn't of zones; set, reference, low_bpm and high_bpm must be
-  // unset.
+  // range isn't of zones, or is a ceiling only; set, reference, low_bpm and
+  // high_bpm must be unset.
   int32 low_zone = 4;
-  // The zone the range ends at the top of, from low_zone to 4.
+  // The zone the range ends at the top of, from low_zone to 4. Set alone,
+  // with ceiling_only, for a range up to the top of the zone.
   int32 high_zone = 5;
+  // Whether the range is a ceiling only, up to high_bpm or the top of
+  // high_zone with no bottom, which the watch alerts above but not below.
+  // low_bpm and low_zone must then be unset.
+  bool ceiling_only = 6;
 }
 
-// A pace range to hold.
+// A pace range to hold, or a ceiling only: a fastest pace with no slowest,
+// which the watch alerts faster than but not slower, e.g. for an easy run
+// on trails, where climbs are walked.
 message PaceTarget {
   // The fastest pace, in seconds per kilometer, e.g. 270 for 4:30/km.
   int32 fast_seconds_per_kilometer = 1;
   // The slowest pace, in seconds per kilometer. At least
-  // fast_seconds_per_kilometer.
+  // fast_seconds_per_kilometer, or 0 for no slowest pace.
   int32 slow_seconds_per_kilometer = 2;
 }
 

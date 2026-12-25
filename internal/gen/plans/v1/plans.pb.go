@@ -2263,8 +2263,10 @@ type RunWorkout_builder struct {
 	// The heart rate range to hold on a run without blocks, which the Garmin
 	// watch alerts outside of. Unset for the default: zones 1 to 2 for a base
 	// run, and none for a hard one. Set it to override that, e.g. zone 1 only
-	// for a recovery run, zones 1 to 3 for a hilly long run, or an exact
-	// range. In a run with blocks, the steps have their own targets instead.
+	// for a recovery run, zones 1 to 3 for a hilly long run, an exact range,
+	// or a ceiling only, e.g. up to the top of zone 2 for an easy run on
+	// trails where steep climbs are walked. In a run with blocks, the steps
+	// have their own targets instead.
 	HeartRate *HeartRateTarget
 }
 
@@ -2895,9 +2897,9 @@ type RunStep_builder struct {
 	// The intensity to hold, if any.
 
 	// Fields of oneof xxx_hidden_Target:
-	// A heart rate range.
+	// A heart rate range, or a ceiling only.
 	HeartRate *HeartRateTarget
-	// A pace range.
+	// A pace range, or a fastest pace only.
 	Pace *PaceTarget
 	// -- end of xxx_hidden_Target
 	// A short cue for the step, e.g. "Uphill, strong but relaxed". Empty if
@@ -2937,12 +2939,12 @@ type isRunStep_Target interface {
 }
 
 type runStep_HeartRate struct {
-	// A heart rate range.
+	// A heart rate range, or a ceiling only.
 	HeartRate *HeartRateTarget `protobuf:"bytes,4,opt,name=heart_rate,json=heartRate,proto3,oneof"`
 }
 
 type runStep_Pace struct {
-	// A pace range.
+	// A pace range, or a fastest pace only.
 	Pace *PaceTarget `protobuf:"bytes,5,opt,name=pace,proto3,oneof"`
 }
 
@@ -2960,6 +2962,13 @@ func (*runStep_Pace) isRunStep_Target() {}
 //     top of the other, e.g. 1 to 2 for aerobic base running, or 3 to 3 for
 //     a tempo run.
 //
+// A range can also be a ceiling only, with ceiling_only set and no
+// bottom: low_bpm and low_zone unset, e.g. up to the aerobic threshold, or
+// up to the top of zone 2. The watch then alerts above the ceiling but not
+// below it, which suits easy runs better than a wide range: walking a
+// steep climb or stopping at a junction drops the heart rate, and
+// shouldn't set off an alert.
+//
 // Ranges relative to a threshold and zones follow the thresholds as new
 // lactate tests move them. The zones are those of Uphill Athlete's system:
 // zone 1 is from 80% to 90% of the heart rate of the aerobic threshold,
@@ -2968,14 +2977,15 @@ func (*runStep_Pace) isRunStep_Target() {}
 // anaerobic threshold, from a lactate test that went that far: until
 // there's one, a range with them is described on the watch, not alerted on.
 type HeartRateTarget struct {
-	state                protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Reference HeartRateReference     `protobuf:"varint,1,opt,name=reference,proto3,enum=plans.v1.HeartRateReference"`
-	xxx_hidden_LowBpm    int32                  `protobuf:"varint,2,opt,name=low_bpm,json=lowBpm,proto3"`
-	xxx_hidden_HighBpm   int32                  `protobuf:"varint,3,opt,name=high_bpm,json=highBpm,proto3"`
-	xxx_hidden_LowZone   int32                  `protobuf:"varint,4,opt,name=low_zone,json=lowZone,proto3"`
-	xxx_hidden_HighZone  int32                  `protobuf:"varint,5,opt,name=high_zone,json=highZone,proto3"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Reference   HeartRateReference     `protobuf:"varint,1,opt,name=reference,proto3,enum=plans.v1.HeartRateReference"`
+	xxx_hidden_LowBpm      int32                  `protobuf:"varint,2,opt,name=low_bpm,json=lowBpm,proto3"`
+	xxx_hidden_HighBpm     int32                  `protobuf:"varint,3,opt,name=high_bpm,json=highBpm,proto3"`
+	xxx_hidden_LowZone     int32                  `protobuf:"varint,4,opt,name=low_zone,json=lowZone,proto3"`
+	xxx_hidden_HighZone    int32                  `protobuf:"varint,5,opt,name=high_zone,json=highZone,proto3"`
+	xxx_hidden_CeilingOnly bool                   `protobuf:"varint,6,opt,name=ceiling_only,json=ceilingOnly,proto3"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *HeartRateTarget) Reset() {
@@ -3038,6 +3048,13 @@ func (x *HeartRateTarget) GetHighZone() int32 {
 	return 0
 }
 
+func (x *HeartRateTarget) GetCeilingOnly() bool {
+	if x != nil {
+		return x.xxx_hidden_CeilingOnly
+	}
+	return false
+}
+
 func (x *HeartRateTarget) SetReference(v HeartRateReference) {
 	x.xxx_hidden_Reference = v
 }
@@ -3058,6 +3075,10 @@ func (x *HeartRateTarget) SetHighZone(v int32) {
 	x.xxx_hidden_HighZone = v
 }
 
+func (x *HeartRateTarget) SetCeilingOnly(v bool) {
+	x.xxx_hidden_CeilingOnly = v
+}
+
 type HeartRateTarget_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -3065,16 +3086,22 @@ type HeartRateTarget_builder struct {
 	// minute.
 	Reference HeartRateReference
 	// The bottom of the range, in beats per minute, or from the threshold.
+	// Unset if ceiling_only is set.
 	LowBpm int32
 	// The top of the range, in beats per minute, or from the threshold. At
 	// least low_bpm.
 	HighBpm int32
 	// The zone the range starts at the bottom of, from 1 to 4. 0 if the
-	// range isn't of zones; set, reference, low_bpm and high_bpm must be
-	// unset.
+	// range isn't of zones, or is a ceiling only; set, reference, low_bpm and
+	// high_bpm must be unset.
 	LowZone int32
-	// The zone the range ends at the top of, from low_zone to 4.
+	// The zone the range ends at the top of, from low_zone to 4. Set alone,
+	// with ceiling_only, for a range up to the top of the zone.
 	HighZone int32
+	// Whether the range is a ceiling only, up to high_bpm or the top of
+	// high_zone with no bottom, which the watch alerts above but not below.
+	// low_bpm and low_zone must then be unset.
+	CeilingOnly bool
 }
 
 func (b0 HeartRateTarget_builder) Build() *HeartRateTarget {
@@ -3086,10 +3113,13 @@ func (b0 HeartRateTarget_builder) Build() *HeartRateTarget {
 	x.xxx_hidden_HighBpm = b.HighBpm
 	x.xxx_hidden_LowZone = b.LowZone
 	x.xxx_hidden_HighZone = b.HighZone
+	x.xxx_hidden_CeilingOnly = b.CeilingOnly
 	return m0
 }
 
-// A pace range to hold.
+// A pace range to hold, or a ceiling only: a fastest pace with no slowest,
+// which the watch alerts faster than but not slower, e.g. for an easy run
+// on trails, where climbs are walked.
 type PaceTarget struct {
 	state                              protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_FastSecondsPerKilometer int32                  `protobuf:"varint,1,opt,name=fast_seconds_per_kilometer,json=fastSecondsPerKilometer,proto3"`
@@ -3151,7 +3181,7 @@ type PaceTarget_builder struct {
 	// The fastest pace, in seconds per kilometer, e.g. 270 for 4:30/km.
 	FastSecondsPerKilometer int32
 	// The slowest pace, in seconds per kilometer. At least
-	// fast_seconds_per_kilometer.
+	// fast_seconds_per_kilometer, or 0 for no slowest pace.
 	SlowSecondsPerKilometer int32
 }
 
@@ -9588,13 +9618,14 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	"heart_rate\x18\x04 \x01(\v2\x19.plans.v1.HeartRateTargetH\x00R\theartRate\x12*\n" +
 	"\x04pace\x18\x05 \x01(\v2\x14.plans.v1.PaceTargetH\x00R\x04pace\x12\x14\n" +
 	"\x05notes\x18\x06 \x01(\tR\x05notesB\b\n" +
-	"\x06target\"\xb9\x01\n" +
+	"\x06target\"\xdc\x01\n" +
 	"\x0fHeartRateTarget\x12:\n" +
 	"\treference\x18\x01 \x01(\x0e2\x1c.plans.v1.HeartRateReferenceR\treference\x12\x17\n" +
 	"\alow_bpm\x18\x02 \x01(\x05R\x06lowBpm\x12\x19\n" +
 	"\bhigh_bpm\x18\x03 \x01(\x05R\ahighBpm\x12\x19\n" +
 	"\blow_zone\x18\x04 \x01(\x05R\alowZone\x12\x1b\n" +
-	"\thigh_zone\x18\x05 \x01(\x05R\bhighZone\"\x86\x01\n" +
+	"\thigh_zone\x18\x05 \x01(\x05R\bhighZone\x12!\n" +
+	"\fceiling_only\x18\x06 \x01(\bR\vceilingOnly\"\x86\x01\n" +
 	"\n" +
 	"PaceTarget\x12;\n" +
 	"\x1afast_seconds_per_kilometer\x18\x01 \x01(\x05R\x17fastSecondsPerKilometer\x12;\n" +

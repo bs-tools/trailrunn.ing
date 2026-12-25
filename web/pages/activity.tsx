@@ -184,8 +184,9 @@ const ActivityPage: React.FC = () => {
       ? targetBands(laps, "heartRate")
       : targetBands(laps, "pace").map((band) => ({
           endMeters: band.endMeters,
-          high: clampPaceTarget(band.high),
-          low: clampPaceTarget(band.low),
+          high:
+            band.high === undefined ? undefined : clampPaceTarget(band.high),
+          low: band.low === undefined ? undefined : clampPaceTarget(band.low),
           startMeters: band.startMeters,
         }));
   const [start] = track.positions;

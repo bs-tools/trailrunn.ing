@@ -65,7 +65,13 @@ export const formatTarget = (step: RunStep): string => {
       return formatHeartRate(step.target.value);
     }
     case "pace": {
-      return `${formatPace(step.target.value.fastSecondsPerKilometer).replace(" /km", "")}–${formatPace(step.target.value.slowSecondsPerKilometer)}`;
+      const { fastSecondsPerKilometer, slowSecondsPerKilometer } =
+        step.target.value;
+      // Without a slowest pace, the target is a ceiling only.
+      if (slowSecondsPerKilometer === 0) {
+        return `${formatPace(fastSecondsPerKilometer)} or slower`;
+      }
+      return `${formatPace(fastSecondsPerKilometer).replace(" /km", "")}–${formatPace(slowSecondsPerKilometer)}`;
     }
     default: {
       return "";

@@ -14,13 +14,14 @@ export interface ProfileMarker {
 
 /**
  * SecondaryBand is a range of the second series over a stretch of the
- * profile, e.g. the planned heart rate of an interval.
+ * profile, e.g. the planned heart rate of an interval. An undefined side is
+ * open, e.g. a heart rate ceiling's low, and reaches the edge of the plot.
  */
 export interface SecondaryBand {
   startMeters: number;
   endMeters: number;
-  low: number;
-  high: number;
+  low: number | undefined;
+  high: number | undefined;
 }
 
 // ProfileRange is a stretch of the profile, e.g. a section of a story.
@@ -629,8 +630,8 @@ const ElevationProfile: React.FC<ElevationProfileProps> = ({
             secondaryBands.map((band) => {
               const x1 = xFor(Math.max(band.startMeters, minDistance));
               const x2 = xFor(Math.min(band.endMeters, maxDistance));
-              const y1 = secondaryY(band.low);
-              const y2 = secondaryY(band.high);
+              const y1 = secondaryY(band.low ?? secondaryLow);
+              const y2 = secondaryY(band.high ?? secondaryLow + secondarySpan);
               return (
                 <rect
                   key={`target-${band.startMeters}-${band.endMeters}`}

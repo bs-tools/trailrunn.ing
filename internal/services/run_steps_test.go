@@ -10,6 +10,7 @@ import (
 	garminv1 "github.com/bs-tools/trailrunn.ing/internal/gen/garmin/v1"
 	lactatev1 "github.com/bs-tools/trailrunn.ing/internal/gen/lactate/v1"
 	plansv1 "github.com/bs-tools/trailrunn.ing/internal/gen/plans/v1"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestStructuredRun(t *testing.T) {
@@ -65,6 +66,17 @@ func TestStructuredRun(t *testing.T) {
 		"time and distance":   plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, DurationSeconds: 60, DistanceMeters: 400}.Build(),
 		"inverted heart rate": plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{LowBpm: 160, HighBpm: 150}.Build()}.Build(),
 		"inverted pace":       plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, Pace: plansv1.PaceTarget_builder{FastSecondsPerKilometer: 400, SlowSecondsPerKilometer: 300}.Build()}.Build(),
+		"no fastest pace":     plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, Pace: plansv1.PaceTarget_builder{SlowSecondsPerKilometer: 300}.Build()}.Build(),
+		"ceiling with a bottom": plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{
+			LowBpm: 120, HighBpm: 150, CeilingOnly: true,
+		}.Build()}.Build(),
+		"ceiling with a low zone": plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{
+			LowZone: 1, HighZone: 2, CeilingOnly: true,
+		}.Build()}.Build(),
+		"ceiling of nothing": plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{CeilingOnly: true}.Build()}.Build(),
+		"ceiling too far above a threshold": plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{
+			Reference: plansv1.HeartRateReference_HEART_RATE_REFERENCE_AEROBIC_THRESHOLD, HighBpm: 90, CeilingOnly: true,
+		}.Build()}.Build(),
 	} {
 		_, err := e.plans.CreateWorkouts(ctx, plansv1.CreateWorkoutsRequest_builder{
 			PlanId: plan.GetPlan().GetId(),
@@ -75,6 +87,36 @@ func TestStructuredRun(t *testing.T) {
 		}.Build())
 		if connect.CodeOf(err) != connect.CodeInvalidArgument {
 			t.Errorf("%s: got %v, want InvalidArgument", name, err)
+		}
+	}
+
+	// A step can have a ceiling alone: a heart rate in beats per minute, from
+	// a threshold, or up to the top of a zone, or a fastest pace.
+	ceilings := []*plansv1.RunStep{
+		plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{HighBpm: 145, CeilingOnly: true}.Build()}.Build(),
+		plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{
+			Reference: plansv1.HeartRateReference_HEART_RATE_REFERENCE_AEROBIC_THRESHOLD, HighBpm: -5, CeilingOnly: true,
+		}.Build()}.Build(),
+		plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{HighZone: 2, CeilingOnly: true}.Build()}.Build(),
+		plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, Pace: plansv1.PaceTarget_builder{FastSecondsPerKilometer: 330}.Build()}.Build(),
+	}
+	easyRun, err := e.plans.CreateWorkouts(ctx, plansv1.CreateWorkoutsRequest_builder{
+		PlanId: plan.GetPlan().GetId(),
+		Workouts: []*plansv1.Workout{plansv1.Workout_builder{Date: day(20), Title: "Easy", Run: plansv1.RunWorkout_builder{
+			Intensity: plansv1.RunIntensity_RUN_INTENSITY_BASE,
+			Blocks:    []*plansv1.RunBlock{plansv1.RunBlock_builder{Steps: ceilings}.Build()},
+		}.Build()}.Build()},
+	}.Build())
+	if err != nil {
+		t.Fatalf("CreateWorkouts with ceilings: %v", err)
+	}
+	gotCeilings := easyRun.GetWorkouts()[0].GetRun().GetBlocks()[0].GetSteps()
+	if len(gotCeilings) != len(ceilings) {
+		t.Fatalf("got %d steps, want %d", len(gotCeilings), len(ceilings))
+	}
+	for i, want := range ceilings {
+		if !proto.Equal(gotCeilings[i], want) {
+			t.Errorf("got step %v, want %v", gotCeilings[i], want)
 		}
 	}
 

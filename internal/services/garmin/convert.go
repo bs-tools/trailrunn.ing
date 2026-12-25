@@ -427,9 +427,12 @@ func runStep(st plans.RunStep, order int, t thresholds) garmin.WorkoutStep {
 		setHeartRate(&step, st.HeartRate, t)
 	case st.Pace != nil:
 		// Garmin takes paces as speeds in meters per second; the slow pace is
-		// the low speed.
+		// the low speed. A ceiling only has no low speed, which leaves the
+		// watch an upper alert alone.
 		step.TargetType = "PACE"
-		step.TargetValueLow = math.Round(1000/float64(st.Pace.SlowSecondsPerKilometer)*1000) / 1000
+		if st.Pace.SlowSecondsPerKilometer > 0 {
+			step.TargetValueLow = math.Round(1000/float64(st.Pace.SlowSecondsPerKilometer)*1000) / 1000
+		}
 		step.TargetValueHigh = math.Round(1000/float64(st.Pace.FastSecondsPerKilometer)*1000) / 1000
 	}
 	return step
@@ -444,7 +447,10 @@ func setHeartRate(step *garmin.WorkoutStep, target *plans.HeartRateTarget, t thr
 		step.Description = truncate(strings.TrimPrefix(step.Description+". "+note, ". "), 512)
 	}
 	zones := ""
-	if target.LowZone > 0 {
+	switch {
+	case target.CeilingOnly && target.HighZone > 0:
+		zones = fmt.Sprintf("Up to the top of zone %d", target.HighZone)
+	case target.LowZone > 0:
 		zones = fmt.Sprintf("Zone %d", target.LowZone)
 		if target.HighZone > target.LowZone {
 			zones = fmt.Sprintf("Zones %d to %d", target.LowZone, target.HighZone)
@@ -453,8 +459,13 @@ func setHeartRate(step *garmin.WorkoutStep, target *plans.HeartRateTarget, t thr
 	low, high, ok := target.Resolve(t.aerobic, t.anaerobic, t.max)
 	switch {
 	case ok:
+		// A ceiling only has no low heart rate, which leaves the watch an
+		// upper alert alone.
 		step.TargetType, step.TargetValueLow, step.TargetValueHigh = "HEART_RATE", float64(low), float64(high)
-		if zones != "" {
+		switch {
+		case zones != "" && target.CeilingOnly:
+			describe(fmt.Sprintf("%s, %d bpm", zones, high))
+		case zones != "":
 			describe(fmt.Sprintf("%s: %d to %d bpm", zones, low, high))
 		}
 	case zones != "":
@@ -467,6 +478,10 @@ func setHeartRate(step *garmin.WorkoutStep, target *plans.HeartRateTarget, t thr
 		missing := "aerobic"
 		if target.Reference == plans.HeartRateAnaerobicThreshold {
 			missing = "anaerobic"
+		}
+		if target.CeilingOnly {
+			describe(fmt.Sprintf("Heart rate up to %+d bpm from your %s threshold; do a lactate test to set it", target.HighBPM, missing))
+			break
 		}
 		describe(fmt.Sprintf("Heart rate %+d to %+d bpm from your %s threshold; do a lactate test to set it", target.LowBPM, target.HighBPM, missing))
 	}

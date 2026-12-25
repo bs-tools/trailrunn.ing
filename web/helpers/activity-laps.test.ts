@@ -32,6 +32,19 @@ const heartRateLap = (bpm: number): ActivityLap =>
     targetLowHeartRateBpm: 140,
   });
 
+// PaceCeilingLap is a lap at a pace, planned no faster than 5:00/km.
+const paceCeilingLap = (secondsPerKm: number): ActivityLap =>
+  lap({
+    averageSpeedMps: 1000 / secondsPerKm,
+    plannedStep: {
+      target: { case: "pace", value: { fastSecondsPerKilometer: 300 } },
+    },
+  });
+
+// HeartRateCeilingLap is a lap at a heart rate, planned up to 145 bpm.
+const heartRateCeilingLap = (bpm: number): ActivityLap =>
+  lap({ averageHeartrateBpm: bpm, targetHighHeartRateBpm: 145 });
+
 describe("stretchRanges", () => {
   it("ends each stretch where the next starts", () => {
     const ranges = stretchRanges(
@@ -76,6 +89,22 @@ describe("targetBands", () => {
       { endMeters: 2000, high: 150, low: 140, startMeters: 1000 },
     ]);
   });
+
+  it("leaves the open side of a ceiling undefined", () => {
+    const ceiling = lap({
+      distanceMeters: 1000,
+      plannedStep: {
+        target: { case: "pace", value: { fastSecondsPerKilometer: 300 } },
+      },
+      targetHighHeartRateBpm: 145,
+    });
+    assert.deepEqual(targetBands([ceiling], "pace"), [
+      { endMeters: 1000, high: undefined, low: 300, startMeters: 0 },
+    ]);
+    assert.deepEqual(targetBands([ceiling], "heartRate"), [
+      { endMeters: 1000, high: 145, low: undefined, startMeters: 0 },
+    ]);
+  });
 });
 
 describe("lapTargetResult", () => {
@@ -89,6 +118,13 @@ describe("lapTargetResult", () => {
     assert.equal(lapTargetResult(heartRateLap(155)), "over");
     assert.equal(lapTargetResult(heartRateLap(145)), "on");
     assert.equal(lapTargetResult(heartRateLap(135)), "under");
+  });
+
+  it("judges a ceiling only above it", () => {
+    assert.equal(lapTargetResult(paceCeilingLap(290)), "over");
+    assert.equal(lapTargetResult(paceCeilingLap(900)), "on");
+    assert.equal(lapTargetResult(heartRateCeilingLap(150)), "over");
+    assert.equal(lapTargetResult(heartRateCeilingLap(100)), "on");
   });
 
   it("doesn't judge without a target or an average", () => {

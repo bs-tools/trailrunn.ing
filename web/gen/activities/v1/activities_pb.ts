@@ -723,7 +723,7 @@ export type ActivityLap = Message<"activities.v1.ActivityLap"> & {
    * The planned step's heart rate target in beats per minute, resolved
    * from the thresholds and zones it's relative to, by the user's current
    * lactate profile. 0 if the step has no heart rate target, or it needs a
-   * threshold the user doesn't have.
+   * threshold the user doesn't have, or the target is a ceiling only.
    *
    * @generated from field: int32 target_low_heart_rate_bpm = 15;
    */
