@@ -70,7 +70,8 @@ type WorkoutStep struct {
 	DurationType  string  `json:"durationType,omitempty"`
 	DurationValue float64 `json:"durationValue,omitempty"`
 	// "OPEN", "HEART_RATE" in beats per minute, or "PACE" in meters per
-	// second, between TargetValueLow and TargetValueHigh.
+	// second, between TargetValueLow and TargetValueHigh. Without
+	// TargetValueLow, the watch alerts above TargetValueHigh alone.
 	TargetType      string  `json:"targetType,omitempty"`
 	TargetValueLow  float64 `json:"targetValueLow,omitempty"`
 	TargetValueHigh float64 `json:"targetValueHigh,omitempty"`

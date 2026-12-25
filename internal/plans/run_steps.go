@@ -47,31 +47,43 @@ type RunStep struct {
 
 // HeartRateTarget is a heart rate range: in beats per minute, relative to
 // a threshold, or from the bottom of LowZone to the top of HighZone, zones
-// of Uphill Athlete's system, see HeartRateZones. It's stored as JSON, so
-// its field names mustn't change.
+// of Uphill Athlete's system, see HeartRateZones. A ceiling only has no
+// bottom: LowBPM and LowZone are unset. It's stored as JSON, so its field
+// names mustn't change.
 type HeartRateTarget struct {
 	Reference HeartRateReference `json:"reference,omitempty"`
 	LowBPM    int32              `json:"low_bpm,omitempty"`
 	HighBPM   int32              `json:"high_bpm,omitempty"`
-	// From 1 to 4, and 0 if the range isn't of zones.
+	// From 1 to 4, and 0 if the range isn't of zones, or is a ceiling only.
 	LowZone  int32 `json:"low_zone,omitempty"`
 	HighZone int32 `json:"high_zone,omitempty"`
+	// Set for a ceiling only, which a relative range's 0 LowBPM can't
+	// tell: 0 is at the threshold.
+	CeilingOnly bool `json:"ceiling_only,omitempty"`
 }
 
-// PaceTarget is a pace range, in seconds per kilometer.
+// PaceTarget is a pace range, in seconds per kilometer. A ceiling only has
+// no slowest pace: SlowSecondsPerKilometer is 0.
 type PaceTarget struct {
 	FastSecondsPerKilometer int32 `json:"fast_seconds_per_kilometer"`
 	SlowSecondsPerKilometer int32 `json:"slow_seconds_per_kilometer"`
 }
 
 // Resolve returns a heart rate target's range in beats per minute, given
-// the user's thresholds and maximum heart rate, 0 if unknown. It reports false if it's relative to
-// an unknown threshold, or of zones that need one.
+// the user's thresholds and maximum heart rate, 0 if unknown, with low 0
+// for a ceiling only. It reports false if it's relative to an unknown
+// threshold, or of zones that need one.
 func (t *HeartRateTarget) Resolve(aerobicBPM, anaerobicBPM, maxBPM int32) (low, high int32, ok bool) {
-	if t.LowZone > 0 {
+	if t.LowZone > 0 || t.HighZone > 0 {
 		zones, ok := UphillAthleteZones(aerobicBPM, anaerobicBPM, maxBPM)
 		if !ok {
 			return 0, 0, false
+		}
+		if t.CeilingOnly {
+			// Only the top of the zone matters, which zone 4's needs the
+			// anaerobic threshold like its bottom does.
+			_, high, ok := zones.Range(t.HighZone, t.HighZone)
+			return 0, high, ok
 		}
 		return zones.Range(t.LowZone, t.HighZone)
 	}
@@ -85,6 +97,9 @@ func (t *HeartRateTarget) Resolve(aerobicBPM, anaerobicBPM, maxBPM int32) (low, 
 	}
 	if t.Reference != HeartRateBPM && base == 0 {
 		return 0, 0, false
+	}
+	if t.CeilingOnly {
+		return 0, base + t.HighBPM, true
 	}
 	return base + t.LowBPM, base + t.HighBPM, true
 }

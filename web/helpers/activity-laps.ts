@@ -33,9 +33,13 @@ export const stretchRanges = (
 export interface TargetBand {
   startMeters: number;
   endMeters: number;
-  // The range, in the series' units: bpm, or seconds per kilometer.
-  low: number;
-  high: number;
+  /**
+   * The range, in the series' units: bpm, or seconds per kilometer.
+   * Undefined for an open side: a heart rate ceiling has no low, and a pace
+   * ceiling no slowest pace.
+   */
+  low: number | undefined;
+  high: number | undefined;
 }
 
 /**
@@ -58,14 +62,18 @@ export const targetBands = (
       bands.push({
         endMeters: range.endMeters,
         high: lap.targetHighHeartRateBpm,
-        low: lap.targetLowHeartRateBpm,
+        low:
+          lap.targetLowHeartRateBpm > 0 ? lap.targetLowHeartRateBpm : undefined,
         startMeters: range.startMeters,
       });
     }
     if (series === "pace" && target?.case === "pace") {
       bands.push({
         endMeters: range.endMeters,
-        high: target.value.slowSecondsPerKilometer,
+        high:
+          target.value.slowSecondsPerKilometer > 0
+            ? target.value.slowSecondsPerKilometer
+            : undefined,
         low: target.value.fastSecondsPerKilometer,
         startMeters: range.startMeters,
       });
@@ -92,7 +100,9 @@ export const lapTargetResult = (lap: ActivityLap): TargetResult | undefined => {
     if (pace < target.value.fastSecondsPerKilometer) {
       return "over";
     }
-    return pace > target.value.slowSecondsPerKilometer ? "under" : "on";
+    // A pace ceiling has no slowest pace to be under.
+    const slowest = target.value.slowSecondsPerKilometer;
+    return slowest > 0 && pace > slowest ? "under" : "on";
   }
   if (lap.targetHighHeartRateBpm > 0 && lap.averageHeartrateBpm > 0) {
     if (lap.averageHeartrateBpm > lap.targetHighHeartRateBpm) {

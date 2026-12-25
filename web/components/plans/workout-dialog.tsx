@@ -523,10 +523,11 @@ const WorkoutDialog: React.FC<WorkoutDialogProps> = ({
               onChange={setHeartRate}
             />
             <p className="text-xs text-gray-500">
-              Your Garmin watch alerts outside the range. Zones are from your
-              aerobic and anaerobic thresholds: zone 1 is 80–90% of your aerobic
-              threshold&apos;s heart rate, zone 2 up to it, zone 3 up to your
-              anaerobic threshold, and zone 4 above.
+              Your Garmin watch alerts outside the range, or with no floor only
+              above it, so walking steep climbs doesn&apos;t set it off. Zones
+              are from your aerobic and anaerobic thresholds: zone 1 is 80–90%
+              of your aerobic threshold&apos;s heart rate, zone 2 up to it, zone
+              3 up to your anaerobic threshold, and zone 4 above.
             </p>
           </div>
         )}
