@@ -30,12 +30,11 @@ func HeartRateToProto(t *plans.HeartRateTarget) *plansv1.HeartRateTarget {
 		return nil
 	}
 	return plansv1.HeartRateTarget_builder{
-		Reference:   referenceToProto(t.Reference),
-		LowBpm:      t.LowBPM,
-		HighBpm:     t.HighBPM,
-		LowZone:     t.LowZone,
-		HighZone:    t.HighZone,
-		CeilingOnly: t.CeilingOnly,
+		Reference: referenceToProto(t.Reference),
+		LowBpm:    t.LowBPM,
+		HighBpm:   t.HighBPM,
+		LowZone:   t.LowZone,
+		HighZone:  t.HighZone,
 	}.Build()
 }
 

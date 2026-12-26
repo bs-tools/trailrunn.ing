@@ -111,32 +111,14 @@ func heartRateFromProto(hr *plansv1.HeartRateTarget) (*plans.HeartRateTarget, er
 		return nil, fmt.Errorf("heart_rate.reference is unknown")
 	}
 	low, high := hr.GetLowBpm(), hr.GetHighBpm()
-	ceiling := hr.GetCeilingOnly()
 	if lowZone, highZone := hr.GetLowZone(), hr.GetHighZone(); lowZone != 0 || highZone != 0 {
 		if reference != plans.HeartRateBPM || low != 0 || high != 0 {
 			return nil, fmt.Errorf("heart_rate is a range of zones or of beats per minute: set low_zone and high_zone, or low_bpm and high_bpm, not both")
 		}
-		if ceiling {
-			if lowZone != 0 || highZone < 1 || highZone > plans.MaxHeartRateZone {
-				return nil, fmt.Errorf("heart_rate up to the top of a zone is high_zone alone, from 1 to %d, with ceiling_only: leave low_zone unset", plans.MaxHeartRateZone)
-			}
-			return &plans.HeartRateTarget{HighZone: highZone, CeilingOnly: true}, nil
-		}
 		if lowZone < 1 || highZone > plans.MaxHeartRateZone || highZone < lowZone {
-			return nil, fmt.Errorf("heart_rate zones must be from 1 to %d, low_zone first; for one zone, set both to it; for a ceiling only, set high_zone and ceiling_only", plans.MaxHeartRateZone)
+			return nil, fmt.Errorf("heart_rate zones must be from 1 to %d, low_zone first; for one zone, set both to it", plans.MaxHeartRateZone)
 		}
 		return &plans.HeartRateTarget{LowZone: lowZone, HighZone: highZone}, nil
-	}
-	if ceiling {
-		if low != 0 {
-			return nil, fmt.Errorf("heart_rate with ceiling_only has no bottom: leave low_bpm unset")
-		}
-		// A bottom the checks below pass for any valid ceiling, so they check
-		// the ceiling alone.
-		low = min(high, minHeartRateBPM)
-		if reference != plans.HeartRateBPM {
-			low = min(high, 0)
-		}
 	}
 	if high < low {
 		return nil, fmt.Errorf("heart_rate.high_bpm must be at least low_bpm")
@@ -146,9 +128,6 @@ func heartRateFromProto(hr *plansv1.HeartRateTarget) (*plans.HeartRateTarget, er
 	}
 	if reference != plans.HeartRateBPM && (low < -maxThresholdOffsetBPM || high > maxThresholdOffsetBPM) {
 		return nil, fmt.Errorf("heart_rate relative to a threshold must be within %d bpm of it", maxThresholdOffsetBPM)
-	}
-	if ceiling {
-		return &plans.HeartRateTarget{Reference: reference, HighBPM: high, CeilingOnly: true}, nil
 	}
 	return &plans.HeartRateTarget{Reference: reference, LowBPM: low, HighBPM: high}, nil
 }

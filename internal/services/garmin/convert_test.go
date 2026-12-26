@@ -258,12 +258,6 @@ func TestPlainRunHeartRate(t *testing.T) {
 		// open, and says what's missing.
 		{name: "zone 3 without an anaerobic threshold", workout: plans.Workout{Type: plans.WorkoutTypeIntensity, RunHeartRate: &plans.HeartRateTarget{LowZone: 2, HighZone: 3}}, thresholds: thresholds{aerobic: 149}, wantNote: "Zones 2 to 3; do a lactate test that finds your anaerobic threshold"},
 		{name: "zones without thresholds", workout: plans.Workout{Type: plans.WorkoutTypeBase, RunHeartRate: &plans.HeartRateTarget{LowZone: 1, HighZone: 2}}, wantNote: "Zones 1 to 2; do a lactate test that finds your aerobic threshold"},
-		// A ceiling only has no low heart rate, for an upper alert alone.
-		{name: "up to a zone", workout: plans.Workout{Type: plans.WorkoutTypeBase, RunHeartRate: &plans.HeartRateTarget{HighZone: 2, CeilingOnly: true}}, thresholds: both, wantHigh: 149, wantNote: "Up to the top of zone 2, 149 bpm"},
-		{name: "up to zone 4 without an anaerobic threshold", workout: plans.Workout{Type: plans.WorkoutTypeBase, RunHeartRate: &plans.HeartRateTarget{HighZone: 4, CeilingOnly: true}}, thresholds: thresholds{aerobic: 149}, wantNote: "Up to the top of zone 4; do a lactate test that finds your anaerobic threshold"},
-		{name: "up to a threshold", workout: plans.Workout{Type: plans.WorkoutTypeBase, RunHeartRate: &plans.HeartRateTarget{Reference: plans.HeartRateAerobicThreshold, HighBPM: -5, CeilingOnly: true}}, thresholds: both, wantHigh: 144},
-		{name: "up to an unknown threshold", workout: plans.Workout{Type: plans.WorkoutTypeBase, RunHeartRate: &plans.HeartRateTarget{Reference: plans.HeartRateAerobicThreshold, CeilingOnly: true}}, wantNote: "Heart rate up to +0 bpm from your aerobic threshold"},
-		{name: "up to a heart rate", workout: plans.Workout{Type: plans.WorkoutTypeBase, RunHeartRate: &plans.HeartRateTarget{HighBPM: 140, CeilingOnly: true}}, wantHigh: 140},
 	} {
 		gw, ok := trainingWorkout(&tc.workout, tc.thresholds, "")
 		if !ok || len(gw.Segments[0].Steps) != 1 {

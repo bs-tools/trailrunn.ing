@@ -35,8 +35,7 @@ export interface TargetBand {
   endMeters: number;
   /**
    * The range, in the series' units: bpm, or seconds per kilometer.
-   * Undefined for an open side: a heart rate ceiling has no low, and a pace
-   * ceiling no slowest pace.
+   * Undefined for an open side: a pace ceiling has no slowest pace.
    */
   low: number | undefined;
   high: number | undefined;
@@ -62,8 +61,7 @@ export const targetBands = (
       bands.push({
         endMeters: range.endMeters,
         high: lap.targetHighHeartRateBpm,
-        low:
-          lap.targetLowHeartRateBpm > 0 ? lap.targetLowHeartRateBpm : undefined,
+        low: lap.targetLowHeartRateBpm,
         startMeters: range.startMeters,
       });
     }

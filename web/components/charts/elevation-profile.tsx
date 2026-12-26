@@ -15,7 +15,7 @@ export interface ProfileMarker {
 /**
  * SecondaryBand is a range of the second series over a stretch of the
  * profile, e.g. the planned heart rate of an interval. An undefined side is
- * open, e.g. a heart rate ceiling's low, and reaches the edge of the plot.
+ * open, e.g. a pace ceiling's slowest pace, and reaches the edge of the plot.
  */
 export interface SecondaryBand {
   startMeters: number;
