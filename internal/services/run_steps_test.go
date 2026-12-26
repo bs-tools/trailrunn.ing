@@ -67,16 +67,6 @@ func TestStructuredRun(t *testing.T) {
 		"inverted heart rate": plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{LowBpm: 160, HighBpm: 150}.Build()}.Build(),
 		"inverted pace":       plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, Pace: plansv1.PaceTarget_builder{FastSecondsPerKilometer: 400, SlowSecondsPerKilometer: 300}.Build()}.Build(),
 		"no fastest pace":     plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, Pace: plansv1.PaceTarget_builder{SlowSecondsPerKilometer: 300}.Build()}.Build(),
-		"ceiling with a bottom": plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{
-			LowBpm: 120, HighBpm: 150, CeilingOnly: true,
-		}.Build()}.Build(),
-		"ceiling with a low zone": plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{
-			LowZone: 1, HighZone: 2, CeilingOnly: true,
-		}.Build()}.Build(),
-		"ceiling of nothing": plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{CeilingOnly: true}.Build()}.Build(),
-		"ceiling too far above a threshold": plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{
-			Reference: plansv1.HeartRateReference_HEART_RATE_REFERENCE_AEROBIC_THRESHOLD, HighBpm: 90, CeilingOnly: true,
-		}.Build()}.Build(),
 	} {
 		_, err := e.plans.CreateWorkouts(ctx, plansv1.CreateWorkoutsRequest_builder{
 			PlanId: plan.GetPlan().GetId(),
@@ -90,14 +80,8 @@ func TestStructuredRun(t *testing.T) {
 		}
 	}
 
-	// A step can have a ceiling alone: a heart rate in beats per minute, from
-	// a threshold, or up to the top of a zone, or a fastest pace.
+	// A pace step can have a fastest pace alone.
 	ceilings := []*plansv1.RunStep{
-		plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{HighBpm: 145, CeilingOnly: true}.Build()}.Build(),
-		plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{
-			Reference: plansv1.HeartRateReference_HEART_RATE_REFERENCE_AEROBIC_THRESHOLD, HighBpm: -5, CeilingOnly: true,
-		}.Build()}.Build(),
-		plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, HeartRate: plansv1.HeartRateTarget_builder{HighZone: 2, CeilingOnly: true}.Build()}.Build(),
 		plansv1.RunStep_builder{Kind: plansv1.RunStepKind_RUN_STEP_KIND_RUN, Pace: plansv1.PaceTarget_builder{FastSecondsPerKilometer: 330}.Build()}.Build(),
 	}
 	easyRun, err := e.plans.CreateWorkouts(ctx, plansv1.CreateWorkoutsRequest_builder{

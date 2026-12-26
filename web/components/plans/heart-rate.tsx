@@ -13,9 +13,7 @@ const ZONES = [1, 2, 3, 4];
 /**
  * HeartRateChoice is what a heart rate editor holds: the default, a range
  * of zones, an exact range as typed, or a range relative to a threshold,
- * which agents set and the editor keeps as it is. A lowZone of 0, or an
- * empty lowBpm, is a ceiling only, which the watch alerts above but not
- * below.
+ * which agents set and the editor keeps as it is.
  */
 export type HeartRateChoice =
   | { mode: "default" }
@@ -30,10 +28,10 @@ export const choiceOf = (
   if (target === undefined) {
     return { mode: "default" };
   }
-  if (target.lowZone > 0 || target.highZone > 0) {
+  if (target.lowZone > 0) {
     return {
       highZone: target.highZone,
-      lowZone: target.ceilingOnly ? 0 : target.lowZone,
+      lowZone: target.lowZone,
       mode: "zones",
     };
   }
@@ -42,7 +40,7 @@ export const choiceOf = (
   }
   return {
     highBpm: String(target.highBpm),
-    lowBpm: target.ceilingOnly ? "" : String(target.lowBpm),
+    lowBpm: String(target.lowBpm),
     mode: "exact",
   };
 };
@@ -62,14 +60,6 @@ export const targetOf = (
       return { target: choice.target };
     }
     case "zones": {
-      if (choice.lowZone === 0) {
-        return {
-          target: create(HeartRateTargetSchema, {
-            ceilingOnly: true,
-            highZone: choice.highZone,
-          }),
-        };
-      }
       return {
         target: create(HeartRateTargetSchema, {
           highZone: Math.max(choice.lowZone, choice.highZone),
@@ -78,12 +68,9 @@ export const targetOf = (
       };
     }
     default: {
-      // An empty lowest heart rate is a ceiling only.
-      const ceilingOnly = choice.lowBpm.trim() === "";
+      const low = Number(choice.lowBpm);
       const high = Number(choice.highBpm);
-      const low = ceilingOnly ? Math.min(high, 40) : Number(choice.lowBpm);
       if (
-        choice.highBpm.trim() === "" ||
         !Number.isInteger(low) ||
         !Number.isInteger(high) ||
         low < 40 ||
@@ -92,16 +79,11 @@ export const targetOf = (
       ) {
         return {
           error:
-            "The heart rate range is from 40 to 230 bpm, the lower heart rate first. Leave the lower one empty for a ceiling only.",
+            "The heart rate range is from 40 to 230 bpm, the lower heart rate first.",
         };
       }
       return {
-        target: create(
-          HeartRateTargetSchema,
-          ceilingOnly
-            ? { ceilingOnly, highBpm: high }
-            : { highBpm: high, lowBpm: low }
-        ),
+        target: create(HeartRateTargetSchema, { highBpm: high, lowBpm: low }),
       };
     }
   }
@@ -117,13 +99,9 @@ const offset = (bpm: number): string => {
 
 /**
  * FormatHeartRate formats a heart rate target, e.g. "Zones 1–2",
- * "125–140 bpm", "AeT −15 to AeT bpm", or for a ceiling only "Up to zone 2"
- * or "Up to 145 bpm".
+ * "125–140 bpm" or "AeT −15 to AeT bpm".
  */
 export const formatHeartRate = (target: HeartRateTarget): string => {
-  if (target.ceilingOnly && target.highZone > 0) {
-    return `Up to zone ${target.highZone}`;
-  }
   if (target.lowZone > 0) {
     return target.highZone > target.lowZone
       ? `Zones ${target.lowZone}–${target.highZone}`
@@ -134,11 +112,6 @@ export const formatHeartRate = (target: HeartRateTarget): string => {
     name = "AeT";
   } else if (target.reference === HeartRateReference.ANAEROBIC_THRESHOLD) {
     name = "AnT";
-  }
-  if (target.ceilingOnly) {
-    return name === ""
-      ? `Up to ${target.highBpm} bpm`
-      : `Up to ${name}${offset(target.highBpm)} bpm`;
   }
   if (name === "") {
     return `${target.lowBpm}–${target.highBpm} bpm`;
@@ -214,7 +187,6 @@ export const HeartRateField: React.FC<HeartRateFieldProps> = ({
               });
             }}
           >
-            <option value={0}>No floor</option>
             {ZONES.map((zone) => (
               <option key={zone} value={zone}>
                 Zone {zone}
@@ -242,9 +214,9 @@ export const HeartRateField: React.FC<HeartRateFieldProps> = ({
         <>
           <input
             aria-label="Lowest heart rate (bpm)"
-            className={`${inputClass} w-24!`}
+            className={`${inputClass} w-20!`}
             inputMode="numeric"
-            placeholder="No floor"
+            placeholder="120"
             value={value.lowBpm}
             onChange={(event) => {
               onChange({ ...value, lowBpm: event.target.value });

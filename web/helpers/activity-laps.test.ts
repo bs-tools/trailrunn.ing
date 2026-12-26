@@ -41,10 +41,6 @@ const paceCeilingLap = (secondsPerKm: number): ActivityLap =>
     },
   });
 
-// HeartRateCeilingLap is a lap at a heart rate, planned up to 145 bpm.
-const heartRateCeilingLap = (bpm: number): ActivityLap =>
-  lap({ averageHeartrateBpm: bpm, targetHighHeartRateBpm: 145 });
-
 describe("stretchRanges", () => {
   it("ends each stretch where the next starts", () => {
     const ranges = stretchRanges(
@@ -90,19 +86,15 @@ describe("targetBands", () => {
     ]);
   });
 
-  it("leaves the open side of a ceiling undefined", () => {
+  it("leaves a pace ceiling's slowest pace undefined", () => {
     const ceiling = lap({
       distanceMeters: 1000,
       plannedStep: {
         target: { case: "pace", value: { fastSecondsPerKilometer: 300 } },
       },
-      targetHighHeartRateBpm: 145,
     });
     assert.deepEqual(targetBands([ceiling], "pace"), [
       { endMeters: 1000, high: undefined, low: 300, startMeters: 0 },
-    ]);
-    assert.deepEqual(targetBands([ceiling], "heartRate"), [
-      { endMeters: 1000, high: 145, low: undefined, startMeters: 0 },
     ]);
   });
 });
@@ -123,8 +115,6 @@ describe("lapTargetResult", () => {
   it("judges a ceiling only above it", () => {
     assert.equal(lapTargetResult(paceCeilingLap(290)), "over");
     assert.equal(lapTargetResult(paceCeilingLap(900)), "on");
-    assert.equal(lapTargetResult(heartRateCeilingLap(150)), "over");
-    assert.equal(lapTargetResult(heartRateCeilingLap(100)), "on");
   });
 
   it("doesn't judge without a target or an average", () => {
