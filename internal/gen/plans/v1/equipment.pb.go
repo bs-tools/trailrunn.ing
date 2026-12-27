@@ -50,12 +50,31 @@ const (
 	Equipment_EQUIPMENT_PULL_UP_BAR Equipment = 11
 	// Suspension straps, like a TRX, or gymnastic rings.
 	Equipment_EQUIPMENT_SUSPENSION_TRAINER Equipment = 12
-	Equipment_EQUIPMENT_FOAM_ROLLER        Equipment = 13
+	// A foam roller, or massage balls and sticks for rolling.
+	Equipment_EQUIPMENT_FOAM_ROLLER Equipment = 13
 	// Sliders or towels to slide on a smooth floor.
 	Equipment_EQUIPMENT_SLIDERS Equipment = 14
 	// A balance board or cushion.
 	Equipment_EQUIPMENT_BALANCE_BOARD Equipment = 15
-	Equipment_EQUIPMENT_JUMP_ROPE     Equipment = 16
+	// A jump rope.
+	Equipment_EQUIPMENT_JUMP_ROPE Equipment = 16
+	// Ankle or wrist weights strapped on, for loading hip and leg raises
+	// like side-lying hip abduction or straight leg raises. Adjustable ones
+	// take weight pouches out: say the range in the notes, and the load in
+	// the exercise's notes, as they don't come in the fixed weights of
+	// dumbbells.
+	Equipment_EQUIPMENT_ANKLE_WEIGHTS Equipment = 17
+	// A slant board: a wedge to stand on with the heels low or high, for
+	// calf and soleus stretches, heel-elevated squats, tibialis raises and
+	// Poliquin step-ups. A calf stretcher like a ProStretch counts too, for
+	// the stretches.
+	Equipment_EQUIPMENT_SLANT_BOARD Equipment = 18
+	// Yoga blocks, to support a stretch, raise the hands or feet, or stand
+	// on for calf raises and heel drops through the full range.
+	Equipment_EQUIPMENT_YOGA_BLOCKS Equipment = 19
+	// A stretching or yoga strap, for hamstring and quad stretches lying
+	// down.
+	Equipment_EQUIPMENT_STRAP Equipment = 20
 )
 
 // Enum value maps for Equipment.
@@ -78,6 +97,10 @@ var (
 		14: "EQUIPMENT_SLIDERS",
 		15: "EQUIPMENT_BALANCE_BOARD",
 		16: "EQUIPMENT_JUMP_ROPE",
+		17: "EQUIPMENT_ANKLE_WEIGHTS",
+		18: "EQUIPMENT_SLANT_BOARD",
+		19: "EQUIPMENT_YOGA_BLOCKS",
+		20: "EQUIPMENT_STRAP",
 	}
 	Equipment_value = map[string]int32{
 		"EQUIPMENT_UNSPECIFIED":        0,
@@ -97,6 +120,10 @@ var (
 		"EQUIPMENT_SLIDERS":            14,
 		"EQUIPMENT_BALANCE_BOARD":      15,
 		"EQUIPMENT_JUMP_ROPE":          16,
+		"EQUIPMENT_ANKLE_WEIGHTS":      17,
+		"EQUIPMENT_SLANT_BOARD":        18,
+		"EQUIPMENT_YOGA_BLOCKS":        19,
+		"EQUIPMENT_STRAP":              20,
 	}
 )
 
@@ -364,7 +391,7 @@ const file_plans_v1_equipment_proto_rawDesc = "" +
 	"\x0eOwnedEquipment\x121\n" +
 	"\tequipment\x18\x01 \x01(\x0e2\x13.plans.v1.EquipmentR\tequipment\x12*\n" +
 	"\aweights\x18\x02 \x03(\v2\x10.plans.v1.WeightR\aweights\x12\x14\n" +
-	"\x05notes\x18\x03 \x01(\tR\x05notes*\xc0\x03\n" +
+	"\x05notes\x18\x03 \x01(\tR\x05notes*\xa8\x04\n" +
 	"\tEquipment\x12\x19\n" +
 	"\x15EQUIPMENT_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13EQUIPMENT_DUMBBELLS\x10\x01\x12\x18\n" +
@@ -383,7 +410,11 @@ const file_plans_v1_equipment_proto_rawDesc = "" +
 	"\x15EQUIPMENT_FOAM_ROLLER\x10\r\x12\x15\n" +
 	"\x11EQUIPMENT_SLIDERS\x10\x0e\x12\x1b\n" +
 	"\x17EQUIPMENT_BALANCE_BOARD\x10\x0f\x12\x17\n" +
-	"\x13EQUIPMENT_JUMP_ROPE\x10\x10*\\\n" +
+	"\x13EQUIPMENT_JUMP_ROPE\x10\x10\x12\x1b\n" +
+	"\x17EQUIPMENT_ANKLE_WEIGHTS\x10\x11\x12\x19\n" +
+	"\x15EQUIPMENT_SLANT_BOARD\x10\x12\x12\x19\n" +
+	"\x15EQUIPMENT_YOGA_BLOCKS\x10\x13\x12\x13\n" +
+	"\x0fEQUIPMENT_STRAP\x10\x14*\\\n" +
 	"\n" +
 	"WeightUnit\x12\x1b\n" +
 	"\x17WEIGHT_UNIT_UNSPECIFIED\x10\x00\x12\x19\n" +

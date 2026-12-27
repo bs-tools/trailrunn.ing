@@ -159,6 +159,14 @@ export const EQUIPMENT_LABELS: {
     weighted: false,
   },
   { equipment: Equipment.JUMP_ROPE, label: "Jump rope", weighted: false },
+  {
+    equipment: Equipment.ANKLE_WEIGHTS,
+    label: "Ankle weights",
+    weighted: false,
+  },
+  { equipment: Equipment.SLANT_BOARD, label: "Slant board", weighted: false },
+  { equipment: Equipment.YOGA_BLOCKS, label: "Yoga blocks", weighted: false },
+  { equipment: Equipment.STRAP, label: "Stretching strap", weighted: false },
 ];
 
 // IsWeighted reports whether equipment comes in fixed weights.

@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file plans/v1/equipment.proto.
  */
 export const file_plans_v1_equipment: GenFile = /*@__PURE__*/
-  fileDesc("ChhwbGFucy92MS9lcXVpcG1lbnQucHJvdG8SCHBsYW5zLnYxIlYKBldlaWdodBINCgV2YWx1ZRgBIAEoARIiCgR1bml0GAIgASgOMhQucGxhbnMudjEuV2VpZ2h0VW5pdBIZCglraWxvZ3JhbXMYAyABKAFCBqqfGQIIASJqCg5Pd25lZEVxdWlwbWVudBImCgllcXVpcG1lbnQYASABKA4yEy5wbGFucy52MS5FcXVpcG1lbnQSIQoHd2VpZ2h0cxgCIAMoCzIQLnBsYW5zLnYxLldlaWdodBINCgVub3RlcxgDIAEoCSrAAwoJRXF1aXBtZW50EhkKFUVRVUlQTUVOVF9VTlNQRUNJRklFRBAAEhcKE0VRVUlQTUVOVF9EVU1CQkVMTFMQARIYChRFUVVJUE1FTlRfS0VUVExFQkVMTBACEhUKEUVRVUlQTUVOVF9CQVJCRUxMEAMSGAoURVFVSVBNRU5UX1NRVUFUX1JBQ0sQBBIbChdFUVVJUE1FTlRfTUVESUNJTkVfQkFMTBAFEhMKD0VRVUlQTUVOVF9CRU5DSBAGEhIKDkVRVUlQTUVOVF9TVEVQEAcSEQoNRVFVSVBNRU5UX01BVBAIEh0KGUVRVUlQTUVOVF9SRVNJU1RBTkNFX0JBTkQQCRIXChNFUVVJUE1FTlRfTUlOSV9CQU5EEAoSGQoVRVFVSVBNRU5UX1BVTExfVVBfQkFSEAsSIAocRVFVSVBNRU5UX1NVU1BFTlNJT05fVFJBSU5FUhAMEhkKFUVRVUlQTUVOVF9GT0FNX1JPTExFUhANEhUKEUVRVUlQTUVOVF9TTElERVJTEA4SGwoXRVFVSVBNRU5UX0JBTEFOQ0VfQk9BUkQQDxIXChNFUVVJUE1FTlRfSlVNUF9ST1BFEBAqXAoKV2VpZ2h0VW5pdBIbChdXRUlHSFRfVU5JVF9VTlNQRUNJRklFRBAAEhkKFVdFSUdIVF9VTklUX0tJTE9HUkFNUxABEhYKEldFSUdIVF9VTklUX1BPVU5EUxACQqABCgxjb20ucGxhbnMudjFCDkVxdWlwbWVudFByb3RvUAFaP2dpdGh1Yi5jb20vYnMtdG9vbHMvdHJhaWxydW5uLmluZy9pbnRlcm5hbC9nZW4vcGxhbnMvdjE7cGxhbnN2MaICA1BYWKoCCFBsYW5zLlYxygIIUGxhbnNcVjHiAhRQbGFuc1xWMVxHUEJNZXRhZGF0YeoCCVBsYW5zOjpWMWIGcHJvdG8z", [file_mcp_v1_options]);
+  fileDesc("ChhwbGFucy92MS9lcXVpcG1lbnQucHJvdG8SCHBsYW5zLnYxIlYKBldlaWdodBINCgV2YWx1ZRgBIAEoARIiCgR1bml0GAIgASgOMhQucGxhbnMudjEuV2VpZ2h0VW5pdBIZCglraWxvZ3JhbXMYAyABKAFCBqqfGQIIASJqCg5Pd25lZEVxdWlwbWVudBImCgllcXVpcG1lbnQYASABKA4yEy5wbGFucy52MS5FcXVpcG1lbnQSIQoHd2VpZ2h0cxgCIAMoCzIQLnBsYW5zLnYxLldlaWdodBINCgVub3RlcxgDIAEoCSqoBAoJRXF1aXBtZW50EhkKFUVRVUlQTUVOVF9VTlNQRUNJRklFRBAAEhcKE0VRVUlQTUVOVF9EVU1CQkVMTFMQARIYChRFUVVJUE1FTlRfS0VUVExFQkVMTBACEhUKEUVRVUlQTUVOVF9CQVJCRUxMEAMSGAoURVFVSVBNRU5UX1NRVUFUX1JBQ0sQBBIbChdFUVVJUE1FTlRfTUVESUNJTkVfQkFMTBAFEhMKD0VRVUlQTUVOVF9CRU5DSBAGEhIKDkVRVUlQTUVOVF9TVEVQEAcSEQoNRVFVSVBNRU5UX01BVBAIEh0KGUVRVUlQTUVOVF9SRVNJU1RBTkNFX0JBTkQQCRIXChNFUVVJUE1FTlRfTUlOSV9CQU5EEAoSGQoVRVFVSVBNRU5UX1BVTExfVVBfQkFSEAsSIAocRVFVSVBNRU5UX1NVU1BFTlNJT05fVFJBSU5FUhAMEhkKFUVRVUlQTUVOVF9GT0FNX1JPTExFUhANEhUKEUVRVUlQTUVOVF9TTElERVJTEA4SGwoXRVFVSVBNRU5UX0JBTEFOQ0VfQk9BUkQQDxIXChNFUVVJUE1FTlRfSlVNUF9ST1BFEBASGwoXRVFVSVBNRU5UX0FOS0xFX1dFSUdIVFMQERIZChVFUVVJUE1FTlRfU0xBTlRfQk9BUkQQEhIZChVFUVVJUE1FTlRfWU9HQV9CTE9DS1MQExITCg9FUVVJUE1FTlRfU1RSQVAQFCpcCgpXZWlnaHRVbml0EhsKF1dFSUdIVF9VTklUX1VOU1BFQ0lGSUVEEAASGQoVV0VJR0hUX1VOSVRfS0lMT0dSQU1TEAESFgoSV0VJR0hUX1VOSVRfUE9VTkRTEAJCoAEKDGNvbS5wbGFucy52MUIORXF1aXBtZW50UHJvdG9QAVo/Z2l0aHViLmNvbS9icy10b29scy90cmFpbHJ1bm4uaW5nL2ludGVybmFsL2dlbi9wbGFucy92MTtwbGFuc3YxogIDUFhYqgIIUGxhbnMuVjHKAghQbGFuc1xWMeICFFBsYW5zXFYxXEdQQk1ldGFkYXRh6gIJUGxhbnM6OlYxYgZwcm90bzM", [file_mcp_v1_options]);
 
 /**
  * A weight in the unit it's marked in, e.g. 25 pounds for a 25 lb
@@ -183,6 +183,8 @@ export enum Equipment {
   SUSPENSION_TRAINER = 12,
 
   /**
+   * A foam roller, or massage balls and sticks for rolling.
+   *
    * @generated from enum value: EQUIPMENT_FOAM_ROLLER = 13;
    */
   FOAM_ROLLER = 13,
@@ -202,9 +204,48 @@ export enum Equipment {
   BALANCE_BOARD = 15,
 
   /**
+   * A jump rope.
+   *
    * @generated from enum value: EQUIPMENT_JUMP_ROPE = 16;
    */
   JUMP_ROPE = 16,
+
+  /**
+   * Ankle or wrist weights strapped on, for loading hip and leg raises
+   * like side-lying hip abduction or straight leg raises. Adjustable ones
+   * take weight pouches out: say the range in the notes, and the load in
+   * the exercise's notes, as they don't come in the fixed weights of
+   * dumbbells.
+   *
+   * @generated from enum value: EQUIPMENT_ANKLE_WEIGHTS = 17;
+   */
+  ANKLE_WEIGHTS = 17,
+
+  /**
+   * A slant board: a wedge to stand on with the heels low or high, for
+   * calf and soleus stretches, heel-elevated squats, tibialis raises and
+   * Poliquin step-ups. A calf stretcher like a ProStretch counts too, for
+   * the stretches.
+   *
+   * @generated from enum value: EQUIPMENT_SLANT_BOARD = 18;
+   */
+  SLANT_BOARD = 18,
+
+  /**
+   * Yoga blocks, to support a stretch, raise the hands or feet, or stand
+   * on for calf raises and heel drops through the full range.
+   *
+   * @generated from enum value: EQUIPMENT_YOGA_BLOCKS = 19;
+   */
+  YOGA_BLOCKS = 19,
+
+  /**
+   * A stretching or yoga strap, for hamstring and quad stretches lying
+   * down.
+   *
+   * @generated from enum value: EQUIPMENT_STRAP = 20;
+   */
+  STRAP = 20,
 }
 
 /**

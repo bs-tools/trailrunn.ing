@@ -96,6 +96,10 @@ const (
 	EquipmentSliders           Equipment = "sliders"
 	EquipmentBalanceBoard      Equipment = "balance_board"
 	EquipmentJumpRope          Equipment = "jump_rope"
+	EquipmentAnkleWeights      Equipment = "ankle_weights"
+	EquipmentSlantBoard        Equipment = "slant_board"
+	EquipmentYogaBlocks        Equipment = "yoga_blocks"
+	EquipmentStrap             Equipment = "strap"
 )
 
 func (e *Equipment) Scan(src interface{}) error {
@@ -150,7 +154,11 @@ func (e Equipment) Valid() bool {
 		EquipmentFoamRoller,
 		EquipmentSliders,
 		EquipmentBalanceBoard,
-		EquipmentJumpRope:
+		EquipmentJumpRope,
+		EquipmentAnkleWeights,
+		EquipmentSlantBoard,
+		EquipmentYogaBlocks,
+		EquipmentStrap:
 		return true
 	}
 	return false

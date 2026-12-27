@@ -45,6 +45,10 @@ var equipmentNames = map[Equipment]string{
 	"sliders":            "sliders",
 	"balance_board":      "a balance board",
 	"jump_rope":          "a jump rope",
+	"ankle_weights":      "ankle weights",
+	"slant_board":        "a slant board",
+	"yoga_blocks":        "yoga blocks",
+	"strap":              "a stretching strap",
 }
 
 // weightedName names weighted equipment of a weight, as in "planned with
