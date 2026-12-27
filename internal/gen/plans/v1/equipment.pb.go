@@ -30,7 +30,10 @@ const (
 	Equipment_EQUIPMENT_DUMBBELLS Equipment = 1
 	// A kettlebell. Weights are of the kettlebell.
 	Equipment_EQUIPMENT_KETTLEBELL Equipment = 2
-	// A barbell with plates.
+	// A barbell with plates, or an adjustable barbell. Weights are the loads
+	// it can be set to, bar included, e.g. 20 to 120 lb in 10 lb steps for an
+	// adjustable one; leave them out for a bar with plates, which loads to
+	// any weight.
 	Equipment_EQUIPMENT_BARBELL Equipment = 3
 	// A squat rack or stand to hold a barbell.
 	Equipment_EQUIPMENT_SQUAT_RACK Equipment = 4
@@ -287,7 +290,7 @@ func (b0 Weight_builder) Build() *Weight {
 }
 
 // Equipment the user has at home, with the weights of dumbbells,
-// kettlebells and medicine balls.
+// kettlebells, medicine balls and barbells.
 type OwnedEquipment struct {
 	state                protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Equipment Equipment              `protobuf:"varint,1,opt,name=equipment,proto3,enum=plans.v1.Equipment"`
@@ -363,7 +366,7 @@ type OwnedEquipment_builder struct {
 	// The kind of equipment. Required, and listed at most once.
 	Equipment Equipment
 	// The weights the user has, e.g. 10 kg and 25 lb dumbbells. Only for
-	// dumbbells, kettlebells and medicine balls. At most 30.
+	// dumbbells, kettlebells, medicine balls and barbells. At most 30.
 	Weights []*Weight
 	// Notes, e.g. "Light and medium bands". Empty if none.
 	Notes string

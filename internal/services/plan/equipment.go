@@ -233,7 +233,7 @@ func ownedEquipmentFromProto(list []*plansv1.OwnedEquipment) ([]plans.OwnedEquip
 		seen[kind] = true
 		owned := plans.OwnedEquipment{Equipment: kind, Notes: strings.TrimSpace(o.GetNotes())}
 		if len(o.GetWeights()) > 0 && !kind.Weighted() {
-			return nil, invalidArgument("equipment[%d]: only dumbbells, kettlebells and medicine balls have weights", i)
+			return nil, invalidArgument("equipment[%d]: only dumbbells, kettlebells, medicine balls and barbells have weights", i)
 		}
 		if len(o.GetWeights()) > maxOwnedWeights {
 			return nil, invalidArgument("equipment[%d]: at most %d weights are allowed", i, maxOwnedWeights)

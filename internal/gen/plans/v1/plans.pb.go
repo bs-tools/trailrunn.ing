@@ -4715,9 +4715,9 @@ type PlannedExercise_builder struct {
 	// until the user is done, e.g. leg swings in a warm-up or stretches in a
 	// cool-down, and watches move on when they press the lap button.
 	HoldSeconds int32
-	// The weight of the exercise's dumbbells (each), kettlebell or medicine
-	// ball, in the unit of the user's equipment, e.g. 25 pounds for 25 lb
-	// dumbbells. Unset for bodyweight. Choose one the user has (see
+	// The weight of the exercise's dumbbells (each), kettlebell, medicine
+	// ball or barbell (bar included), in the unit of the user's equipment,
+	// e.g. 25 pounds for 25 lb dumbbells. Unset for bodyweight. Choose one the user has (see
 	// ExerciseService.GetHomeEquipment): they use this weight rather than
 	// picking one on the day.
 	Weight *Weight
