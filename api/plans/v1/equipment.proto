@@ -31,12 +31,31 @@ enum Equipment {
   EQUIPMENT_PULL_UP_BAR = 11;
   // Suspension straps, like a TRX, or gymnastic rings.
   EQUIPMENT_SUSPENSION_TRAINER = 12;
+  // A foam roller, or massage balls and sticks for rolling.
   EQUIPMENT_FOAM_ROLLER = 13;
   // Sliders or towels to slide on a smooth floor.
   EQUIPMENT_SLIDERS = 14;
   // A balance board or cushion.
   EQUIPMENT_BALANCE_BOARD = 15;
+  // A jump rope.
   EQUIPMENT_JUMP_ROPE = 16;
+  // Ankle or wrist weights strapped on, for loading hip and leg raises
+  // like side-lying hip abduction or straight leg raises. Adjustable ones
+  // take weight pouches out: say the range in the notes, and the load in
+  // the exercise's notes, as they don't come in the fixed weights of
+  // dumbbells.
+  EQUIPMENT_ANKLE_WEIGHTS = 17;
+  // A slant board: a wedge to stand on with the heels low or high, for
+  // calf and soleus stretches, heel-elevated squats, tibialis raises and
+  // Poliquin step-ups. A calf stretcher like a ProStretch counts too, for
+  // the stretches.
+  EQUIPMENT_SLANT_BOARD = 18;
+  // Yoga blocks, to support a stretch, raise the hands or feet, or stand
+  // on for calf raises and heel drops through the full range.
+  EQUIPMENT_YOGA_BLOCKS = 19;
+  // A stretching or yoga strap, for hamstring and quad stretches lying
+  // down.
+  EQUIPMENT_STRAP = 20;
 }
 
 // WeightUnit is the unit of a weight. Weights are in the unit of the
