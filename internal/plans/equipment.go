@@ -59,6 +59,8 @@ func weightedName(e Equipment, w Weight) string {
 		return w.String() + " dumbbells"
 	case EquipmentMedicineBall:
 		return "a " + w.String() + " medicine ball"
+	case EquipmentBarbell:
+		return "a " + w.String() + " barbell"
 	default:
 		return "a " + w.String() + " kettlebell"
 	}

@@ -127,8 +127,8 @@ export const EQUIPMENT_LABELS: {
   { equipment: Equipment.KETTLEBELL, label: "Kettlebells", weighted: true },
   {
     equipment: Equipment.BARBELL,
-    label: "Barbell and plates",
-    weighted: false,
+    label: "Barbell",
+    weighted: true,
   },
   { equipment: Equipment.SQUAT_RACK, label: "Squat rack", weighted: false },
   {

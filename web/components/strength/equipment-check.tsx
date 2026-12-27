@@ -85,7 +85,7 @@ const EquipmentCheck: React.FC<EquipmentCheckProps> = ({
       ) {
         entry.missing = true;
       }
-      // Weights are of the dumbbells, kettlebell or medicine ball.
+      // Weights are of the dumbbells, kettlebell, medicine ball or barbell.
       if (isWeighted(equipment) && hasWeight(planned.weight)) {
         const weight = formatWeight(planned.weight);
         if (!entry.weights.split(", ").includes(weight)) {

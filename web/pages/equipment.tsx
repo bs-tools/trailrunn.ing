@@ -208,7 +208,9 @@ const EquipmentForm: React.FC<EquipmentFormProps> = ({ initial }) => {
                       {item.equipment === Equipment.DUMBBELLS
                         ? "The weight of each dumbbell. "
                         : ""}
-                      Leave it empty if they adjust to any weight.
+                      {item.equipment === Equipment.BARBELL
+                        ? "The loads it sets to, bar included. Leave it empty for a bar with plates."
+                        : "Leave it empty if they adjust to any weight."}
                     </p>
                   </div>
                 )}

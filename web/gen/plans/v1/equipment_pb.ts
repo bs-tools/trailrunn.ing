@@ -52,7 +52,7 @@ export const WeightSchema: GenMessage<Weight> = /*@__PURE__*/
 
 /**
  * Equipment the user has at home, with the weights of dumbbells,
- * kettlebells and medicine balls.
+ * kettlebells, medicine balls and barbells.
  *
  * @generated from message plans.v1.OwnedEquipment
  */
@@ -66,7 +66,7 @@ export type OwnedEquipment = Message<"plans.v1.OwnedEquipment"> & {
 
   /**
    * The weights the user has, e.g. 10 kg and 25 lb dumbbells. Only for
-   * dumbbells, kettlebells and medicine balls. At most 30.
+   * dumbbells, kettlebells, medicine balls and barbells. At most 30.
    *
    * @generated from field: repeated plans.v1.Weight weights = 2;
    */
@@ -113,7 +113,10 @@ export enum Equipment {
   KETTLEBELL = 2,
 
   /**
-   * A barbell with plates.
+   * A barbell with plates, or an adjustable barbell. Weights are the loads
+   * it can be set to, bar included, e.g. 20 to 120 lb in 10 lb steps for an
+   * adjustable one; leave them out for a bar with plates, which loads to
+   * any weight.
    *
    * @generated from enum value: EQUIPMENT_BARBELL = 3;
    */
