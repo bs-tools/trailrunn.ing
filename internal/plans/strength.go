@@ -39,6 +39,9 @@ const (
 	// Adjustable barbells come in fixed steps; one with plates has no
 	// weights listed, which is taken as any weight.
 	EquipmentBarbell Equipment = "barbell"
+	// Adjustable ankle weights take pouches out, in fixed steps. Weights
+	// are of each cuff.
+	EquipmentAnkleWeights Equipment = "ankle_weights"
 )
 
 // Equipments are the kinds of equipment, in the order of the API's enum.
@@ -52,7 +55,7 @@ var Equipments = []Equipment{
 // Weighted reports whether equipment comes in fixed weights, which
 // planned weights must match.
 func (e Equipment) Weighted() bool {
-	return e == EquipmentDumbbells || e == EquipmentKettlebell || e == EquipmentMedicineBall || e == EquipmentBarbell
+	return e == EquipmentDumbbells || e == EquipmentKettlebell || e == EquipmentMedicineBall || e == EquipmentBarbell || e == EquipmentAnkleWeights
 }
 
 // WeightUnit is the unit of a weight.
