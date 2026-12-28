@@ -52,54 +52,14 @@ import {
   roundGroup,
   STIFFNESSES,
   withRoundSets,
+  formatDose,
   formatSeconds,
   workoutMuscles,
 } from "helpers/strength";
+import type { Draft, DraftExercise, DraftSet } from "helpers/strength-draft";
+import { initialDraft, mergeDraft, started } from "helpers/strength-draft";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
-
-// DraftSet is a set of the workout being done.
-interface DraftSet {
-  done: boolean;
-  /*
-   * How hard the set felt, or for a warm-up or cool-down, how stiff. Kept
-   * drafts from before sets were rated have neither.
-   */
-  effort?: ExerciseEffort;
-  stiffness?: Stiffness;
-  reps: number;
-  holdSeconds: number;
-  /*
-   * For an exercise on each side, the left side's reps or hold when they
-   * differ from the right side's, which reps and holdSeconds are then; 0
-   * for the same. Kept drafts from before sides could differ have neither.
-   */
-  leftReps?: number;
-  leftHoldSeconds?: number;
-  // The weight in its unit; a value of 0 is bodyweight.
-  weight: { value: number; unit: WeightUnit };
-}
-
-// DraftExercise is what the user did of a planned exercise so far.
-interface DraftExercise {
-  exerciseId: string;
-  sets: DraftSet[];
-  effort: ExerciseEffort;
-  volume: ExerciseVolume;
-  // How stiff a warm-up or cool-down exercise felt.
-  stiffness: Stiffness;
-  notes: string;
-}
-
-/**
- * Draft is the log of the workout being done, kept in the browser until it's
- * saved, so reloading the page or the phone locking doesn't lose it.
- */
-interface Draft {
-  exercises: DraftExercise[];
-  effort: SessionEffort;
-  notes: string;
-}
 
 // IsNetworkError reports whether a request failed for want of a connection.
 const isNetworkError = (error: ConnectError): boolean =>
@@ -113,124 +73,39 @@ const EFFORT_SCALE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const draftKey = (workoutId: string): string =>
   `trail-tools.strength-draft.${workoutId}`;
 
-// PlannedSets returns the sets of a planned exercise, none done yet.
-const plannedSets = (planned: PlannedExercise): DraftSet[] =>
-  Array.from({ length: planned.sets }, () => ({
-    done: false,
-    effort: ExerciseEffort.UNSPECIFIED,
-    holdSeconds: planned.holdSeconds,
-    leftHoldSeconds: planned.leftHoldSeconds,
-    leftReps: planned.leftReps,
-    reps: planned.reps,
-    stiffness: Stiffness.UNSPECIFIED,
-    weight: {
-      unit: planned.weight?.unit ?? WeightUnit.KILOGRAMS,
-      value: planned.weight?.value ?? 0,
-    },
-  }));
-
-// IsDraft checks that a draft read back from the browser has its shape.
-const isDraft = (value: unknown): value is Draft =>
-  typeof value === "object" &&
-  value !== null &&
-  "exercises" in value &&
-  Array.isArray(value.exercises) &&
-  value.exercises.every(
-    (exercise: unknown) =>
-      typeof exercise === "object" &&
-      exercise !== null &&
-      "exerciseId" in exercise &&
-      "sets" in exercise &&
-      Array.isArray(exercise.sets)
-  );
+// PlanKeyOf returns the values of a planned exercise that make its sets.
+const planKeyOf = (item: PlannedExercise): string =>
+  [
+    item.exerciseId,
+    item.sets,
+    item.reps,
+    item.holdSeconds,
+    item.leftReps,
+    item.leftHoldSeconds,
+    item.weight?.value ?? 0,
+    item.weight?.unit ?? 0,
+  ].join(",");
 
 /**
- * InitialDraft returns the draft to start from: the one kept in the browser
- * if it's of the same exercises, else the workout's log, if it has one, or
- * else the planned sets.
+ * DescribeChanges describes the planned exercises a merge changed, e.g.
+ * "Side plank is now 3 × 30 s each side · 1 lb".
  */
-const initialDraft = (workoutId: string, strength: StrengthWorkout): Draft => {
-  const planned = strength.exercises;
-  const stored = readStorage(draftKey(workoutId));
-  if (stored !== null) {
-    try {
-      const draft: unknown = JSON.parse(stored);
-      if (
-        isDraft(draft) &&
-        draft.exercises.length === planned.length &&
-        draft.exercises.every(
-          (exercise, index) =>
-            exercise.exerciseId === planned[index]?.exerciseId
-        )
-      ) {
-        return draft;
-      }
-    } catch {
-      // A draft that doesn't parse is ignored.
+const describeChanges = (
+  changed: number[],
+  planned: PlannedExercise[],
+  library: Map<string, Exercise>
+): string[] =>
+  changed.flatMap((index) => {
+    const item = planned[index];
+    if (item === undefined) {
+      return [];
     }
-  }
-  const { log } = strength;
-  /*
-   * The nth time an exercise is logged matches the nth time it's planned,
-   * as the server matches them.
-   */
-  const used = new Set<number>();
-  const exercises = planned.map((item) => {
-    const index =
-      log?.exercises.findIndex(
-        (entry, position) =>
-          !used.has(position) && entry.exerciseId === item.exerciseId
-      ) ?? -1;
-    const logged = index === -1 ? undefined : log?.exercises[index];
-    if (logged === undefined) {
-      return {
-        effort: ExerciseEffort.UNSPECIFIED,
-        exerciseId: item.exerciseId,
-        notes: "",
-        sets: plannedSets(item),
-        stiffness: Stiffness.UNSPECIFIED,
-        volume: ExerciseVolume.UNSPECIFIED,
-      };
-    }
-    used.add(index);
-    const sets: DraftSet[] = logged.sets.map((set) => ({
-      done: true,
-      effort: set.effort,
-      holdSeconds: set.holdSeconds,
-      leftHoldSeconds: set.leftHoldSeconds,
-      leftReps: set.leftReps,
-      reps: set.reps,
-      stiffness: set.stiffness,
-      weight: {
-        unit: set.weight?.unit ?? WeightUnit.KILOGRAMS,
-        value: set.weight?.value ?? 0,
-      },
-    }));
-    // Sets that weren't done are still there to do.
-    sets.push(...plannedSets(item).slice(sets.length));
-    return {
-      effort: logged.effort,
-      exerciseId: item.exerciseId,
-      notes: logged.notes,
-      sets,
-      stiffness: logged.stiffness,
-      volume: logged.volume,
-    };
+    const eachSide = library.get(item.exerciseId)?.eachSide ?? false;
+    // The rest isn't part of a set, so it's left out.
+    return [
+      `${item.exerciseName} is now ${formatDose({ ...item, restSeconds: 0, tempo: "" }, eachSide)}`,
+    ];
   });
-  return {
-    effort: log?.effort ?? SessionEffort.UNSPECIFIED,
-    exercises,
-    notes: log?.notes ?? "",
-  };
-};
-
-// Started reports whether any set of an exercise is done, or it's rated.
-const started = (exercise: DraftExercise): boolean =>
-  exercise.sets.some((set) => set.done) ||
-  exercise.effort !== ExerciseEffort.UNSPECIFIED ||
-  exercise.volume !== ExerciseVolume.UNSPECIFIED ||
-  (exercise.stiffness ?? Stiffness.UNSPECIFIED) !== Stiffness.UNSPECIFIED ||
-  exercise.notes.trim() !== "";
 
 // Finished reports whether all the sets of an exercise are done.
 const finished = (exercise: DraftExercise): boolean =>
@@ -305,8 +180,33 @@ const Session: React.FC<SessionProps> = ({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [draft, setDraft] = useState(() => initialDraft(workoutId, strength));
+  const [initial] = useState(() =>
+    initialDraft(readStorage(draftKey(workoutId)), strength)
+  );
+  const [draft, setDraft] = useState(initial.draft);
   const planned = strength.exercises;
+  // What the last merge with a changed plan changed, to say so.
+  const [planChanges, setPlanChanges] = useState(() =>
+    describeChanges(initial.changed, planned, library)
+  );
+  /*
+   * The workout is fetched again when the user comes back to the page, so
+   * changes to the plan meanwhile, like over MCP, are merged into the draft
+   * then, keeping what the user did. The workout is a new object on every
+   * render, so the effect runs on each, and a key of the plan's values
+   * guards the merge: only a change to the plan merges.
+   */
+  const planKey = planned.map(planKeyOf).join(";");
+  const mergedKey = useRef(planKey);
+  useEffect(() => {
+    if (mergedKey.current === planKey) {
+      return;
+    }
+    mergedKey.current = planKey;
+    const merged = mergeDraft(draft, strength);
+    setDraft(merged.draft);
+    setPlanChanges(describeChanges(merged.changed, planned, library));
+  }, [planKey, draft, strength, planned, library]);
   const finishStep = planned.length;
   const requested = Number(searchParams.get("step") ?? "0");
   const step =
@@ -364,24 +264,26 @@ const Session: React.FC<SessionProps> = ({
     save.mutate({
       log: {
         effort: draft.effort,
-        exercises: draft.exercises.filter(started).map((exercise) => ({
-          effort: exercise.effort,
-          exerciseId: exercise.exerciseId,
-          notes: exercise.notes.trim(),
-          sets: exercise.sets
-            .filter((set) => set.done)
-            .map((set) => ({
-              effort: set.effort ?? ExerciseEffort.UNSPECIFIED,
-              holdSeconds: set.holdSeconds,
-              leftHoldSeconds: set.leftHoldSeconds ?? 0,
-              leftReps: set.leftReps ?? 0,
-              reps: set.reps,
-              stiffness: set.stiffness ?? Stiffness.UNSPECIFIED,
-              weight: set.weight.value > 0 ? set.weight : undefined,
-            })),
-          stiffness: exercise.stiffness ?? Stiffness.UNSPECIFIED,
-          volume: exercise.volume,
-        })),
+        exercises: [...draft.exercises, ...(draft.unplanned ?? [])]
+          .filter(started)
+          .map((exercise) => ({
+            effort: exercise.effort,
+            exerciseId: exercise.exerciseId,
+            notes: exercise.notes.trim(),
+            sets: exercise.sets
+              .filter((set) => set.done)
+              .map((set) => ({
+                effort: set.effort ?? ExerciseEffort.UNSPECIFIED,
+                holdSeconds: set.holdSeconds,
+                leftHoldSeconds: set.leftHoldSeconds ?? 0,
+                leftReps: set.leftReps ?? 0,
+                reps: set.reps,
+                stiffness: set.stiffness ?? Stiffness.UNSPECIFIED,
+                weight: set.weight.value > 0 ? set.weight : undefined,
+              })),
+            stiffness: exercise.stiffness ?? Stiffness.UNSPECIFIED,
+            volume: exercise.volume,
+          })),
         notes: draft.notes.trim(),
       },
       workoutId,
@@ -433,6 +335,27 @@ const Session: React.FC<SessionProps> = ({
         onStep={goTo}
       />
       <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pt-4">
+        {planChanges.length > 0 && (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-lg bg-sky-50 p-3 text-sm text-sky-900 ring-1 ring-sky-200 ring-inset"
+          >
+            <p className="grow">
+              The plan changed: {planChanges.join("; ")}. Sets you've done or
+              edited are kept.
+            </p>
+            <button
+              type="button"
+              aria-label="Dismiss"
+              className="rounded p-0.5 hover:bg-sky-100"
+              onClick={() => {
+                setPlanChanges([]);
+              }}
+            >
+              <XMarkIcon className="size-5" />
+            </button>
+          </div>
+        )}
         {current !== undefined && currentDraft !== undefined ? (
           <ExerciseStep
             planned={current}
@@ -465,6 +388,7 @@ const Session: React.FC<SessionProps> = ({
         ) : (
           <FinishStep
             planned={planned}
+            library={library}
             draft={draft}
             onChange={(change) => {
               setDraft((previous) => ({ ...previous, ...change }));
@@ -1729,6 +1653,7 @@ const Debrief: React.FC<DebriefProps> = ({
 
 interface FinishStepProps {
   planned: PlannedExercise[];
+  library: Map<string, Exercise>;
   draft: Draft;
   onChange: (change: Partial<Draft>) => void;
   onStep: (step: number) => void;
@@ -1737,6 +1662,7 @@ interface FinishStepProps {
 // FinishStep is the debrief of the whole workout, before saving it.
 const FinishStep: React.FC<FinishStepProps> = ({
   planned,
+  library,
   draft,
   onChange,
   onStep,
@@ -1820,6 +1746,18 @@ const FinishStep: React.FC<FinishStepProps> = ({
             );
           })}
         </ul>
+        {(draft.unplanned ?? []).length > 0 && (
+          <p className="mt-4 text-sm text-gray-600">
+            Also logged, though no longer in the plan:{" "}
+            {(draft.unplanned ?? [])
+              .map(
+                (exercise) =>
+                  `${library.get(exercise.exerciseId)?.name ?? "an exercise"} (${exercise.sets.filter((set) => set.done).length} sets)`
+              )
+              .join(", ")}
+            .
+          </p>
+        )}
       </Card>
       <label className="flex flex-col gap-1.5 text-base font-semibold">
         Notes
