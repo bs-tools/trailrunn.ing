@@ -122,6 +122,18 @@ func TestStrengthWorkouts(t *testing.T) {
 	if got := first.GetStrength().GetEquipmentIssues(); len(got) != 0 {
 		t.Errorf("got equipment issues %v before the user said what they have", got)
 	}
+	// Ankle weights take weights, of each cuff, listed from the lightest.
+	cuffs, err := e.exercises.SetHomeEquipment(ctx, plansv1.SetHomeEquipmentRequest_builder{
+		Equipment: []*plansv1.OwnedEquipment{plansv1.OwnedEquipment_builder{
+			Equipment: plansv1.Equipment_EQUIPMENT_ANKLE_WEIGHTS, Weights: []*plansv1.Weight{pounds(3), pounds(1), pounds(2)},
+		}.Build()},
+	}.Build())
+	if err != nil {
+		t.Fatalf("SetHomeEquipment with ankle weights: %v", err)
+	}
+	if got := cuffs.GetEquipment(); len(got) != 1 || len(got[0].GetWeights()) != 3 || got[0].GetWeights()[0].GetValue() != 1 || got[0].GetWeights()[2].GetValue() != 3 {
+		t.Errorf("unexpected ankle weights %v", got)
+	}
 	// At home there are dumbbells in pounds and kilograms, and a bench but
 	// no mat.
 	home, err := e.exercises.SetHomeEquipment(ctx, plansv1.SetHomeEquipmentRequest_builder{

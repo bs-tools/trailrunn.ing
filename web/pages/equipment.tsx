@@ -208,13 +208,16 @@ const EquipmentForm: React.FC<EquipmentFormProps> = ({ initial }) => {
                       {item.equipment === Equipment.DUMBBELLS
                         ? "The weight of each dumbbell. "
                         : ""}
+                      {item.equipment === Equipment.ANKLE_WEIGHTS
+                        ? "The weight of each cuff, with the pouches you can take out. "
+                        : ""}
                       {item.equipment === Equipment.BARBELL
                         ? "The loads it sets to, bar included. Leave it empty for a bar with plates."
                         : "Leave it empty if they adjust to any weight."}
                     </p>
                   </div>
                 )}
-                {have !== undefined && !item.weighted && (
+                {have !== undefined && (
                   <span className="pl-8">
                     <input
                       className={`${inputClass} text-sm`}

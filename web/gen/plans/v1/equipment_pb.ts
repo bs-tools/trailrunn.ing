@@ -52,7 +52,7 @@ export const WeightSchema: GenMessage<Weight> = /*@__PURE__*/
 
 /**
  * Equipment the user has at home, with the weights of dumbbells,
- * kettlebells, medicine balls and barbells.
+ * kettlebells, medicine balls, barbells and ankle weights.
  *
  * @generated from message plans.v1.OwnedEquipment
  */
@@ -66,7 +66,8 @@ export type OwnedEquipment = Message<"plans.v1.OwnedEquipment"> & {
 
   /**
    * The weights the user has, e.g. 10 kg and 25 lb dumbbells. Only for
-   * dumbbells, kettlebells, medicine balls and barbells. At most 30.
+   * dumbbells, kettlebells, medicine balls, barbells and ankle weights. At
+   * most 30.
    *
    * @generated from field: repeated plans.v1.Weight weights = 2;
    */
@@ -215,10 +216,9 @@ export enum Equipment {
 
   /**
    * Ankle or wrist weights strapped on, for loading hip and leg raises
-   * like side-lying hip abduction or straight leg raises. Adjustable ones
-   * take weight pouches out: say the range in the notes, and the load in
-   * the exercise's notes, as they don't come in the fixed weights of
-   * dumbbells.
+   * like side-lying hip abduction or straight leg raises. Weights are of
+   * each cuff, e.g. 1 to 5 lb in 1 lb steps for adjustable ones that take
+   * pouches out.
    *
    * @generated from enum value: EQUIPMENT_ANKLE_WEIGHTS = 17;
    */

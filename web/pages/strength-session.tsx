@@ -15,7 +15,7 @@ import {
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { useQueryClient } from "@tanstack/react-query";
-import { WeightUnit } from "gen/plans/v1/equipment_pb";
+import { Equipment, WeightUnit } from "gen/plans/v1/equipment_pb";
 import { listExercises } from "gen/plans/v1/exercises-ExerciseService_connectquery";
 import type { Exercise } from "gen/plans/v1/exercises_pb";
 import {
@@ -1190,7 +1190,16 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
   if (!easy || !bodyweight) {
     stats.push({
       label: "Weight",
-      sub: bodyweight ? "" : "each",
+      // Only dumbbells and ankle weights come in pairs, weighed each.
+      sub:
+        !bodyweight &&
+        exercise !== undefined &&
+        exercise.equipment.some(
+          (kind) =>
+            kind === Equipment.DUMBBELLS || kind === Equipment.ANKLE_WEIGHTS
+        )
+          ? "each"
+          : "",
       value: formatWeight(planned.weight),
     });
   }

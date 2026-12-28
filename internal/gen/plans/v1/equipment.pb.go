@@ -62,10 +62,9 @@ const (
 	// A jump rope.
 	Equipment_EQUIPMENT_JUMP_ROPE Equipment = 16
 	// Ankle or wrist weights strapped on, for loading hip and leg raises
-	// like side-lying hip abduction or straight leg raises. Adjustable ones
-	// take weight pouches out: say the range in the notes, and the load in
-	// the exercise's notes, as they don't come in the fixed weights of
-	// dumbbells.
+	// like side-lying hip abduction or straight leg raises. Weights are of
+	// each cuff, e.g. 1 to 5 lb in 1 lb steps for adjustable ones that take
+	// pouches out.
 	Equipment_EQUIPMENT_ANKLE_WEIGHTS Equipment = 17
 	// A slant board: a wedge to stand on with the heels low or high, for
 	// calf and soleus stretches, heel-elevated squats, tibialis raises and
@@ -290,7 +289,7 @@ func (b0 Weight_builder) Build() *Weight {
 }
 
 // Equipment the user has at home, with the weights of dumbbells,
-// kettlebells, medicine balls and barbells.
+// kettlebells, medicine balls, barbells and ankle weights.
 type OwnedEquipment struct {
 	state                protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Equipment Equipment              `protobuf:"varint,1,opt,name=equipment,proto3,enum=plans.v1.Equipment"`
@@ -366,7 +365,8 @@ type OwnedEquipment_builder struct {
 	// The kind of equipment. Required, and listed at most once.
 	Equipment Equipment
 	// The weights the user has, e.g. 10 kg and 25 lb dumbbells. Only for
-	// dumbbells, kettlebells, medicine balls and barbells. At most 30.
+	// dumbbells, kettlebells, medicine balls, barbells and ankle weights. At
+	// most 30.
 	Weights []*Weight
 	// Notes, e.g. "Light and medium bands". Empty if none.
 	Notes string

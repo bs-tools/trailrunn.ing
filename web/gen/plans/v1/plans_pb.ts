@@ -1403,8 +1403,9 @@ export type PlannedExercise = Message<"plans.v1.PlannedExercise"> & {
 
   /**
    * The weight of the exercise's dumbbells (each), kettlebell, medicine
-   * ball or barbell (bar included), in the unit of the user's equipment,
-   * e.g. 25 pounds for 25 lb dumbbells. Unset for bodyweight. Choose one the user has (see
+   * ball, barbell (bar included) or ankle weights (each), in the unit of
+   * the user's equipment, e.g. 25 pounds for 25 lb dumbbells. Unset for
+   * bodyweight. Choose one the user has (see
    * ExerciseService.GetHomeEquipment): they use this weight rather than
    * picking one on the day.
    *

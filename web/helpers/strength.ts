@@ -162,7 +162,7 @@ export const EQUIPMENT_LABELS: {
   {
     equipment: Equipment.ANKLE_WEIGHTS,
     label: "Ankle weights",
-    weighted: false,
+    weighted: true,
   },
   { equipment: Equipment.SLANT_BOARD, label: "Slant board", weighted: false },
   { equipment: Equipment.YOGA_BLOCKS, label: "Yoga blocks", weighted: false },
