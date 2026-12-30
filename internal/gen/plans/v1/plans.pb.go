@@ -4520,6 +4520,8 @@ type PlannedExercise struct {
 	xxx_hidden_LeftHoldSeconds int32                  `protobuf:"varint,13,opt,name=left_hold_seconds,json=leftHoldSeconds,proto3"`
 	xxx_hidden_WeightEquipment Equipment              `protobuf:"varint,14,opt,name=weight_equipment,json=weightEquipment,proto3,enum=plans.v1.Equipment"`
 	xxx_hidden_Band            string                 `protobuf:"bytes,15,opt,name=band,proto3"`
+	xxx_hidden_AddedWeights    *[]*AddedWeight        `protobuf:"bytes,16,rep,name=added_weights,json=addedWeights,proto3"`
+	xxx_hidden_WeightCount     int32                  `protobuf:"varint,17,opt,name=weight_count,json=weightCount,proto3"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
@@ -4654,6 +4656,22 @@ func (x *PlannedExercise) GetBand() string {
 	return ""
 }
 
+func (x *PlannedExercise) GetAddedWeights() []*AddedWeight {
+	if x != nil {
+		if x.xxx_hidden_AddedWeights != nil {
+			return *x.xxx_hidden_AddedWeights
+		}
+	}
+	return nil
+}
+
+func (x *PlannedExercise) GetWeightCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_WeightCount
+	}
+	return 0
+}
+
 func (x *PlannedExercise) SetExerciseId(v string) {
 	x.xxx_hidden_ExerciseId = v
 }
@@ -4712,6 +4730,14 @@ func (x *PlannedExercise) SetWeightEquipment(v Equipment) {
 
 func (x *PlannedExercise) SetBand(v string) {
 	x.xxx_hidden_Band = v
+}
+
+func (x *PlannedExercise) SetAddedWeights(v []*AddedWeight) {
+	x.xxx_hidden_AddedWeights = &v
+}
+
+func (x *PlannedExercise) SetWeightCount(v int32) {
+	x.xxx_hidden_WeightCount = v
 }
 
 func (x *PlannedExercise) HasWeight() bool {
@@ -4804,6 +4830,18 @@ type PlannedExercise_builder struct {
 	// user hasn't listed their bands, ask them to on the equipment page.
 	// Empty if none.
 	Band string
+	// Weights used at the same time as weight, each of another kind, e.g. two
+	// 2 lb ankle weights for calf raises with a 15 lb dumbbell in one hand,
+	// 19 lb in total. Only with weight, weight_equipment and weight_count,
+	// which are the main one, usually what's progressed first. Progress each
+	// on its own. At most 3.
+	AddedWeights []*AddedWeight
+	// How many of the weight are used at the same time: 1, e.g. for a single
+	// dumbbell, or 2. Set it whenever weight is set to dumbbells or ankle
+	// weights, as the user is shown the total, and Garmin watches get it.
+	// 0 if not said, which is 1 for a barbell, kettlebell or medicine ball.
+	// Only with weight.
+	WeightCount int32
 }
 
 func (b0 PlannedExercise_builder) Build() *PlannedExercise {
@@ -4825,6 +4863,110 @@ func (b0 PlannedExercise_builder) Build() *PlannedExercise {
 	x.xxx_hidden_LeftHoldSeconds = b.LeftHoldSeconds
 	x.xxx_hidden_WeightEquipment = b.WeightEquipment
 	x.xxx_hidden_Band = b.Band
+	x.xxx_hidden_AddedWeights = &b.AddedWeights
+	x.xxx_hidden_WeightCount = b.WeightCount
+	return m0
+}
+
+// A weight used on top of an exercise's main one.
+type AddedWeight struct {
+	state                protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Equipment Equipment              `protobuf:"varint,1,opt,name=equipment,proto3,enum=plans.v1.Equipment"`
+	xxx_hidden_Weight    *Weight                `protobuf:"bytes,2,opt,name=weight,proto3"`
+	xxx_hidden_Count     int32                  `protobuf:"varint,3,opt,name=count,proto3"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *AddedWeight) Reset() {
+	*x = AddedWeight{}
+	mi := &file_plans_v1_plans_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddedWeight) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddedWeight) ProtoMessage() {}
+
+func (x *AddedWeight) ProtoReflect() protoreflect.Message {
+	mi := &file_plans_v1_plans_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *AddedWeight) GetEquipment() Equipment {
+	if x != nil {
+		return x.xxx_hidden_Equipment
+	}
+	return Equipment_EQUIPMENT_UNSPECIFIED
+}
+
+func (x *AddedWeight) GetWeight() *Weight {
+	if x != nil {
+		return x.xxx_hidden_Weight
+	}
+	return nil
+}
+
+func (x *AddedWeight) GetCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_Count
+	}
+	return 0
+}
+
+func (x *AddedWeight) SetEquipment(v Equipment) {
+	x.xxx_hidden_Equipment = v
+}
+
+func (x *AddedWeight) SetWeight(v *Weight) {
+	x.xxx_hidden_Weight = v
+}
+
+func (x *AddedWeight) SetCount(v int32) {
+	x.xxx_hidden_Count = v
+}
+
+func (x *AddedWeight) HasWeight() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Weight != nil
+}
+
+func (x *AddedWeight) ClearWeight() {
+	x.xxx_hidden_Weight = nil
+}
+
+type AddedWeight_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// What the weight is: DUMBBELLS, KETTLEBELL, BARBELL, MEDICINE_BALL or
+	// ANKLE_WEIGHTS. Required, and each kind only once.
+	Equipment Equipment
+	// The weight of one of them. Required.
+	Weight *Weight
+	// How many are used at the same time: 1, or 2, e.g. for an ankle weight on
+	// each leg. Required.
+	Count int32
+}
+
+func (b0 AddedWeight_builder) Build() *AddedWeight {
+	m0 := &AddedWeight{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Equipment = b.Equipment
+	x.xxx_hidden_Weight = b.Weight
+	x.xxx_hidden_Count = b.Count
 	return m0
 }
 
@@ -4841,7 +4983,7 @@ type StrengthLog struct {
 
 func (x *StrengthLog) Reset() {
 	*x = StrengthLog{}
-	mi := &file_plans_v1_plans_proto_msgTypes[22]
+	mi := &file_plans_v1_plans_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4853,7 +4995,7 @@ func (x *StrengthLog) String() string {
 func (*StrengthLog) ProtoMessage() {}
 
 func (x *StrengthLog) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[22]
+	mi := &file_plans_v1_plans_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4962,7 +5104,7 @@ type LoggedExercise struct {
 
 func (x *LoggedExercise) Reset() {
 	*x = LoggedExercise{}
-	mi := &file_plans_v1_plans_proto_msgTypes[23]
+	mi := &file_plans_v1_plans_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4974,7 +5116,7 @@ func (x *LoggedExercise) String() string {
 func (*LoggedExercise) ProtoMessage() {}
 
 func (x *LoggedExercise) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[23]
+	mi := &file_plans_v1_plans_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5117,13 +5259,16 @@ type LoggedSet struct {
 	xxx_hidden_LeftReps        int32                  `protobuf:"varint,6,opt,name=left_reps,json=leftReps,proto3"`
 	xxx_hidden_LeftHoldSeconds int32                  `protobuf:"varint,7,opt,name=left_hold_seconds,json=leftHoldSeconds,proto3"`
 	xxx_hidden_Band            string                 `protobuf:"bytes,8,opt,name=band,proto3"`
+	xxx_hidden_AddedWeights    *[]*AddedWeight        `protobuf:"bytes,9,rep,name=added_weights,json=addedWeights,proto3"`
+	xxx_hidden_WeightEquipment Equipment              `protobuf:"varint,10,opt,name=weight_equipment,json=weightEquipment,proto3,enum=plans.v1.Equipment"`
+	xxx_hidden_WeightCount     int32                  `protobuf:"varint,11,opt,name=weight_count,json=weightCount,proto3"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
 
 func (x *LoggedSet) Reset() {
 	*x = LoggedSet{}
-	mi := &file_plans_v1_plans_proto_msgTypes[24]
+	mi := &file_plans_v1_plans_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5135,7 +5280,7 @@ func (x *LoggedSet) String() string {
 func (*LoggedSet) ProtoMessage() {}
 
 func (x *LoggedSet) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[24]
+	mi := &file_plans_v1_plans_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5202,6 +5347,29 @@ func (x *LoggedSet) GetBand() string {
 	return ""
 }
 
+func (x *LoggedSet) GetAddedWeights() []*AddedWeight {
+	if x != nil {
+		if x.xxx_hidden_AddedWeights != nil {
+			return *x.xxx_hidden_AddedWeights
+		}
+	}
+	return nil
+}
+
+func (x *LoggedSet) GetWeightEquipment() Equipment {
+	if x != nil {
+		return x.xxx_hidden_WeightEquipment
+	}
+	return Equipment_EQUIPMENT_UNSPECIFIED
+}
+
+func (x *LoggedSet) GetWeightCount() int32 {
+	if x != nil {
+		return x.xxx_hidden_WeightCount
+	}
+	return 0
+}
+
 func (x *LoggedSet) SetReps(v int32) {
 	x.xxx_hidden_Reps = v
 }
@@ -5232,6 +5400,18 @@ func (x *LoggedSet) SetLeftHoldSeconds(v int32) {
 
 func (x *LoggedSet) SetBand(v string) {
 	x.xxx_hidden_Band = v
+}
+
+func (x *LoggedSet) SetAddedWeights(v []*AddedWeight) {
+	x.xxx_hidden_AddedWeights = &v
+}
+
+func (x *LoggedSet) SetWeightEquipment(v Equipment) {
+	x.xxx_hidden_WeightEquipment = v
+}
+
+func (x *LoggedSet) SetWeightCount(v int32) {
+	x.xxx_hidden_WeightCount = v
 }
 
 func (x *LoggedSet) HasWeight() bool {
@@ -5275,6 +5455,15 @@ type LoggedSet_builder struct {
 	LeftHoldSeconds int32
 	// The band used, by name, as in PlannedExercise. Empty if none.
 	Band string
+	// The weights used on top of weight, as in PlannedExercise. The user can
+	// have used them without weight, or others than planned. At most 3.
+	AddedWeights []*AddedWeight
+	// What the weight was, as in PlannedExercise. Unspecified if not said, as
+	// in older logs, and then as planned. Only with weight.
+	WeightEquipment Equipment
+	// How many of the weight were used at the same time, as in
+	// PlannedExercise. 0 if not said. Only with weight.
+	WeightCount int32
 }
 
 func (b0 LoggedSet_builder) Build() *LoggedSet {
@@ -5289,6 +5478,9 @@ func (b0 LoggedSet_builder) Build() *LoggedSet {
 	x.xxx_hidden_LeftReps = b.LeftReps
 	x.xxx_hidden_LeftHoldSeconds = b.LeftHoldSeconds
 	x.xxx_hidden_Band = b.Band
+	x.xxx_hidden_AddedWeights = &b.AddedWeights
+	x.xxx_hidden_WeightEquipment = b.WeightEquipment
+	x.xxx_hidden_WeightCount = b.WeightCount
 	return m0
 }
 
@@ -5301,7 +5493,7 @@ type CreateTrainingPlanRequest struct {
 
 func (x *CreateTrainingPlanRequest) Reset() {
 	*x = CreateTrainingPlanRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[25]
+	mi := &file_plans_v1_plans_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5313,7 +5505,7 @@ func (x *CreateTrainingPlanRequest) String() string {
 func (*CreateTrainingPlanRequest) ProtoMessage() {}
 
 func (x *CreateTrainingPlanRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[25]
+	mi := &file_plans_v1_plans_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5370,7 +5562,7 @@ type CreateTrainingPlanResponse struct {
 
 func (x *CreateTrainingPlanResponse) Reset() {
 	*x = CreateTrainingPlanResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[26]
+	mi := &file_plans_v1_plans_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5382,7 +5574,7 @@ func (x *CreateTrainingPlanResponse) String() string {
 func (*CreateTrainingPlanResponse) ProtoMessage() {}
 
 func (x *CreateTrainingPlanResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[26]
+	mi := &file_plans_v1_plans_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5439,7 +5631,7 @@ type GetTrainingPlanRequest struct {
 
 func (x *GetTrainingPlanRequest) Reset() {
 	*x = GetTrainingPlanRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[27]
+	mi := &file_plans_v1_plans_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5451,7 +5643,7 @@ func (x *GetTrainingPlanRequest) String() string {
 func (*GetTrainingPlanRequest) ProtoMessage() {}
 
 func (x *GetTrainingPlanRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[27]
+	mi := &file_plans_v1_plans_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5498,7 +5690,7 @@ type GetTrainingPlanResponse struct {
 
 func (x *GetTrainingPlanResponse) Reset() {
 	*x = GetTrainingPlanResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[28]
+	mi := &file_plans_v1_plans_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5510,7 +5702,7 @@ func (x *GetTrainingPlanResponse) String() string {
 func (*GetTrainingPlanResponse) ProtoMessage() {}
 
 func (x *GetTrainingPlanResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[28]
+	mi := &file_plans_v1_plans_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5582,7 +5774,7 @@ type ListTrainingPlansRequest struct {
 
 func (x *ListTrainingPlansRequest) Reset() {
 	*x = ListTrainingPlansRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[29]
+	mi := &file_plans_v1_plans_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5594,7 +5786,7 @@ func (x *ListTrainingPlansRequest) String() string {
 func (*ListTrainingPlansRequest) ProtoMessage() {}
 
 func (x *ListTrainingPlansRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[29]
+	mi := &file_plans_v1_plans_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5626,7 +5818,7 @@ type ListTrainingPlansResponse struct {
 
 func (x *ListTrainingPlansResponse) Reset() {
 	*x = ListTrainingPlansResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[30]
+	mi := &file_plans_v1_plans_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5638,7 +5830,7 @@ func (x *ListTrainingPlansResponse) String() string {
 func (*ListTrainingPlansResponse) ProtoMessage() {}
 
 func (x *ListTrainingPlansResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[30]
+	mi := &file_plans_v1_plans_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5687,7 +5879,7 @@ type UpdateTrainingPlanRequest struct {
 
 func (x *UpdateTrainingPlanRequest) Reset() {
 	*x = UpdateTrainingPlanRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[31]
+	mi := &file_plans_v1_plans_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5699,7 +5891,7 @@ func (x *UpdateTrainingPlanRequest) String() string {
 func (*UpdateTrainingPlanRequest) ProtoMessage() {}
 
 func (x *UpdateTrainingPlanRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[31]
+	mi := &file_plans_v1_plans_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5782,7 +5974,7 @@ type UpdateTrainingPlanResponse struct {
 
 func (x *UpdateTrainingPlanResponse) Reset() {
 	*x = UpdateTrainingPlanResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[32]
+	mi := &file_plans_v1_plans_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5794,7 +5986,7 @@ func (x *UpdateTrainingPlanResponse) String() string {
 func (*UpdateTrainingPlanResponse) ProtoMessage() {}
 
 func (x *UpdateTrainingPlanResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[32]
+	mi := &file_plans_v1_plans_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5851,7 +6043,7 @@ type DeleteTrainingPlanRequest struct {
 
 func (x *DeleteTrainingPlanRequest) Reset() {
 	*x = DeleteTrainingPlanRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[33]
+	mi := &file_plans_v1_plans_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5863,7 +6055,7 @@ func (x *DeleteTrainingPlanRequest) String() string {
 func (*DeleteTrainingPlanRequest) ProtoMessage() {}
 
 func (x *DeleteTrainingPlanRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[33]
+	mi := &file_plans_v1_plans_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5908,7 +6100,7 @@ type DeleteTrainingPlanResponse struct {
 
 func (x *DeleteTrainingPlanResponse) Reset() {
 	*x = DeleteTrainingPlanResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[34]
+	mi := &file_plans_v1_plans_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5920,7 +6112,7 @@ func (x *DeleteTrainingPlanResponse) String() string {
 func (*DeleteTrainingPlanResponse) ProtoMessage() {}
 
 func (x *DeleteTrainingPlanResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[34]
+	mi := &file_plans_v1_plans_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5953,7 +6145,7 @@ type SetPlanPeriodsRequest struct {
 
 func (x *SetPlanPeriodsRequest) Reset() {
 	*x = SetPlanPeriodsRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[35]
+	mi := &file_plans_v1_plans_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5965,7 +6157,7 @@ func (x *SetPlanPeriodsRequest) String() string {
 func (*SetPlanPeriodsRequest) ProtoMessage() {}
 
 func (x *SetPlanPeriodsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[35]
+	mi := &file_plans_v1_plans_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6027,7 +6219,7 @@ type SetPlanPeriodsResponse struct {
 
 func (x *SetPlanPeriodsResponse) Reset() {
 	*x = SetPlanPeriodsResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[36]
+	mi := &file_plans_v1_plans_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6039,7 +6231,7 @@ func (x *SetPlanPeriodsResponse) String() string {
 func (*SetPlanPeriodsResponse) ProtoMessage() {}
 
 func (x *SetPlanPeriodsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[36]
+	mi := &file_plans_v1_plans_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6091,7 +6283,7 @@ type DeletePlanPeriodsRequest struct {
 
 func (x *DeletePlanPeriodsRequest) Reset() {
 	*x = DeletePlanPeriodsRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[37]
+	mi := &file_plans_v1_plans_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6103,7 +6295,7 @@ func (x *DeletePlanPeriodsRequest) String() string {
 func (*DeletePlanPeriodsRequest) ProtoMessage() {}
 
 func (x *DeletePlanPeriodsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[37]
+	mi := &file_plans_v1_plans_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6209,7 +6401,7 @@ type DeletePlanPeriodsResponse struct {
 
 func (x *DeletePlanPeriodsResponse) Reset() {
 	*x = DeletePlanPeriodsResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[38]
+	mi := &file_plans_v1_plans_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6221,7 +6413,7 @@ func (x *DeletePlanPeriodsResponse) String() string {
 func (*DeletePlanPeriodsResponse) ProtoMessage() {}
 
 func (x *DeletePlanPeriodsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[38]
+	mi := &file_plans_v1_plans_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6269,7 +6461,7 @@ type ListWorkoutsRequest struct {
 
 func (x *ListWorkoutsRequest) Reset() {
 	*x = ListWorkoutsRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[39]
+	mi := &file_plans_v1_plans_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6281,7 +6473,7 @@ func (x *ListWorkoutsRequest) String() string {
 func (*ListWorkoutsRequest) ProtoMessage() {}
 
 func (x *ListWorkoutsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[39]
+	mi := &file_plans_v1_plans_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6356,7 +6548,7 @@ type ListWorkoutsResponse struct {
 
 func (x *ListWorkoutsResponse) Reset() {
 	*x = ListWorkoutsResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[40]
+	mi := &file_plans_v1_plans_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6368,7 +6560,7 @@ func (x *ListWorkoutsResponse) String() string {
 func (*ListWorkoutsResponse) ProtoMessage() {}
 
 func (x *ListWorkoutsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[40]
+	mi := &file_plans_v1_plans_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6417,7 +6609,7 @@ type GetWorkoutRequest struct {
 
 func (x *GetWorkoutRequest) Reset() {
 	*x = GetWorkoutRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[41]
+	mi := &file_plans_v1_plans_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6429,7 +6621,7 @@ func (x *GetWorkoutRequest) String() string {
 func (*GetWorkoutRequest) ProtoMessage() {}
 
 func (x *GetWorkoutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[41]
+	mi := &file_plans_v1_plans_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6475,7 +6667,7 @@ type GetWorkoutResponse struct {
 
 func (x *GetWorkoutResponse) Reset() {
 	*x = GetWorkoutResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[42]
+	mi := &file_plans_v1_plans_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6487,7 +6679,7 @@ func (x *GetWorkoutResponse) String() string {
 func (*GetWorkoutResponse) ProtoMessage() {}
 
 func (x *GetWorkoutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[42]
+	mi := &file_plans_v1_plans_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6559,7 +6751,7 @@ type WorkoutWeather struct {
 
 func (x *WorkoutWeather) Reset() {
 	*x = WorkoutWeather{}
-	mi := &file_plans_v1_plans_proto_msgTypes[43]
+	mi := &file_plans_v1_plans_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6571,7 +6763,7 @@ func (x *WorkoutWeather) String() string {
 func (*WorkoutWeather) ProtoMessage() {}
 
 func (x *WorkoutWeather) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[43]
+	mi := &file_plans_v1_plans_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6957,7 +7149,7 @@ type HighPointWeather struct {
 
 func (x *HighPointWeather) Reset() {
 	*x = HighPointWeather{}
-	mi := &file_plans_v1_plans_proto_msgTypes[44]
+	mi := &file_plans_v1_plans_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6969,7 +7161,7 @@ func (x *HighPointWeather) String() string {
 func (*HighPointWeather) ProtoMessage() {}
 
 func (x *HighPointWeather) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[44]
+	mi := &file_plans_v1_plans_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7149,7 +7341,7 @@ type WeatherWarning struct {
 
 func (x *WeatherWarning) Reset() {
 	*x = WeatherWarning{}
-	mi := &file_plans_v1_plans_proto_msgTypes[45]
+	mi := &file_plans_v1_plans_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7161,7 +7353,7 @@ func (x *WeatherWarning) String() string {
 func (*WeatherWarning) ProtoMessage() {}
 
 func (x *WeatherWarning) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[45]
+	mi := &file_plans_v1_plans_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7294,7 +7486,7 @@ type DayWeather struct {
 
 func (x *DayWeather) Reset() {
 	*x = DayWeather{}
-	mi := &file_plans_v1_plans_proto_msgTypes[46]
+	mi := &file_plans_v1_plans_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7306,7 +7498,7 @@ func (x *DayWeather) String() string {
 func (*DayWeather) ProtoMessage() {}
 
 func (x *DayWeather) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[46]
+	mi := &file_plans_v1_plans_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7522,7 +7714,7 @@ type HourWeather struct {
 
 func (x *HourWeather) Reset() {
 	*x = HourWeather{}
-	mi := &file_plans_v1_plans_proto_msgTypes[47]
+	mi := &file_plans_v1_plans_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7534,7 +7726,7 @@ func (x *HourWeather) String() string {
 func (*HourWeather) ProtoMessage() {}
 
 func (x *HourWeather) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[47]
+	mi := &file_plans_v1_plans_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7759,7 +7951,7 @@ type ListWorkoutWeatherRequest struct {
 
 func (x *ListWorkoutWeatherRequest) Reset() {
 	*x = ListWorkoutWeatherRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[48]
+	mi := &file_plans_v1_plans_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7771,7 +7963,7 @@ func (x *ListWorkoutWeatherRequest) String() string {
 func (*ListWorkoutWeatherRequest) ProtoMessage() {}
 
 func (x *ListWorkoutWeatherRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[48]
+	mi := &file_plans_v1_plans_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7830,7 +8022,7 @@ type ListWorkoutWeatherResponse struct {
 
 func (x *ListWorkoutWeatherResponse) Reset() {
 	*x = ListWorkoutWeatherResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[49]
+	mi := &file_plans_v1_plans_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7842,7 +8034,7 @@ func (x *ListWorkoutWeatherResponse) String() string {
 func (*ListWorkoutWeatherResponse) ProtoMessage() {}
 
 func (x *ListWorkoutWeatherResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[49]
+	mi := &file_plans_v1_plans_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7898,7 +8090,7 @@ type SweatProfile struct {
 
 func (x *SweatProfile) Reset() {
 	*x = SweatProfile{}
-	mi := &file_plans_v1_plans_proto_msgTypes[50]
+	mi := &file_plans_v1_plans_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7910,7 +8102,7 @@ func (x *SweatProfile) String() string {
 func (*SweatProfile) ProtoMessage() {}
 
 func (x *SweatProfile) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[50]
+	mi := &file_plans_v1_plans_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8035,7 +8227,7 @@ type GetSweatProfileRequest struct {
 
 func (x *GetSweatProfileRequest) Reset() {
 	*x = GetSweatProfileRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[51]
+	mi := &file_plans_v1_plans_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8047,7 +8239,7 @@ func (x *GetSweatProfileRequest) String() string {
 func (*GetSweatProfileRequest) ProtoMessage() {}
 
 func (x *GetSweatProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[51]
+	mi := &file_plans_v1_plans_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8079,7 +8271,7 @@ type GetSweatProfileResponse struct {
 
 func (x *GetSweatProfileResponse) Reset() {
 	*x = GetSweatProfileResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[52]
+	mi := &file_plans_v1_plans_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8091,7 +8283,7 @@ func (x *GetSweatProfileResponse) String() string {
 func (*GetSweatProfileResponse) ProtoMessage() {}
 
 func (x *GetSweatProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[52]
+	mi := &file_plans_v1_plans_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8148,7 +8340,7 @@ type SetSweatProfileRequest struct {
 
 func (x *SetSweatProfileRequest) Reset() {
 	*x = SetSweatProfileRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[53]
+	mi := &file_plans_v1_plans_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8160,7 +8352,7 @@ func (x *SetSweatProfileRequest) String() string {
 func (*SetSweatProfileRequest) ProtoMessage() {}
 
 func (x *SetSweatProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[53]
+	mi := &file_plans_v1_plans_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8217,7 +8409,7 @@ type SetSweatProfileResponse struct {
 
 func (x *SetSweatProfileResponse) Reset() {
 	*x = SetSweatProfileResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[54]
+	mi := &file_plans_v1_plans_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8229,7 +8421,7 @@ func (x *SetSweatProfileResponse) String() string {
 func (*SetSweatProfileResponse) ProtoMessage() {}
 
 func (x *SetSweatProfileResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[54]
+	mi := &file_plans_v1_plans_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8298,7 +8490,7 @@ type TouringLimits struct {
 
 func (x *TouringLimits) Reset() {
 	*x = TouringLimits{}
-	mi := &file_plans_v1_plans_proto_msgTypes[55]
+	mi := &file_plans_v1_plans_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8310,7 +8502,7 @@ func (x *TouringLimits) String() string {
 func (*TouringLimits) ProtoMessage() {}
 
 func (x *TouringLimits) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[55]
+	mi := &file_plans_v1_plans_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8502,7 +8694,7 @@ type GetTouringLimitsRequest struct {
 
 func (x *GetTouringLimitsRequest) Reset() {
 	*x = GetTouringLimitsRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[56]
+	mi := &file_plans_v1_plans_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8514,7 +8706,7 @@ func (x *GetTouringLimitsRequest) String() string {
 func (*GetTouringLimitsRequest) ProtoMessage() {}
 
 func (x *GetTouringLimitsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[56]
+	mi := &file_plans_v1_plans_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8546,7 +8738,7 @@ type GetTouringLimitsResponse struct {
 
 func (x *GetTouringLimitsResponse) Reset() {
 	*x = GetTouringLimitsResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[57]
+	mi := &file_plans_v1_plans_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8558,7 +8750,7 @@ func (x *GetTouringLimitsResponse) String() string {
 func (*GetTouringLimitsResponse) ProtoMessage() {}
 
 func (x *GetTouringLimitsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[57]
+	mi := &file_plans_v1_plans_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8615,7 +8807,7 @@ type SetTouringLimitsRequest struct {
 
 func (x *SetTouringLimitsRequest) Reset() {
 	*x = SetTouringLimitsRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[58]
+	mi := &file_plans_v1_plans_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8627,7 +8819,7 @@ func (x *SetTouringLimitsRequest) String() string {
 func (*SetTouringLimitsRequest) ProtoMessage() {}
 
 func (x *SetTouringLimitsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[58]
+	mi := &file_plans_v1_plans_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8684,7 +8876,7 @@ type SetTouringLimitsResponse struct {
 
 func (x *SetTouringLimitsResponse) Reset() {
 	*x = SetTouringLimitsResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[59]
+	mi := &file_plans_v1_plans_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8696,7 +8888,7 @@ func (x *SetTouringLimitsResponse) String() string {
 func (*SetTouringLimitsResponse) ProtoMessage() {}
 
 func (x *SetTouringLimitsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[59]
+	mi := &file_plans_v1_plans_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8753,7 +8945,7 @@ type GetWorkoutWeatherRequest struct {
 
 func (x *GetWorkoutWeatherRequest) Reset() {
 	*x = GetWorkoutWeatherRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[60]
+	mi := &file_plans_v1_plans_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8765,7 +8957,7 @@ func (x *GetWorkoutWeatherRequest) String() string {
 func (*GetWorkoutWeatherRequest) ProtoMessage() {}
 
 func (x *GetWorkoutWeatherRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[60]
+	mi := &file_plans_v1_plans_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8811,7 +9003,7 @@ type GetWorkoutWeatherResponse struct {
 
 func (x *GetWorkoutWeatherResponse) Reset() {
 	*x = GetWorkoutWeatherResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[61]
+	mi := &file_plans_v1_plans_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8823,7 +9015,7 @@ func (x *GetWorkoutWeatherResponse) String() string {
 func (*GetWorkoutWeatherResponse) ProtoMessage() {}
 
 func (x *GetWorkoutWeatherResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[61]
+	mi := &file_plans_v1_plans_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8882,7 +9074,7 @@ type CreateWorkoutsRequest struct {
 
 func (x *CreateWorkoutsRequest) Reset() {
 	*x = CreateWorkoutsRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[62]
+	mi := &file_plans_v1_plans_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8894,7 +9086,7 @@ func (x *CreateWorkoutsRequest) String() string {
 func (*CreateWorkoutsRequest) ProtoMessage() {}
 
 func (x *CreateWorkoutsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[62]
+	mi := &file_plans_v1_plans_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -8956,7 +9148,7 @@ type CreateWorkoutsResponse struct {
 
 func (x *CreateWorkoutsResponse) Reset() {
 	*x = CreateWorkoutsResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[63]
+	mi := &file_plans_v1_plans_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -8968,7 +9160,7 @@ func (x *CreateWorkoutsResponse) String() string {
 func (*CreateWorkoutsResponse) ProtoMessage() {}
 
 func (x *CreateWorkoutsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[63]
+	mi := &file_plans_v1_plans_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9018,7 +9210,7 @@ type UpdateWorkoutRequest struct {
 
 func (x *UpdateWorkoutRequest) Reset() {
 	*x = UpdateWorkoutRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[64]
+	mi := &file_plans_v1_plans_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9030,7 +9222,7 @@ func (x *UpdateWorkoutRequest) String() string {
 func (*UpdateWorkoutRequest) ProtoMessage() {}
 
 func (x *UpdateWorkoutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[64]
+	mi := &file_plans_v1_plans_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9139,7 +9331,7 @@ type UpdateWorkoutResponse struct {
 
 func (x *UpdateWorkoutResponse) Reset() {
 	*x = UpdateWorkoutResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[65]
+	mi := &file_plans_v1_plans_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9151,7 +9343,7 @@ func (x *UpdateWorkoutResponse) String() string {
 func (*UpdateWorkoutResponse) ProtoMessage() {}
 
 func (x *UpdateWorkoutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[65]
+	mi := &file_plans_v1_plans_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9209,7 +9401,7 @@ type DeleteWorkoutsRequest struct {
 
 func (x *DeleteWorkoutsRequest) Reset() {
 	*x = DeleteWorkoutsRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[66]
+	mi := &file_plans_v1_plans_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9221,7 +9413,7 @@ func (x *DeleteWorkoutsRequest) String() string {
 func (*DeleteWorkoutsRequest) ProtoMessage() {}
 
 func (x *DeleteWorkoutsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[66]
+	mi := &file_plans_v1_plans_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9280,7 +9472,7 @@ type DeleteWorkoutsResponse struct {
 
 func (x *DeleteWorkoutsResponse) Reset() {
 	*x = DeleteWorkoutsResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[67]
+	mi := &file_plans_v1_plans_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9292,7 +9484,7 @@ func (x *DeleteWorkoutsResponse) String() string {
 func (*DeleteWorkoutsResponse) ProtoMessage() {}
 
 func (x *DeleteWorkoutsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[67]
+	mi := &file_plans_v1_plans_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9325,7 +9517,7 @@ type SetStrengthLogRequest struct {
 
 func (x *SetStrengthLogRequest) Reset() {
 	*x = SetStrengthLogRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[68]
+	mi := &file_plans_v1_plans_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9337,7 +9529,7 @@ func (x *SetStrengthLogRequest) String() string {
 func (*SetStrengthLogRequest) ProtoMessage() {}
 
 func (x *SetStrengthLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[68]
+	mi := &file_plans_v1_plans_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9408,7 +9600,7 @@ type SetStrengthLogResponse struct {
 
 func (x *SetStrengthLogResponse) Reset() {
 	*x = SetStrengthLogResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[69]
+	mi := &file_plans_v1_plans_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9420,7 +9612,7 @@ func (x *SetStrengthLogResponse) String() string {
 func (*SetStrengthLogResponse) ProtoMessage() {}
 
 func (x *SetStrengthLogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[69]
+	mi := &file_plans_v1_plans_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9477,7 +9669,7 @@ type DeleteStrengthLogRequest struct {
 
 func (x *DeleteStrengthLogRequest) Reset() {
 	*x = DeleteStrengthLogRequest{}
-	mi := &file_plans_v1_plans_proto_msgTypes[70]
+	mi := &file_plans_v1_plans_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9489,7 +9681,7 @@ func (x *DeleteStrengthLogRequest) String() string {
 func (*DeleteStrengthLogRequest) ProtoMessage() {}
 
 func (x *DeleteStrengthLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[70]
+	mi := &file_plans_v1_plans_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9534,7 +9726,7 @@ type DeleteStrengthLogResponse struct {
 
 func (x *DeleteStrengthLogResponse) Reset() {
 	*x = DeleteStrengthLogResponse{}
-	mi := &file_plans_v1_plans_proto_msgTypes[71]
+	mi := &file_plans_v1_plans_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -9546,7 +9738,7 @@ func (x *DeleteStrengthLogResponse) String() string {
 func (*DeleteStrengthLogResponse) ProtoMessage() {}
 
 func (x *DeleteStrengthLogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_plans_proto_msgTypes[71]
+	mi := &file_plans_v1_plans_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -9736,7 +9928,7 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	"\tequipment\x18\x02 \x01(\x0e2\x13.plans.v1.EquipmentR\tequipment\x129\n" +
 	"\x0fclosest_weights\x18\x03 \x03(\v2\x10.plans.v1.WeightR\x0eclosestWeights\x12 \n" +
 	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x14\n" +
-	"\x05bands\x18\x05 \x03(\tR\x05bands\"\xfb\x03\n" +
+	"\x05bands\x18\x05 \x03(\tR\x05bands\"\xda\x04\n" +
 	"\x0fPlannedExercise\x12\x1f\n" +
 	"\vexercise_id\x18\x01 \x01(\tR\n" +
 	"exerciseId\x12+\n" +
@@ -9754,7 +9946,13 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	"\tleft_reps\x18\f \x01(\x05R\bleftReps\x12*\n" +
 	"\x11left_hold_seconds\x18\r \x01(\x05R\x0fleftHoldSeconds\x12>\n" +
 	"\x10weight_equipment\x18\x0e \x01(\x0e2\x13.plans.v1.EquipmentR\x0fweightEquipment\x12\x12\n" +
-	"\x04band\x18\x0f \x01(\tR\x04band\"\xd5\x01\n" +
+	"\x04band\x18\x0f \x01(\tR\x04band\x12:\n" +
+	"\radded_weights\x18\x10 \x03(\v2\x15.plans.v1.AddedWeightR\faddedWeights\x12!\n" +
+	"\fweight_count\x18\x11 \x01(\x05R\vweightCount\"\x80\x01\n" +
+	"\vAddedWeight\x121\n" +
+	"\tequipment\x18\x01 \x01(\x0e2\x13.plans.v1.EquipmentR\tequipment\x12(\n" +
+	"\x06weight\x18\x02 \x01(\v2\x10.plans.v1.WeightR\x06weight\x12\x14\n" +
+	"\x05count\x18\x03 \x01(\x05R\x05count\"\xd5\x01\n" +
 	"\vStrengthLog\x12G\n" +
 	"\rcomplete_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xaa\x9f\x19\x02\b\x01R\fcompleteTime\x12/\n" +
 	"\x06effort\x18\x02 \x01(\x0e2\x17.plans.v1.SessionEffortR\x06effort\x12\x14\n" +
@@ -9768,7 +9966,7 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	"\x06effort\x18\x04 \x01(\x0e2\x18.plans.v1.ExerciseEffortR\x06effort\x120\n" +
 	"\x06volume\x18\x05 \x01(\x0e2\x18.plans.v1.ExerciseVolumeR\x06volume\x12\x14\n" +
 	"\x05notes\x18\x06 \x01(\tR\x05notes\x121\n" +
-	"\tstiffness\x18\a \x01(\x0e2\x13.plans.v1.StiffnessR\tstiffness\"\xae\x02\n" +
+	"\tstiffness\x18\a \x01(\x0e2\x13.plans.v1.StiffnessR\tstiffness\"\xcd\x03\n" +
 	"\tLoggedSet\x12\x12\n" +
 	"\x04reps\x18\x01 \x01(\x05R\x04reps\x12!\n" +
 	"\fhold_seconds\x18\x02 \x01(\x05R\vholdSeconds\x12(\n" +
@@ -9777,7 +9975,11 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	"\tstiffness\x18\x05 \x01(\x0e2\x13.plans.v1.StiffnessR\tstiffness\x12\x1b\n" +
 	"\tleft_reps\x18\x06 \x01(\x05R\bleftReps\x12*\n" +
 	"\x11left_hold_seconds\x18\a \x01(\x05R\x0fleftHoldSeconds\x12\x12\n" +
-	"\x04band\x18\b \x01(\tR\x04band\"G\n" +
+	"\x04band\x18\b \x01(\tR\x04band\x12:\n" +
+	"\radded_weights\x18\t \x03(\v2\x15.plans.v1.AddedWeightR\faddedWeights\x12>\n" +
+	"\x10weight_equipment\x18\n" +
+	" \x01(\x0e2\x13.plans.v1.EquipmentR\x0fweightEquipment\x12!\n" +
+	"\fweight_count\x18\v \x01(\x05R\vweightCount\"G\n" +
 	"\x19CreateTrainingPlanRequest\x12*\n" +
 	"\x04plan\x18\x01 \x01(\v2\x16.plans.v1.TrainingPlanR\x04plan\"H\n" +
 	"\x1aCreateTrainingPlanResponse\x12*\n" +
@@ -10110,7 +10312,7 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	"PlansProtoP\x01Z?github.com/bs-tools/trailrunn.ing/internal/gen/plans/v1;plansv1\xa2\x02\x03PXX\xaa\x02\bPlans.V1\xca\x02\bPlans\\V1\xe2\x02\x14Plans\\V1\\GPBMetadata\xea\x02\tPlans::V1b\x06proto3"
 
 var file_plans_v1_plans_proto_enumTypes = make([]protoimpl.EnumInfo, 18)
-var file_plans_v1_plans_proto_msgTypes = make([]protoimpl.MessageInfo, 72)
+var file_plans_v1_plans_proto_msgTypes = make([]protoimpl.MessageInfo, 73)
 var file_plans_v1_plans_proto_goTypes = []any{
 	(PeriodGranularity)(0),             // 0: plans.v1.PeriodGranularity
 	(WorkoutType)(0),                   // 1: plans.v1.WorkoutType
@@ -10152,82 +10354,83 @@ var file_plans_v1_plans_proto_goTypes = []any{
 	(*ExerciseGroup)(nil),              // 37: plans.v1.ExerciseGroup
 	(*EquipmentIssue)(nil),             // 38: plans.v1.EquipmentIssue
 	(*PlannedExercise)(nil),            // 39: plans.v1.PlannedExercise
-	(*StrengthLog)(nil),                // 40: plans.v1.StrengthLog
-	(*LoggedExercise)(nil),             // 41: plans.v1.LoggedExercise
-	(*LoggedSet)(nil),                  // 42: plans.v1.LoggedSet
-	(*CreateTrainingPlanRequest)(nil),  // 43: plans.v1.CreateTrainingPlanRequest
-	(*CreateTrainingPlanResponse)(nil), // 44: plans.v1.CreateTrainingPlanResponse
-	(*GetTrainingPlanRequest)(nil),     // 45: plans.v1.GetTrainingPlanRequest
-	(*GetTrainingPlanResponse)(nil),    // 46: plans.v1.GetTrainingPlanResponse
-	(*ListTrainingPlansRequest)(nil),   // 47: plans.v1.ListTrainingPlansRequest
-	(*ListTrainingPlansResponse)(nil),  // 48: plans.v1.ListTrainingPlansResponse
-	(*UpdateTrainingPlanRequest)(nil),  // 49: plans.v1.UpdateTrainingPlanRequest
-	(*UpdateTrainingPlanResponse)(nil), // 50: plans.v1.UpdateTrainingPlanResponse
-	(*DeleteTrainingPlanRequest)(nil),  // 51: plans.v1.DeleteTrainingPlanRequest
-	(*DeleteTrainingPlanResponse)(nil), // 52: plans.v1.DeleteTrainingPlanResponse
-	(*SetPlanPeriodsRequest)(nil),      // 53: plans.v1.SetPlanPeriodsRequest
-	(*SetPlanPeriodsResponse)(nil),     // 54: plans.v1.SetPlanPeriodsResponse
-	(*DeletePlanPeriodsRequest)(nil),   // 55: plans.v1.DeletePlanPeriodsRequest
-	(*DeletePlanPeriodsResponse)(nil),  // 56: plans.v1.DeletePlanPeriodsResponse
-	(*ListWorkoutsRequest)(nil),        // 57: plans.v1.ListWorkoutsRequest
-	(*ListWorkoutsResponse)(nil),       // 58: plans.v1.ListWorkoutsResponse
-	(*GetWorkoutRequest)(nil),          // 59: plans.v1.GetWorkoutRequest
-	(*GetWorkoutResponse)(nil),         // 60: plans.v1.GetWorkoutResponse
-	(*WorkoutWeather)(nil),             // 61: plans.v1.WorkoutWeather
-	(*HighPointWeather)(nil),           // 62: plans.v1.HighPointWeather
-	(*WeatherWarning)(nil),             // 63: plans.v1.WeatherWarning
-	(*DayWeather)(nil),                 // 64: plans.v1.DayWeather
-	(*HourWeather)(nil),                // 65: plans.v1.HourWeather
-	(*ListWorkoutWeatherRequest)(nil),  // 66: plans.v1.ListWorkoutWeatherRequest
-	(*ListWorkoutWeatherResponse)(nil), // 67: plans.v1.ListWorkoutWeatherResponse
-	(*SweatProfile)(nil),               // 68: plans.v1.SweatProfile
-	(*GetSweatProfileRequest)(nil),     // 69: plans.v1.GetSweatProfileRequest
-	(*GetSweatProfileResponse)(nil),    // 70: plans.v1.GetSweatProfileResponse
-	(*SetSweatProfileRequest)(nil),     // 71: plans.v1.SetSweatProfileRequest
-	(*SetSweatProfileResponse)(nil),    // 72: plans.v1.SetSweatProfileResponse
-	(*TouringLimits)(nil),              // 73: plans.v1.TouringLimits
-	(*GetTouringLimitsRequest)(nil),    // 74: plans.v1.GetTouringLimitsRequest
-	(*GetTouringLimitsResponse)(nil),   // 75: plans.v1.GetTouringLimitsResponse
-	(*SetTouringLimitsRequest)(nil),    // 76: plans.v1.SetTouringLimitsRequest
-	(*SetTouringLimitsResponse)(nil),   // 77: plans.v1.SetTouringLimitsResponse
-	(*GetWorkoutWeatherRequest)(nil),   // 78: plans.v1.GetWorkoutWeatherRequest
-	(*GetWorkoutWeatherResponse)(nil),  // 79: plans.v1.GetWorkoutWeatherResponse
-	(*CreateWorkoutsRequest)(nil),      // 80: plans.v1.CreateWorkoutsRequest
-	(*CreateWorkoutsResponse)(nil),     // 81: plans.v1.CreateWorkoutsResponse
-	(*UpdateWorkoutRequest)(nil),       // 82: plans.v1.UpdateWorkoutRequest
-	(*UpdateWorkoutResponse)(nil),      // 83: plans.v1.UpdateWorkoutResponse
-	(*DeleteWorkoutsRequest)(nil),      // 84: plans.v1.DeleteWorkoutsRequest
-	(*DeleteWorkoutsResponse)(nil),     // 85: plans.v1.DeleteWorkoutsResponse
-	(*SetStrengthLogRequest)(nil),      // 86: plans.v1.SetStrengthLogRequest
-	(*SetStrengthLogResponse)(nil),     // 87: plans.v1.SetStrengthLogResponse
-	(*DeleteStrengthLogRequest)(nil),   // 88: plans.v1.DeleteStrengthLogRequest
-	(*DeleteStrengthLogResponse)(nil),  // 89: plans.v1.DeleteStrengthLogResponse
-	(*timestamppb.Timestamp)(nil),      // 90: google.protobuf.Timestamp
-	(*v1.LatLng)(nil),                  // 91: geo.v1.LatLng
-	(v1.Terrain)(0),                    // 92: geo.v1.Terrain
-	(Muscle)(0),                        // 93: plans.v1.Muscle
-	(Equipment)(0),                     // 94: plans.v1.Equipment
-	(*Weight)(nil),                     // 95: plans.v1.Weight
-	(*fieldmaskpb.FieldMask)(nil),      // 96: google.protobuf.FieldMask
-	(*v1.AvalancheForecast)(nil),       // 97: geo.v1.AvalancheForecast
-	(*v1.TouringVerdict)(nil),          // 98: geo.v1.TouringVerdict
-	(*GearAdvice)(nil),                 // 99: plans.v1.GearAdvice
-	(v1.AvalancheDanger)(0),            // 100: geo.v1.AvalancheDanger
-	(*GetGearProfileRequest)(nil),      // 101: plans.v1.GetGearProfileRequest
-	(*SetGearProfileRequest)(nil),      // 102: plans.v1.SetGearProfileRequest
-	(*GetGearFeedbackRequest)(nil),     // 103: plans.v1.GetGearFeedbackRequest
-	(*SetGearFeedbackRequest)(nil),     // 104: plans.v1.SetGearFeedbackRequest
-	(*GetGearProfileResponse)(nil),     // 105: plans.v1.GetGearProfileResponse
-	(*SetGearProfileResponse)(nil),     // 106: plans.v1.SetGearProfileResponse
-	(*GetGearFeedbackResponse)(nil),    // 107: plans.v1.GetGearFeedbackResponse
-	(*SetGearFeedbackResponse)(nil),    // 108: plans.v1.SetGearFeedbackResponse
+	(*AddedWeight)(nil),                // 40: plans.v1.AddedWeight
+	(*StrengthLog)(nil),                // 41: plans.v1.StrengthLog
+	(*LoggedExercise)(nil),             // 42: plans.v1.LoggedExercise
+	(*LoggedSet)(nil),                  // 43: plans.v1.LoggedSet
+	(*CreateTrainingPlanRequest)(nil),  // 44: plans.v1.CreateTrainingPlanRequest
+	(*CreateTrainingPlanResponse)(nil), // 45: plans.v1.CreateTrainingPlanResponse
+	(*GetTrainingPlanRequest)(nil),     // 46: plans.v1.GetTrainingPlanRequest
+	(*GetTrainingPlanResponse)(nil),    // 47: plans.v1.GetTrainingPlanResponse
+	(*ListTrainingPlansRequest)(nil),   // 48: plans.v1.ListTrainingPlansRequest
+	(*ListTrainingPlansResponse)(nil),  // 49: plans.v1.ListTrainingPlansResponse
+	(*UpdateTrainingPlanRequest)(nil),  // 50: plans.v1.UpdateTrainingPlanRequest
+	(*UpdateTrainingPlanResponse)(nil), // 51: plans.v1.UpdateTrainingPlanResponse
+	(*DeleteTrainingPlanRequest)(nil),  // 52: plans.v1.DeleteTrainingPlanRequest
+	(*DeleteTrainingPlanResponse)(nil), // 53: plans.v1.DeleteTrainingPlanResponse
+	(*SetPlanPeriodsRequest)(nil),      // 54: plans.v1.SetPlanPeriodsRequest
+	(*SetPlanPeriodsResponse)(nil),     // 55: plans.v1.SetPlanPeriodsResponse
+	(*DeletePlanPeriodsRequest)(nil),   // 56: plans.v1.DeletePlanPeriodsRequest
+	(*DeletePlanPeriodsResponse)(nil),  // 57: plans.v1.DeletePlanPeriodsResponse
+	(*ListWorkoutsRequest)(nil),        // 58: plans.v1.ListWorkoutsRequest
+	(*ListWorkoutsResponse)(nil),       // 59: plans.v1.ListWorkoutsResponse
+	(*GetWorkoutRequest)(nil),          // 60: plans.v1.GetWorkoutRequest
+	(*GetWorkoutResponse)(nil),         // 61: plans.v1.GetWorkoutResponse
+	(*WorkoutWeather)(nil),             // 62: plans.v1.WorkoutWeather
+	(*HighPointWeather)(nil),           // 63: plans.v1.HighPointWeather
+	(*WeatherWarning)(nil),             // 64: plans.v1.WeatherWarning
+	(*DayWeather)(nil),                 // 65: plans.v1.DayWeather
+	(*HourWeather)(nil),                // 66: plans.v1.HourWeather
+	(*ListWorkoutWeatherRequest)(nil),  // 67: plans.v1.ListWorkoutWeatherRequest
+	(*ListWorkoutWeatherResponse)(nil), // 68: plans.v1.ListWorkoutWeatherResponse
+	(*SweatProfile)(nil),               // 69: plans.v1.SweatProfile
+	(*GetSweatProfileRequest)(nil),     // 70: plans.v1.GetSweatProfileRequest
+	(*GetSweatProfileResponse)(nil),    // 71: plans.v1.GetSweatProfileResponse
+	(*SetSweatProfileRequest)(nil),     // 72: plans.v1.SetSweatProfileRequest
+	(*SetSweatProfileResponse)(nil),    // 73: plans.v1.SetSweatProfileResponse
+	(*TouringLimits)(nil),              // 74: plans.v1.TouringLimits
+	(*GetTouringLimitsRequest)(nil),    // 75: plans.v1.GetTouringLimitsRequest
+	(*GetTouringLimitsResponse)(nil),   // 76: plans.v1.GetTouringLimitsResponse
+	(*SetTouringLimitsRequest)(nil),    // 77: plans.v1.SetTouringLimitsRequest
+	(*SetTouringLimitsResponse)(nil),   // 78: plans.v1.SetTouringLimitsResponse
+	(*GetWorkoutWeatherRequest)(nil),   // 79: plans.v1.GetWorkoutWeatherRequest
+	(*GetWorkoutWeatherResponse)(nil),  // 80: plans.v1.GetWorkoutWeatherResponse
+	(*CreateWorkoutsRequest)(nil),      // 81: plans.v1.CreateWorkoutsRequest
+	(*CreateWorkoutsResponse)(nil),     // 82: plans.v1.CreateWorkoutsResponse
+	(*UpdateWorkoutRequest)(nil),       // 83: plans.v1.UpdateWorkoutRequest
+	(*UpdateWorkoutResponse)(nil),      // 84: plans.v1.UpdateWorkoutResponse
+	(*DeleteWorkoutsRequest)(nil),      // 85: plans.v1.DeleteWorkoutsRequest
+	(*DeleteWorkoutsResponse)(nil),     // 86: plans.v1.DeleteWorkoutsResponse
+	(*SetStrengthLogRequest)(nil),      // 87: plans.v1.SetStrengthLogRequest
+	(*SetStrengthLogResponse)(nil),     // 88: plans.v1.SetStrengthLogResponse
+	(*DeleteStrengthLogRequest)(nil),   // 89: plans.v1.DeleteStrengthLogRequest
+	(*DeleteStrengthLogResponse)(nil),  // 90: plans.v1.DeleteStrengthLogResponse
+	(*timestamppb.Timestamp)(nil),      // 91: google.protobuf.Timestamp
+	(*v1.LatLng)(nil),                  // 92: geo.v1.LatLng
+	(v1.Terrain)(0),                    // 93: geo.v1.Terrain
+	(Muscle)(0),                        // 94: plans.v1.Muscle
+	(Equipment)(0),                     // 95: plans.v1.Equipment
+	(*Weight)(nil),                     // 96: plans.v1.Weight
+	(*fieldmaskpb.FieldMask)(nil),      // 97: google.protobuf.FieldMask
+	(*v1.AvalancheForecast)(nil),       // 98: geo.v1.AvalancheForecast
+	(*v1.TouringVerdict)(nil),          // 99: geo.v1.TouringVerdict
+	(*GearAdvice)(nil),                 // 100: plans.v1.GearAdvice
+	(v1.AvalancheDanger)(0),            // 101: geo.v1.AvalancheDanger
+	(*GetGearProfileRequest)(nil),      // 102: plans.v1.GetGearProfileRequest
+	(*SetGearProfileRequest)(nil),      // 103: plans.v1.SetGearProfileRequest
+	(*GetGearFeedbackRequest)(nil),     // 104: plans.v1.GetGearFeedbackRequest
+	(*SetGearFeedbackRequest)(nil),     // 105: plans.v1.SetGearFeedbackRequest
+	(*GetGearProfileResponse)(nil),     // 106: plans.v1.GetGearProfileResponse
+	(*SetGearProfileResponse)(nil),     // 107: plans.v1.SetGearProfileResponse
+	(*GetGearFeedbackResponse)(nil),    // 108: plans.v1.GetGearFeedbackResponse
+	(*SetGearFeedbackResponse)(nil),    // 109: plans.v1.SetGearFeedbackResponse
 }
 var file_plans_v1_plans_proto_depIdxs = []int32{
-	90,  // 0: plans.v1.TrainingPlan.create_time:type_name -> google.protobuf.Timestamp
-	90,  // 1: plans.v1.TrainingPlan.update_time:type_name -> google.protobuf.Timestamp
+	91,  // 0: plans.v1.TrainingPlan.create_time:type_name -> google.protobuf.Timestamp
+	91,  // 1: plans.v1.TrainingPlan.update_time:type_name -> google.protobuf.Timestamp
 	0,   // 2: plans.v1.PlanPeriod.granularity:type_name -> plans.v1.PeriodGranularity
 	1,   // 3: plans.v1.Workout.type:type_name -> plans.v1.WorkoutType
-	91,  // 4: plans.v1.Workout.location:type_name -> geo.v1.LatLng
+	92,  // 4: plans.v1.Workout.location:type_name -> geo.v1.LatLng
 	21,  // 5: plans.v1.Workout.run:type_name -> plans.v1.RunWorkout
 	28,  // 6: plans.v1.Workout.cross_training:type_name -> plans.v1.CrossTrainingWorkout
 	36,  // 7: plans.v1.Workout.strength:type_name -> plans.v1.StrengthWorkout
@@ -10235,7 +10438,7 @@ var file_plans_v1_plans_proto_depIdxs = []int32{
 	32,  // 9: plans.v1.Workout.rest:type_name -> plans.v1.RestDay
 	33,  // 10: plans.v1.Workout.recovery:type_name -> plans.v1.RecoveryWorkout
 	2,   // 11: plans.v1.RunWorkout.intensity:type_name -> plans.v1.RunIntensity
-	92,  // 12: plans.v1.RunWorkout.target_terrain:type_name -> geo.v1.Terrain
+	93,  // 12: plans.v1.RunWorkout.target_terrain:type_name -> geo.v1.Terrain
 	24,  // 13: plans.v1.RunWorkout.blocks:type_name -> plans.v1.RunBlock
 	22,  // 14: plans.v1.RunWorkout.fueling:type_name -> plans.v1.RunFueling
 	26,  // 15: plans.v1.RunWorkout.heart_rate:type_name -> plans.v1.HeartRateTarget
@@ -10251,136 +10454,141 @@ var file_plans_v1_plans_proto_depIdxs = []int32{
 	5,   // 25: plans.v1.RideStep.kind:type_name -> plans.v1.RideStepKind
 	34,  // 26: plans.v1.RecoveryWorkout.items:type_name -> plans.v1.RecoveryItem
 	7,   // 27: plans.v1.RecoveryItem.modality:type_name -> plans.v1.RecoveryModality
-	93,  // 28: plans.v1.RecoveryItem.muscles:type_name -> plans.v1.Muscle
+	94,  // 28: plans.v1.RecoveryItem.muscles:type_name -> plans.v1.Muscle
 	8,   // 29: plans.v1.RecoveryItem.side:type_name -> plans.v1.RecoverySide
 	35,  // 30: plans.v1.RecoveryItem.stimulation:type_name -> plans.v1.ElectricalStimulation
 	9,   // 31: plans.v1.ElectricalStimulation.program:type_name -> plans.v1.StimulationProgram
 	10,  // 32: plans.v1.ElectricalStimulation.tens_massage:type_name -> plans.v1.TensMassage
 	39,  // 33: plans.v1.StrengthWorkout.exercises:type_name -> plans.v1.PlannedExercise
-	40,  // 34: plans.v1.StrengthWorkout.log:type_name -> plans.v1.StrengthLog
+	41,  // 34: plans.v1.StrengthWorkout.log:type_name -> plans.v1.StrengthLog
 	38,  // 35: plans.v1.StrengthWorkout.equipment_issues:type_name -> plans.v1.EquipmentIssue
 	37,  // 36: plans.v1.StrengthWorkout.groups:type_name -> plans.v1.ExerciseGroup
 	11,  // 37: plans.v1.ExerciseGroup.kind:type_name -> plans.v1.ExerciseGroupKind
-	94,  // 38: plans.v1.EquipmentIssue.equipment:type_name -> plans.v1.Equipment
-	95,  // 39: plans.v1.EquipmentIssue.closest_weights:type_name -> plans.v1.Weight
-	95,  // 40: plans.v1.PlannedExercise.weight:type_name -> plans.v1.Weight
-	94,  // 41: plans.v1.PlannedExercise.weight_equipment:type_name -> plans.v1.Equipment
-	90,  // 42: plans.v1.StrengthLog.complete_time:type_name -> google.protobuf.Timestamp
-	12,  // 43: plans.v1.StrengthLog.effort:type_name -> plans.v1.SessionEffort
-	41,  // 44: plans.v1.StrengthLog.exercises:type_name -> plans.v1.LoggedExercise
-	42,  // 45: plans.v1.LoggedExercise.sets:type_name -> plans.v1.LoggedSet
-	13,  // 46: plans.v1.LoggedExercise.effort:type_name -> plans.v1.ExerciseEffort
-	14,  // 47: plans.v1.LoggedExercise.volume:type_name -> plans.v1.ExerciseVolume
-	15,  // 48: plans.v1.LoggedExercise.stiffness:type_name -> plans.v1.Stiffness
-	95,  // 49: plans.v1.LoggedSet.weight:type_name -> plans.v1.Weight
-	13,  // 50: plans.v1.LoggedSet.effort:type_name -> plans.v1.ExerciseEffort
-	15,  // 51: plans.v1.LoggedSet.stiffness:type_name -> plans.v1.Stiffness
-	18,  // 52: plans.v1.CreateTrainingPlanRequest.plan:type_name -> plans.v1.TrainingPlan
-	18,  // 53: plans.v1.CreateTrainingPlanResponse.plan:type_name -> plans.v1.TrainingPlan
-	18,  // 54: plans.v1.GetTrainingPlanResponse.plan:type_name -> plans.v1.TrainingPlan
-	19,  // 55: plans.v1.GetTrainingPlanResponse.periods:type_name -> plans.v1.PlanPeriod
-	18,  // 56: plans.v1.ListTrainingPlansResponse.plans:type_name -> plans.v1.TrainingPlan
-	18,  // 57: plans.v1.UpdateTrainingPlanRequest.plan:type_name -> plans.v1.TrainingPlan
-	96,  // 58: plans.v1.UpdateTrainingPlanRequest.update_mask:type_name -> google.protobuf.FieldMask
-	18,  // 59: plans.v1.UpdateTrainingPlanResponse.plan:type_name -> plans.v1.TrainingPlan
-	19,  // 60: plans.v1.SetPlanPeriodsRequest.periods:type_name -> plans.v1.PlanPeriod
-	19,  // 61: plans.v1.SetPlanPeriodsResponse.periods:type_name -> plans.v1.PlanPeriod
-	0,   // 62: plans.v1.DeletePlanPeriodsRequest.granularity:type_name -> plans.v1.PeriodGranularity
-	20,  // 63: plans.v1.ListWorkoutsResponse.workouts:type_name -> plans.v1.Workout
-	20,  // 64: plans.v1.GetWorkoutResponse.workout:type_name -> plans.v1.Workout
-	91,  // 65: plans.v1.WorkoutWeather.location:type_name -> geo.v1.LatLng
-	16,  // 66: plans.v1.WorkoutWeather.location_source:type_name -> plans.v1.WeatherLocationSource
-	64,  // 67: plans.v1.WorkoutWeather.day:type_name -> plans.v1.DayWeather
-	65,  // 68: plans.v1.WorkoutWeather.hours:type_name -> plans.v1.HourWeather
-	64,  // 69: plans.v1.WorkoutWeather.workout:type_name -> plans.v1.DayWeather
-	90,  // 70: plans.v1.WorkoutWeather.workout_start_time:type_name -> google.protobuf.Timestamp
-	90,  // 71: plans.v1.WorkoutWeather.workout_end_time:type_name -> google.protobuf.Timestamp
-	23,  // 72: plans.v1.WorkoutWeather.fueling:type_name -> plans.v1.FuelAmounts
-	63,  // 73: plans.v1.WorkoutWeather.warnings:type_name -> plans.v1.WeatherWarning
-	97,  // 74: plans.v1.WorkoutWeather.avalanche_forecast:type_name -> geo.v1.AvalancheForecast
-	98,  // 75: plans.v1.WorkoutWeather.touring_verdict:type_name -> geo.v1.TouringVerdict
-	99,  // 76: plans.v1.WorkoutWeather.gear:type_name -> plans.v1.GearAdvice
-	62,  // 77: plans.v1.WorkoutWeather.high_point:type_name -> plans.v1.HighPointWeather
-	91,  // 78: plans.v1.HighPointWeather.location:type_name -> geo.v1.LatLng
-	64,  // 79: plans.v1.HighPointWeather.day:type_name -> plans.v1.DayWeather
-	64,  // 80: plans.v1.HighPointWeather.workout:type_name -> plans.v1.DayWeather
-	65,  // 81: plans.v1.HighPointWeather.hours:type_name -> plans.v1.HourWeather
-	17,  // 82: plans.v1.WeatherWarning.kind:type_name -> plans.v1.WeatherWarningKind
-	100, // 83: plans.v1.WeatherWarning.max_avalanche_danger:type_name -> geo.v1.AvalancheDanger
-	90,  // 84: plans.v1.HourWeather.time:type_name -> google.protobuf.Timestamp
-	61,  // 85: plans.v1.ListWorkoutWeatherResponse.weather:type_name -> plans.v1.WorkoutWeather
-	90,  // 86: plans.v1.SweatProfile.update_time:type_name -> google.protobuf.Timestamp
-	68,  // 87: plans.v1.GetSweatProfileResponse.profile:type_name -> plans.v1.SweatProfile
-	68,  // 88: plans.v1.SetSweatProfileRequest.profile:type_name -> plans.v1.SweatProfile
-	68,  // 89: plans.v1.SetSweatProfileResponse.profile:type_name -> plans.v1.SweatProfile
-	100, // 90: plans.v1.TouringLimits.max_avalanche_danger_alpine:type_name -> geo.v1.AvalancheDanger
-	100, // 91: plans.v1.TouringLimits.max_avalanche_danger_treeline:type_name -> geo.v1.AvalancheDanger
-	100, // 92: plans.v1.TouringLimits.max_avalanche_danger_below_treeline:type_name -> geo.v1.AvalancheDanger
-	90,  // 93: plans.v1.TouringLimits.update_time:type_name -> google.protobuf.Timestamp
-	73,  // 94: plans.v1.GetTouringLimitsResponse.limits:type_name -> plans.v1.TouringLimits
-	73,  // 95: plans.v1.SetTouringLimitsRequest.limits:type_name -> plans.v1.TouringLimits
-	73,  // 96: plans.v1.SetTouringLimitsResponse.limits:type_name -> plans.v1.TouringLimits
-	61,  // 97: plans.v1.GetWorkoutWeatherResponse.weather:type_name -> plans.v1.WorkoutWeather
-	20,  // 98: plans.v1.CreateWorkoutsRequest.workouts:type_name -> plans.v1.Workout
-	20,  // 99: plans.v1.CreateWorkoutsResponse.workouts:type_name -> plans.v1.Workout
-	20,  // 100: plans.v1.UpdateWorkoutRequest.workout:type_name -> plans.v1.Workout
-	96,  // 101: plans.v1.UpdateWorkoutRequest.update_mask:type_name -> google.protobuf.FieldMask
-	20,  // 102: plans.v1.UpdateWorkoutResponse.workout:type_name -> plans.v1.Workout
-	40,  // 103: plans.v1.SetStrengthLogRequest.log:type_name -> plans.v1.StrengthLog
-	20,  // 104: plans.v1.SetStrengthLogResponse.workout:type_name -> plans.v1.Workout
-	43,  // 105: plans.v1.TrainingPlanService.CreateTrainingPlan:input_type -> plans.v1.CreateTrainingPlanRequest
-	45,  // 106: plans.v1.TrainingPlanService.GetTrainingPlan:input_type -> plans.v1.GetTrainingPlanRequest
-	47,  // 107: plans.v1.TrainingPlanService.ListTrainingPlans:input_type -> plans.v1.ListTrainingPlansRequest
-	49,  // 108: plans.v1.TrainingPlanService.UpdateTrainingPlan:input_type -> plans.v1.UpdateTrainingPlanRequest
-	51,  // 109: plans.v1.TrainingPlanService.DeleteTrainingPlan:input_type -> plans.v1.DeleteTrainingPlanRequest
-	53,  // 110: plans.v1.TrainingPlanService.SetPlanPeriods:input_type -> plans.v1.SetPlanPeriodsRequest
-	55,  // 111: plans.v1.TrainingPlanService.DeletePlanPeriods:input_type -> plans.v1.DeletePlanPeriodsRequest
-	57,  // 112: plans.v1.TrainingPlanService.ListWorkouts:input_type -> plans.v1.ListWorkoutsRequest
-	59,  // 113: plans.v1.TrainingPlanService.GetWorkout:input_type -> plans.v1.GetWorkoutRequest
-	80,  // 114: plans.v1.TrainingPlanService.CreateWorkouts:input_type -> plans.v1.CreateWorkoutsRequest
-	82,  // 115: plans.v1.TrainingPlanService.UpdateWorkout:input_type -> plans.v1.UpdateWorkoutRequest
-	84,  // 116: plans.v1.TrainingPlanService.DeleteWorkouts:input_type -> plans.v1.DeleteWorkoutsRequest
-	86,  // 117: plans.v1.TrainingPlanService.SetStrengthLog:input_type -> plans.v1.SetStrengthLogRequest
-	88,  // 118: plans.v1.TrainingPlanService.DeleteStrengthLog:input_type -> plans.v1.DeleteStrengthLogRequest
-	66,  // 119: plans.v1.TrainingPlanService.ListWorkoutWeather:input_type -> plans.v1.ListWorkoutWeatherRequest
-	78,  // 120: plans.v1.TrainingPlanService.GetWorkoutWeather:input_type -> plans.v1.GetWorkoutWeatherRequest
-	69,  // 121: plans.v1.TrainingPlanService.GetSweatProfile:input_type -> plans.v1.GetSweatProfileRequest
-	71,  // 122: plans.v1.TrainingPlanService.SetSweatProfile:input_type -> plans.v1.SetSweatProfileRequest
-	101, // 123: plans.v1.TrainingPlanService.GetGearProfile:input_type -> plans.v1.GetGearProfileRequest
-	102, // 124: plans.v1.TrainingPlanService.SetGearProfile:input_type -> plans.v1.SetGearProfileRequest
-	103, // 125: plans.v1.TrainingPlanService.GetGearFeedback:input_type -> plans.v1.GetGearFeedbackRequest
-	104, // 126: plans.v1.TrainingPlanService.SetGearFeedback:input_type -> plans.v1.SetGearFeedbackRequest
-	74,  // 127: plans.v1.TrainingPlanService.GetTouringLimits:input_type -> plans.v1.GetTouringLimitsRequest
-	76,  // 128: plans.v1.TrainingPlanService.SetTouringLimits:input_type -> plans.v1.SetTouringLimitsRequest
-	44,  // 129: plans.v1.TrainingPlanService.CreateTrainingPlan:output_type -> plans.v1.CreateTrainingPlanResponse
-	46,  // 130: plans.v1.TrainingPlanService.GetTrainingPlan:output_type -> plans.v1.GetTrainingPlanResponse
-	48,  // 131: plans.v1.TrainingPlanService.ListTrainingPlans:output_type -> plans.v1.ListTrainingPlansResponse
-	50,  // 132: plans.v1.TrainingPlanService.UpdateTrainingPlan:output_type -> plans.v1.UpdateTrainingPlanResponse
-	52,  // 133: plans.v1.TrainingPlanService.DeleteTrainingPlan:output_type -> plans.v1.DeleteTrainingPlanResponse
-	54,  // 134: plans.v1.TrainingPlanService.SetPlanPeriods:output_type -> plans.v1.SetPlanPeriodsResponse
-	56,  // 135: plans.v1.TrainingPlanService.DeletePlanPeriods:output_type -> plans.v1.DeletePlanPeriodsResponse
-	58,  // 136: plans.v1.TrainingPlanService.ListWorkouts:output_type -> plans.v1.ListWorkoutsResponse
-	60,  // 137: plans.v1.TrainingPlanService.GetWorkout:output_type -> plans.v1.GetWorkoutResponse
-	81,  // 138: plans.v1.TrainingPlanService.CreateWorkouts:output_type -> plans.v1.CreateWorkoutsResponse
-	83,  // 139: plans.v1.TrainingPlanService.UpdateWorkout:output_type -> plans.v1.UpdateWorkoutResponse
-	85,  // 140: plans.v1.TrainingPlanService.DeleteWorkouts:output_type -> plans.v1.DeleteWorkoutsResponse
-	87,  // 141: plans.v1.TrainingPlanService.SetStrengthLog:output_type -> plans.v1.SetStrengthLogResponse
-	89,  // 142: plans.v1.TrainingPlanService.DeleteStrengthLog:output_type -> plans.v1.DeleteStrengthLogResponse
-	67,  // 143: plans.v1.TrainingPlanService.ListWorkoutWeather:output_type -> plans.v1.ListWorkoutWeatherResponse
-	79,  // 144: plans.v1.TrainingPlanService.GetWorkoutWeather:output_type -> plans.v1.GetWorkoutWeatherResponse
-	70,  // 145: plans.v1.TrainingPlanService.GetSweatProfile:output_type -> plans.v1.GetSweatProfileResponse
-	72,  // 146: plans.v1.TrainingPlanService.SetSweatProfile:output_type -> plans.v1.SetSweatProfileResponse
-	105, // 147: plans.v1.TrainingPlanService.GetGearProfile:output_type -> plans.v1.GetGearProfileResponse
-	106, // 148: plans.v1.TrainingPlanService.SetGearProfile:output_type -> plans.v1.SetGearProfileResponse
-	107, // 149: plans.v1.TrainingPlanService.GetGearFeedback:output_type -> plans.v1.GetGearFeedbackResponse
-	108, // 150: plans.v1.TrainingPlanService.SetGearFeedback:output_type -> plans.v1.SetGearFeedbackResponse
-	75,  // 151: plans.v1.TrainingPlanService.GetTouringLimits:output_type -> plans.v1.GetTouringLimitsResponse
-	77,  // 152: plans.v1.TrainingPlanService.SetTouringLimits:output_type -> plans.v1.SetTouringLimitsResponse
-	129, // [129:153] is the sub-list for method output_type
-	105, // [105:129] is the sub-list for method input_type
-	105, // [105:105] is the sub-list for extension type_name
-	105, // [105:105] is the sub-list for extension extendee
-	0,   // [0:105] is the sub-list for field type_name
+	95,  // 38: plans.v1.EquipmentIssue.equipment:type_name -> plans.v1.Equipment
+	96,  // 39: plans.v1.EquipmentIssue.closest_weights:type_name -> plans.v1.Weight
+	96,  // 40: plans.v1.PlannedExercise.weight:type_name -> plans.v1.Weight
+	95,  // 41: plans.v1.PlannedExercise.weight_equipment:type_name -> plans.v1.Equipment
+	40,  // 42: plans.v1.PlannedExercise.added_weights:type_name -> plans.v1.AddedWeight
+	95,  // 43: plans.v1.AddedWeight.equipment:type_name -> plans.v1.Equipment
+	96,  // 44: plans.v1.AddedWeight.weight:type_name -> plans.v1.Weight
+	91,  // 45: plans.v1.StrengthLog.complete_time:type_name -> google.protobuf.Timestamp
+	12,  // 46: plans.v1.StrengthLog.effort:type_name -> plans.v1.SessionEffort
+	42,  // 47: plans.v1.StrengthLog.exercises:type_name -> plans.v1.LoggedExercise
+	43,  // 48: plans.v1.LoggedExercise.sets:type_name -> plans.v1.LoggedSet
+	13,  // 49: plans.v1.LoggedExercise.effort:type_name -> plans.v1.ExerciseEffort
+	14,  // 50: plans.v1.LoggedExercise.volume:type_name -> plans.v1.ExerciseVolume
+	15,  // 51: plans.v1.LoggedExercise.stiffness:type_name -> plans.v1.Stiffness
+	96,  // 52: plans.v1.LoggedSet.weight:type_name -> plans.v1.Weight
+	13,  // 53: plans.v1.LoggedSet.effort:type_name -> plans.v1.ExerciseEffort
+	15,  // 54: plans.v1.LoggedSet.stiffness:type_name -> plans.v1.Stiffness
+	40,  // 55: plans.v1.LoggedSet.added_weights:type_name -> plans.v1.AddedWeight
+	95,  // 56: plans.v1.LoggedSet.weight_equipment:type_name -> plans.v1.Equipment
+	18,  // 57: plans.v1.CreateTrainingPlanRequest.plan:type_name -> plans.v1.TrainingPlan
+	18,  // 58: plans.v1.CreateTrainingPlanResponse.plan:type_name -> plans.v1.TrainingPlan
+	18,  // 59: plans.v1.GetTrainingPlanResponse.plan:type_name -> plans.v1.TrainingPlan
+	19,  // 60: plans.v1.GetTrainingPlanResponse.periods:type_name -> plans.v1.PlanPeriod
+	18,  // 61: plans.v1.ListTrainingPlansResponse.plans:type_name -> plans.v1.TrainingPlan
+	18,  // 62: plans.v1.UpdateTrainingPlanRequest.plan:type_name -> plans.v1.TrainingPlan
+	97,  // 63: plans.v1.UpdateTrainingPlanRequest.update_mask:type_name -> google.protobuf.FieldMask
+	18,  // 64: plans.v1.UpdateTrainingPlanResponse.plan:type_name -> plans.v1.TrainingPlan
+	19,  // 65: plans.v1.SetPlanPeriodsRequest.periods:type_name -> plans.v1.PlanPeriod
+	19,  // 66: plans.v1.SetPlanPeriodsResponse.periods:type_name -> plans.v1.PlanPeriod
+	0,   // 67: plans.v1.DeletePlanPeriodsRequest.granularity:type_name -> plans.v1.PeriodGranularity
+	20,  // 68: plans.v1.ListWorkoutsResponse.workouts:type_name -> plans.v1.Workout
+	20,  // 69: plans.v1.GetWorkoutResponse.workout:type_name -> plans.v1.Workout
+	92,  // 70: plans.v1.WorkoutWeather.location:type_name -> geo.v1.LatLng
+	16,  // 71: plans.v1.WorkoutWeather.location_source:type_name -> plans.v1.WeatherLocationSource
+	65,  // 72: plans.v1.WorkoutWeather.day:type_name -> plans.v1.DayWeather
+	66,  // 73: plans.v1.WorkoutWeather.hours:type_name -> plans.v1.HourWeather
+	65,  // 74: plans.v1.WorkoutWeather.workout:type_name -> plans.v1.DayWeather
+	91,  // 75: plans.v1.WorkoutWeather.workout_start_time:type_name -> google.protobuf.Timestamp
+	91,  // 76: plans.v1.WorkoutWeather.workout_end_time:type_name -> google.protobuf.Timestamp
+	23,  // 77: plans.v1.WorkoutWeather.fueling:type_name -> plans.v1.FuelAmounts
+	64,  // 78: plans.v1.WorkoutWeather.warnings:type_name -> plans.v1.WeatherWarning
+	98,  // 79: plans.v1.WorkoutWeather.avalanche_forecast:type_name -> geo.v1.AvalancheForecast
+	99,  // 80: plans.v1.WorkoutWeather.touring_verdict:type_name -> geo.v1.TouringVerdict
+	100, // 81: plans.v1.WorkoutWeather.gear:type_name -> plans.v1.GearAdvice
+	63,  // 82: plans.v1.WorkoutWeather.high_point:type_name -> plans.v1.HighPointWeather
+	92,  // 83: plans.v1.HighPointWeather.location:type_name -> geo.v1.LatLng
+	65,  // 84: plans.v1.HighPointWeather.day:type_name -> plans.v1.DayWeather
+	65,  // 85: plans.v1.HighPointWeather.workout:type_name -> plans.v1.DayWeather
+	66,  // 86: plans.v1.HighPointWeather.hours:type_name -> plans.v1.HourWeather
+	17,  // 87: plans.v1.WeatherWarning.kind:type_name -> plans.v1.WeatherWarningKind
+	101, // 88: plans.v1.WeatherWarning.max_avalanche_danger:type_name -> geo.v1.AvalancheDanger
+	91,  // 89: plans.v1.HourWeather.time:type_name -> google.protobuf.Timestamp
+	62,  // 90: plans.v1.ListWorkoutWeatherResponse.weather:type_name -> plans.v1.WorkoutWeather
+	91,  // 91: plans.v1.SweatProfile.update_time:type_name -> google.protobuf.Timestamp
+	69,  // 92: plans.v1.GetSweatProfileResponse.profile:type_name -> plans.v1.SweatProfile
+	69,  // 93: plans.v1.SetSweatProfileRequest.profile:type_name -> plans.v1.SweatProfile
+	69,  // 94: plans.v1.SetSweatProfileResponse.profile:type_name -> plans.v1.SweatProfile
+	101, // 95: plans.v1.TouringLimits.max_avalanche_danger_alpine:type_name -> geo.v1.AvalancheDanger
+	101, // 96: plans.v1.TouringLimits.max_avalanche_danger_treeline:type_name -> geo.v1.AvalancheDanger
+	101, // 97: plans.v1.TouringLimits.max_avalanche_danger_below_treeline:type_name -> geo.v1.AvalancheDanger
+	91,  // 98: plans.v1.TouringLimits.update_time:type_name -> google.protobuf.Timestamp
+	74,  // 99: plans.v1.GetTouringLimitsResponse.limits:type_name -> plans.v1.TouringLimits
+	74,  // 100: plans.v1.SetTouringLimitsRequest.limits:type_name -> plans.v1.TouringLimits
+	74,  // 101: plans.v1.SetTouringLimitsResponse.limits:type_name -> plans.v1.TouringLimits
+	62,  // 102: plans.v1.GetWorkoutWeatherResponse.weather:type_name -> plans.v1.WorkoutWeather
+	20,  // 103: plans.v1.CreateWorkoutsRequest.workouts:type_name -> plans.v1.Workout
+	20,  // 104: plans.v1.CreateWorkoutsResponse.workouts:type_name -> plans.v1.Workout
+	20,  // 105: plans.v1.UpdateWorkoutRequest.workout:type_name -> plans.v1.Workout
+	97,  // 106: plans.v1.UpdateWorkoutRequest.update_mask:type_name -> google.protobuf.FieldMask
+	20,  // 107: plans.v1.UpdateWorkoutResponse.workout:type_name -> plans.v1.Workout
+	41,  // 108: plans.v1.SetStrengthLogRequest.log:type_name -> plans.v1.StrengthLog
+	20,  // 109: plans.v1.SetStrengthLogResponse.workout:type_name -> plans.v1.Workout
+	44,  // 110: plans.v1.TrainingPlanService.CreateTrainingPlan:input_type -> plans.v1.CreateTrainingPlanRequest
+	46,  // 111: plans.v1.TrainingPlanService.GetTrainingPlan:input_type -> plans.v1.GetTrainingPlanRequest
+	48,  // 112: plans.v1.TrainingPlanService.ListTrainingPlans:input_type -> plans.v1.ListTrainingPlansRequest
+	50,  // 113: plans.v1.TrainingPlanService.UpdateTrainingPlan:input_type -> plans.v1.UpdateTrainingPlanRequest
+	52,  // 114: plans.v1.TrainingPlanService.DeleteTrainingPlan:input_type -> plans.v1.DeleteTrainingPlanRequest
+	54,  // 115: plans.v1.TrainingPlanService.SetPlanPeriods:input_type -> plans.v1.SetPlanPeriodsRequest
+	56,  // 116: plans.v1.TrainingPlanService.DeletePlanPeriods:input_type -> plans.v1.DeletePlanPeriodsRequest
+	58,  // 117: plans.v1.TrainingPlanService.ListWorkouts:input_type -> plans.v1.ListWorkoutsRequest
+	60,  // 118: plans.v1.TrainingPlanService.GetWorkout:input_type -> plans.v1.GetWorkoutRequest
+	81,  // 119: plans.v1.TrainingPlanService.CreateWorkouts:input_type -> plans.v1.CreateWorkoutsRequest
+	83,  // 120: plans.v1.TrainingPlanService.UpdateWorkout:input_type -> plans.v1.UpdateWorkoutRequest
+	85,  // 121: plans.v1.TrainingPlanService.DeleteWorkouts:input_type -> plans.v1.DeleteWorkoutsRequest
+	87,  // 122: plans.v1.TrainingPlanService.SetStrengthLog:input_type -> plans.v1.SetStrengthLogRequest
+	89,  // 123: plans.v1.TrainingPlanService.DeleteStrengthLog:input_type -> plans.v1.DeleteStrengthLogRequest
+	67,  // 124: plans.v1.TrainingPlanService.ListWorkoutWeather:input_type -> plans.v1.ListWorkoutWeatherRequest
+	79,  // 125: plans.v1.TrainingPlanService.GetWorkoutWeather:input_type -> plans.v1.GetWorkoutWeatherRequest
+	70,  // 126: plans.v1.TrainingPlanService.GetSweatProfile:input_type -> plans.v1.GetSweatProfileRequest
+	72,  // 127: plans.v1.TrainingPlanService.SetSweatProfile:input_type -> plans.v1.SetSweatProfileRequest
+	102, // 128: plans.v1.TrainingPlanService.GetGearProfile:input_type -> plans.v1.GetGearProfileRequest
+	103, // 129: plans.v1.TrainingPlanService.SetGearProfile:input_type -> plans.v1.SetGearProfileRequest
+	104, // 130: plans.v1.TrainingPlanService.GetGearFeedback:input_type -> plans.v1.GetGearFeedbackRequest
+	105, // 131: plans.v1.TrainingPlanService.SetGearFeedback:input_type -> plans.v1.SetGearFeedbackRequest
+	75,  // 132: plans.v1.TrainingPlanService.GetTouringLimits:input_type -> plans.v1.GetTouringLimitsRequest
+	77,  // 133: plans.v1.TrainingPlanService.SetTouringLimits:input_type -> plans.v1.SetTouringLimitsRequest
+	45,  // 134: plans.v1.TrainingPlanService.CreateTrainingPlan:output_type -> plans.v1.CreateTrainingPlanResponse
+	47,  // 135: plans.v1.TrainingPlanService.GetTrainingPlan:output_type -> plans.v1.GetTrainingPlanResponse
+	49,  // 136: plans.v1.TrainingPlanService.ListTrainingPlans:output_type -> plans.v1.ListTrainingPlansResponse
+	51,  // 137: plans.v1.TrainingPlanService.UpdateTrainingPlan:output_type -> plans.v1.UpdateTrainingPlanResponse
+	53,  // 138: plans.v1.TrainingPlanService.DeleteTrainingPlan:output_type -> plans.v1.DeleteTrainingPlanResponse
+	55,  // 139: plans.v1.TrainingPlanService.SetPlanPeriods:output_type -> plans.v1.SetPlanPeriodsResponse
+	57,  // 140: plans.v1.TrainingPlanService.DeletePlanPeriods:output_type -> plans.v1.DeletePlanPeriodsResponse
+	59,  // 141: plans.v1.TrainingPlanService.ListWorkouts:output_type -> plans.v1.ListWorkoutsResponse
+	61,  // 142: plans.v1.TrainingPlanService.GetWorkout:output_type -> plans.v1.GetWorkoutResponse
+	82,  // 143: plans.v1.TrainingPlanService.CreateWorkouts:output_type -> plans.v1.CreateWorkoutsResponse
+	84,  // 144: plans.v1.TrainingPlanService.UpdateWorkout:output_type -> plans.v1.UpdateWorkoutResponse
+	86,  // 145: plans.v1.TrainingPlanService.DeleteWorkouts:output_type -> plans.v1.DeleteWorkoutsResponse
+	88,  // 146: plans.v1.TrainingPlanService.SetStrengthLog:output_type -> plans.v1.SetStrengthLogResponse
+	90,  // 147: plans.v1.TrainingPlanService.DeleteStrengthLog:output_type -> plans.v1.DeleteStrengthLogResponse
+	68,  // 148: plans.v1.TrainingPlanService.ListWorkoutWeather:output_type -> plans.v1.ListWorkoutWeatherResponse
+	80,  // 149: plans.v1.TrainingPlanService.GetWorkoutWeather:output_type -> plans.v1.GetWorkoutWeatherResponse
+	71,  // 150: plans.v1.TrainingPlanService.GetSweatProfile:output_type -> plans.v1.GetSweatProfileResponse
+	73,  // 151: plans.v1.TrainingPlanService.SetSweatProfile:output_type -> plans.v1.SetSweatProfileResponse
+	106, // 152: plans.v1.TrainingPlanService.GetGearProfile:output_type -> plans.v1.GetGearProfileResponse
+	107, // 153: plans.v1.TrainingPlanService.SetGearProfile:output_type -> plans.v1.SetGearProfileResponse
+	108, // 154: plans.v1.TrainingPlanService.GetGearFeedback:output_type -> plans.v1.GetGearFeedbackResponse
+	109, // 155: plans.v1.TrainingPlanService.SetGearFeedback:output_type -> plans.v1.SetGearFeedbackResponse
+	76,  // 156: plans.v1.TrainingPlanService.GetTouringLimits:output_type -> plans.v1.GetTouringLimitsResponse
+	78,  // 157: plans.v1.TrainingPlanService.SetTouringLimits:output_type -> plans.v1.SetTouringLimitsResponse
+	134, // [134:158] is the sub-list for method output_type
+	110, // [110:134] is the sub-list for method input_type
+	110, // [110:110] is the sub-list for extension type_name
+	110, // [110:110] is the sub-list for extension extendee
+	0,   // [0:110] is the sub-list for field type_name
 }
 
 func init() { file_plans_v1_plans_proto_init() }
@@ -10406,16 +10614,16 @@ func file_plans_v1_plans_proto_init() {
 	}
 	file_plans_v1_plans_proto_msgTypes[17].OneofWrappers = []any{}
 	file_plans_v1_plans_proto_msgTypes[19].OneofWrappers = []any{}
-	file_plans_v1_plans_proto_msgTypes[44].OneofWrappers = []any{}
-	file_plans_v1_plans_proto_msgTypes[50].OneofWrappers = []any{}
-	file_plans_v1_plans_proto_msgTypes[55].OneofWrappers = []any{}
+	file_plans_v1_plans_proto_msgTypes[45].OneofWrappers = []any{}
+	file_plans_v1_plans_proto_msgTypes[51].OneofWrappers = []any{}
+	file_plans_v1_plans_proto_msgTypes[56].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_plans_v1_plans_proto_rawDesc), len(file_plans_v1_plans_proto_rawDesc)),
 			NumEnums:      18,
-			NumMessages:   72,
+			NumMessages:   73,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

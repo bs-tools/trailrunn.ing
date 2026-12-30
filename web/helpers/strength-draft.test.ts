@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { create } from "@bufbuild/protobuf";
 import type { MessageInitShape } from "@bufbuild/protobuf";
-import { WeightUnit } from "gen/plans/v1/equipment_pb";
+import { Equipment, WeightUnit } from "gen/plans/v1/equipment_pb";
 import {
   ExerciseEffort,
   PlannedExerciseSchema,
@@ -11,7 +11,7 @@ import {
 } from "gen/plans/v1/plans_pb";
 import type { PlannedExercise, StrengthWorkout } from "gen/plans/v1/plans_pb";
 
-import { initialDraft, mergeDraft } from "./strength-draft";
+import { initialDraft, loggedSetOf, mergeDraft } from "./strength-draft";
 import type { Draft, DraftSet } from "./strength-draft";
 
 const pounds = (value: number) => ({ unit: WeightUnit.POUNDS, value });
@@ -67,6 +67,52 @@ const doneSet = (set: DraftSet | undefined): DraftSet => {
 // Banded is a workout of band walks with a band.
 const banded = (band: string) =>
   workout(exercise({ band, exerciseId: "walk", reps: 12, sets: 3 }));
+
+// Ankles are ankle weights on both legs.
+const ankles = (value: number) => ({
+  count: 2,
+  equipment: Equipment.ANKLE_WEIGHTS,
+  weight: pounds(value),
+});
+
+describe("loggedSetOf", () => {
+  it("logs the planned weights, without those set to 0", () => {
+    const { draft } = initialDraft(
+      null,
+      workout(
+        exercise({
+          addedWeights: [ankles(2)],
+          exerciseId: "calf",
+          sets: 1,
+          weight: pounds(15),
+          weightCount: 1,
+          weightEquipment: Equipment.DUMBBELLS,
+        })
+      )
+    );
+    const set = at(at(draft.exercises, 0).sets, 0);
+    const logged = loggedSetOf(set);
+    assert.deepEqual(logged.addedWeights, [ankles(2)]);
+    assert.deepEqual(logged.weight, pounds(15));
+    assert.equal(logged.weightCount, 1);
+    assert.equal(logged.weightEquipment, Equipment.DUMBBELLS);
+    const none = { ...at(set.addedWeights ?? [], 0), value: 0 };
+    const without = loggedSetOf({ ...set, addedWeights: [none] });
+    assert.deepEqual(without.addedWeights, []);
+  });
+
+  it("logs sets kept from before", () => {
+    const logged = loggedSetOf({
+      done: true,
+      holdSeconds: 0,
+      reps: 8,
+      weight: pounds(10),
+    });
+    assert.deepEqual(logged.weight, pounds(10));
+    assert.deepEqual(logged.addedWeights, []);
+    assert.equal(logged.weightEquipment, Equipment.UNSPECIFIED);
+  });
+});
 
 describe("mergeDraft", () => {
   it("takes a new band for sets not done, keeping done and edited ones", () => {

@@ -225,14 +225,20 @@ func plannedExerciseFromProto(e *plansv1.PlannedExercise) (*plans.PlannedExercis
 	if err != nil {
 		return nil, err
 	}
-	var weightEquipment plans.Equipment
-	if kind := e.GetWeightEquipment(); kind != plansv1.Equipment_EQUIPMENT_UNSPECIFIED {
-		weightEquipment = equipmentKinds[kind]
-		if !weightEquipment.Weighted() {
-			return nil, errors.New("weight_equipment must be DUMBBELLS, KETTLEBELL, BARBELL, MEDICINE_BALL or ANKLE_WEIGHTS")
+	weightEquipment, err := weightKindFromProto(weight, e.GetWeightEquipment(), e.GetWeightCount())
+	if err != nil {
+		return nil, err
+	}
+	addedWeights, err := addedWeightsFromProto("added_weights", e.GetAddedWeights())
+	if err != nil {
+		return nil, err
+	}
+	for _, added := range addedWeights {
+		if weightEquipment == "" || e.GetWeightCount() == 0 {
+			return nil, errors.New("added_weights go with a main weight; set weight, weight_equipment and weight_count to one of them")
 		}
-		if weight.Value == 0 {
-			return nil, errors.New("weight_equipment needs weight; leave both unset for bodyweight")
+		if added.Equipment == weightEquipment {
+			return nil, errors.New("added_weights must be of other kinds than weight_equipment")
 		}
 	}
 	if e.GetTargetEffort() < 0 || e.GetTargetEffort() > maxTargetEffort {
@@ -249,6 +255,8 @@ func plannedExerciseFromProto(e *plansv1.PlannedExercise) (*plans.PlannedExercis
 		Weight:          weight,
 		WeightEquipment: weightEquipment,
 		Band:            band,
+		WeightCount:     e.GetWeightCount(),
+		AddedWeights:    addedWeights,
 		RestSeconds:     e.GetRestSeconds(),
 		Tempo:           strings.TrimSpace(e.GetTempo()),
 		TargetEffort:    e.GetTargetEffort(),
@@ -420,6 +428,8 @@ func plannedExerciseToProto(e *plans.PlannedExercise) *plansv1.PlannedExercise {
 		Weight:          weightToProto(e.Weight),
 		WeightEquipment: equipmentKindsToProto[e.WeightEquipment],
 		Band:            e.Band,
+		WeightCount:     e.WeightCount,
+		AddedWeights:    addedWeightsToProto(e.AddedWeights),
 		RestSeconds:     e.RestSeconds,
 		Tempo:           e.Tempo,
 		TargetEffort:    e.TargetEffort,
@@ -608,6 +618,14 @@ func loggedExerciseFromProto(e *plansv1.LoggedExercise) (*plans.LoggedExercise, 
 		if err != nil {
 			return nil, err
 		}
+		weightEquipment, err := weightKindFromProto(weight, s.GetWeightEquipment(), s.GetWeightCount())
+		if err != nil {
+			return nil, fmt.Errorf("sets[%d]: %w", j, err)
+		}
+		addedWeights, err := addedWeightsFromProto(fmt.Sprintf("sets[%d].added_weights", j), s.GetAddedWeights())
+		if err != nil {
+			return nil, err
+		}
 		setEffort, ok := exerciseEfforts[s.GetEffort()]
 		if !ok {
 			return nil, fmt.Errorf("sets[%d]: invalid effort %v", j, s.GetEffort())
@@ -618,7 +636,8 @@ func loggedExerciseFromProto(e *plansv1.LoggedExercise) (*plans.LoggedExercise, 
 		}
 		logged.Sets = append(logged.Sets, plans.LoggedSet{
 			Reps: s.GetReps(), HoldSeconds: s.GetHoldSeconds(), LeftReps: s.GetLeftReps(), LeftHoldSeconds: s.GetLeftHoldSeconds(),
-			Weight: weight, Band: band, Effort: setEffort, Stiffness: setStiffness,
+			Weight: weight, WeightEquipment: weightEquipment, WeightCount: s.GetWeightCount(),
+			Band: band, AddedWeights: addedWeights, Effort: setEffort, Stiffness: setStiffness,
 		})
 	}
 	return logged, nil
@@ -647,6 +666,9 @@ func loggedExerciseToProto(e *plans.LoggedExercise) *plansv1.LoggedExercise {
 			LeftHoldSeconds: s.LeftHoldSeconds,
 			Weight:          weightToProto(s.Weight),
 			Band:            s.Band,
+			WeightEquipment: equipmentKindsToProto[s.WeightEquipment],
+			WeightCount:     s.WeightCount,
+			AddedWeights:    addedWeightsToProto(s.AddedWeights),
 			Effort:          exerciseEffortsToProto[s.Effort],
 			Stiffness:       stiffnessesToProto[s.Stiffness],
 		}.Build()

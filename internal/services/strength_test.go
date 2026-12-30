@@ -200,6 +200,41 @@ func TestStrengthWorkouts(t *testing.T) {
 	if got := weighted.GetWorkout().GetStrength(); got.GetExercises()[1].GetWeightEquipment() != plansv1.Equipment_EQUIPMENT_ANKLE_WEIGHTS || len(got.GetEquipmentIssues()) != 2 {
 		t.Errorf("got %v, want planks with ankle weights the user doesn't have", got)
 	}
+	// Weights of other kinds go on top of it, each checked against the
+	// user's: they have 25 lb dumbbells, but not 30 lb.
+	added := func(kind plansv1.Equipment, weight *plansv1.Weight) *plansv1.AddedWeight {
+		return plansv1.AddedWeight_builder{Equipment: kind, Weight: weight, Count: 1}.Build()
+	}
+	planks.SetAddedWeights([]*plansv1.AddedWeight{added(plansv1.Equipment_EQUIPMENT_DUMBBELLS, pounds(30))})
+	_, err = updatePlanks()
+	wantCode(t, err, connect.CodeInvalidArgument)
+	planks.SetWeightCount(2)
+	loaded, err := updatePlanks()
+	if err != nil {
+		t.Fatalf("UpdateWorkout with added weights: %v", err)
+	}
+	if got := loaded.GetWorkout().GetStrength(); len(got.GetEquipmentIssues()) != 3 ||
+		len(got.GetExercises()[1].GetAddedWeights()) != 1 || got.GetExercises()[1].GetAddedWeights()[0].GetWeight().GetValue() != 30 {
+		t.Errorf("got %v, want planks with 30 lb dumbbells too, which the user doesn't have", got)
+	}
+	for name, weights := range map[string][]*plansv1.AddedWeight{
+		"the main kind": {added(plansv1.Equipment_EQUIPMENT_ANKLE_WEIGHTS, pounds(3))},
+		"not a weight":  {added(plansv1.Equipment_EQUIPMENT_BENCH, pounds(3))},
+		"no weight":     {added(plansv1.Equipment_EQUIPMENT_DUMBBELLS, nil)},
+		"a kind twice": {
+			added(plansv1.Equipment_EQUIPMENT_DUMBBELLS, pounds(5)), added(plansv1.Equipment_EQUIPMENT_DUMBBELLS, pounds(8)),
+		},
+	} {
+		planks.SetAddedWeights(weights)
+		if _, err := updatePlanks(); connect.CodeOf(err) != connect.CodeInvalidArgument {
+			t.Errorf("%s: got %v, want an invalid argument", name, err)
+		}
+	}
+	planks.SetAddedWeights(nil)
+	planks.SetWeightCount(3)
+	_, err = updatePlanks()
+	wantCode(t, err, connect.CodeInvalidArgument)
+	planks.SetWeightCount(0)
 	planks.SetWeightEquipment(plansv1.Equipment_EQUIPMENT_BENCH)
 	_, err = updatePlanks()
 	wantCode(t, err, connect.CodeInvalidArgument)

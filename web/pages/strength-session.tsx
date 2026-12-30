@@ -15,7 +15,7 @@ import {
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { useQueryClient } from "@tanstack/react-query";
-import { WeightUnit } from "gen/plans/v1/equipment_pb";
+import { Equipment, WeightUnit } from "gen/plans/v1/equipment_pb";
 import {
   getHomeEquipment,
   listExercises,
@@ -51,8 +51,12 @@ import {
   setFeedbackStyles,
   equipmentLabel,
   exerciseEquipment,
+  EQUIPMENT_LABELS,
+  formatTotal,
   formatWeight,
   isBanded,
+  plannedLoads,
+  weightName,
   weightEquipment,
   weightNote,
   formatReps,
@@ -65,8 +69,18 @@ import {
   formatSeconds,
   workoutMuscles,
 } from "helpers/strength";
-import type { Draft, DraftExercise, DraftSet } from "helpers/strength-draft";
-import { initialDraft, mergeDraft, started } from "helpers/strength-draft";
+import type {
+  Draft,
+  DraftExercise,
+  DraftSet,
+  DraftWeight,
+} from "helpers/strength-draft";
+import {
+  initialDraft,
+  loggedSetOf,
+  mergeDraft,
+  started,
+} from "helpers/strength-draft";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 
@@ -94,6 +108,14 @@ const planKeyOf = (item: PlannedExercise): string =>
     item.weight?.value ?? 0,
     item.weight?.unit ?? 0,
     item.band,
+    item.weightEquipment,
+    item.weightCount,
+    ...item.addedWeights.flatMap((added) => [
+      added.equipment,
+      added.weight?.value ?? 0,
+      added.weight?.unit ?? 0,
+      added.count,
+    ]),
   ].join(",");
 
 /**
@@ -288,18 +310,7 @@ const Session: React.FC<SessionProps> = ({
             effort: exercise.effort,
             exerciseId: exercise.exerciseId,
             notes: exercise.notes.trim(),
-            sets: exercise.sets
-              .filter((set) => set.done)
-              .map((set) => ({
-                band: set.band ?? "",
-                effort: set.effort ?? ExerciseEffort.UNSPECIFIED,
-                holdSeconds: set.holdSeconds,
-                leftHoldSeconds: set.leftHoldSeconds ?? 0,
-                leftReps: set.leftReps ?? 0,
-                reps: set.reps,
-                stiffness: set.stiffness ?? Stiffness.UNSPECIFIED,
-                weight: set.weight.value > 0 ? set.weight : undefined,
-              })),
+            sets: exercise.sets.filter((set) => set.done).map(loggedSetOf),
             stiffness: exercise.stiffness ?? Stiffness.UNSPECIFIED,
             volume: exercise.volume,
           })),
@@ -977,7 +988,7 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
               <p className="text-sm font-medium text-gray-600">
                 {noun} {current + 1} of {sets.length}
               </p>
-              <p className="text-3xl font-semibold tabular-nums">
+              <p className="text-center text-3xl font-semibold tabular-nums">
                 {formatReps(
                   set.reps,
                   set.holdSeconds,
@@ -986,6 +997,13 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
                   set.leftHoldSeconds
                 )}
                 {set.weight.value > 0 && ` · ${formatWeight(set.weight)}`}
+                {(set.addedWeights ?? [])
+                  .filter((added) => added.value > 0)
+                  .map(
+                    (added) =>
+                      ` + ${(added.count ?? 1) > 1 ? `${added.count} × ` : ""}${formatWeight(added)}`
+                  )
+                  .join("")}
                 {(set.band ?? "") !== "" && ` · ${set.band}`}
               </p>
               <div className="flex w-full flex-col gap-1.5">
@@ -1144,9 +1162,20 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
   if (!bodyweight || (!easy && planned.band === "")) {
     stats.push({
       label: "Weight",
-      sub: weightNote(weightEquipment(planned, exercise)),
+      sub: weightNote(weightEquipment(planned, exercise), planned.weightCount),
       value: formatWeight(planned.weight),
     });
+  }
+  for (const added of planned.addedWeights) {
+    stats.push({
+      label: "Plus",
+      sub: weightNote(added.equipment, added.count),
+      value: formatWeight(added.weight),
+    });
+  }
+  const total = formatTotal(plannedLoads(planned, exercise));
+  if (total !== "") {
+    stats.push({ label: "Total", sub: "all the weights", value: total });
   }
   if (planned.band !== "") {
     stats.push({
@@ -1317,6 +1346,11 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
             byTime={planned.holdSeconds > 0}
             eachSide={eachSide}
             onChange={setSet}
+            onAddWeight={(kind) => {
+              onChange({
+                sets: draft.sets.map((set) => withAddedWeight(set, kind)),
+              });
+            }}
           />
         )}
       </section>
@@ -1352,7 +1386,81 @@ interface AdjustSetsProps {
   // Whether the exercise is done on each side, which can each differ.
   eachSide: boolean;
   onChange: (index: number, change: Partial<DraftSet>) => void;
+  // Adds a kind of weight to every set, to fill in.
+  onAddWeight: (equipment: Equipment) => void;
 }
+
+/**
+ * WithAddedWeight returns a set with a kind of weight on top of its others,
+ * 0 until it's filled in. Ankle weights are usually worn on both legs.
+ */
+const withAddedWeight = (set: DraftSet, equipment: Equipment): DraftSet => {
+  const added = set.addedWeights ?? [];
+  if (added.some((weight) => weight.equipment === equipment)) {
+    return set;
+  }
+  return {
+    ...set,
+    addedWeights: [
+      ...added,
+      {
+        count: equipment === Equipment.ANKLE_WEIGHTS ? 2 : 1,
+        equipment,
+        unit: set.weight.unit,
+        value: 0,
+      },
+    ],
+  };
+};
+
+interface WeightFieldProps {
+  label: string;
+  weight: DraftWeight;
+  onChange: (weight: DraftWeight) => void;
+}
+
+// WeightField edits a weight and its unit.
+const WeightField: React.FC<WeightFieldProps> = ({
+  label,
+  weight,
+  onChange,
+}) => {
+  const unit = weight.unit === WeightUnit.POUNDS ? "lb" : "kg";
+  return (
+    <label className={labelClass}>
+      {label} ({unit})
+      <span className="mt-1 flex gap-1">
+        <NumberInput
+          value={weight.value}
+          decimal
+          onChange={(value) => {
+            onChange({ ...weight, value });
+          }}
+        />
+        <button
+          type="button"
+          aria-label="Switch between kilograms and pounds"
+          title="kg or lb"
+          className="shrink-0 rounded-md px-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 ring-inset"
+          onClick={() => {
+            onChange({
+              ...weight,
+              unit:
+                weight.unit === WeightUnit.POUNDS
+                  ? WeightUnit.KILOGRAMS
+                  : WeightUnit.POUNDS,
+            });
+          }}
+        >
+          {unit}
+        </button>
+      </span>
+    </label>
+  );
+};
+
+// MAX_ADDED_WEIGHTS is how many weights the server takes on top of the main.
+const MAX_ADDED_WEIGHTS = 3;
 
 /**
  * SideValues returns a set's reps or time on the left and right side: the
@@ -1394,111 +1502,160 @@ const AdjustSets: React.FC<AdjustSetsProps> = ({
   byTime,
   eachSide,
   onChange,
-}) => (
-  <div className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-white p-3">
-    {sets.map((set, index) => (
-      <div
-        // Sets keep their order.
-        // oxlint-disable-next-line no-array-index-key
-        key={index}
-        className={`grid items-end gap-2 ${eachSide ? "grid-cols-[3.5rem_1fr_1fr_1fr]" : "grid-cols-[3.5rem_1fr_1fr]"}`}
-      >
-        <span className="pb-2 text-sm font-medium">Set {index + 1}</span>
-        {eachSide ? (
-          (["left", "right"] as const).map((side) => {
-            const [left, right] = sideValues(set, byTime);
+  onAddWeight,
+}) => {
+  // The kinds of weight no set has yet.
+  const used = new Set(
+    sets.flatMap((set) => [
+      set.weight.value > 0 ? set.weight.equipment : undefined,
+      ...(set.addedWeights ?? []).map((added) => added.equipment),
+    ])
+  );
+  const full = sets.some(
+    (set) => (set.addedWeights ?? []).length >= MAX_ADDED_WEIGHTS
+  );
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-white p-3">
+      {sets.map((set, index) => (
+        <div
+          // Sets keep their order.
+          // oxlint-disable-next-line no-array-index-key
+          key={index}
+          className={`grid items-end gap-2 ${eachSide ? "grid-cols-[3.5rem_1fr_1fr_1fr]" : "grid-cols-[3.5rem_1fr_1fr]"}`}
+        >
+          <span className="pb-2 text-sm font-medium">Set {index + 1}</span>
+          {eachSide ? (
+            (["left", "right"] as const).map((side) => {
+              const [left, right] = sideValues(set, byTime);
+              return (
+                <label key={side} className={labelClass}>
+                  {side === "left" ? "Left" : "Right"} ({byTime ? "s" : "reps"})
+                  <span className="mt-1 flex">
+                    <NumberInput
+                      value={side === "left" ? left : right}
+                      onChange={(value) => {
+                        onChange(index, sideChange(set, side, value, byTime));
+                      }}
+                    />
+                  </span>
+                </label>
+              );
+            })
+          ) : (
+            <label className={labelClass}>
+              {byTime ? "Seconds" : "Reps"}
+              <span className="mt-1 flex">
+                <NumberInput
+                  value={byTime ? set.holdSeconds : set.reps}
+                  onChange={(value) => {
+                    onChange(
+                      index,
+                      byTime ? { holdSeconds: value } : { reps: value }
+                    );
+                  }}
+                />
+              </span>
+            </label>
+          )}
+          <WeightField
+            label="Weight"
+            weight={set.weight}
+            onChange={(weight) => {
+              onChange(index, { weight });
+            }}
+          />
+          {set.addedWeights?.map((added, at) => {
+            const count = added.count ?? 1;
+            const name = weightName(added.equipment ?? Equipment.UNSPECIFIED);
+            const change = (weight: DraftWeight) => {
+              onChange(index, {
+                addedWeights: (set.addedWeights ?? []).map((other, position) =>
+                  position === at ? weight : other
+                ),
+              });
+            };
             return (
-              <label key={side} className={labelClass}>
-                {side === "left" ? "Left" : "Right"} ({byTime ? "s" : "reps"})
-                <span className="mt-1 flex">
-                  <NumberInput
-                    value={side === "left" ? left : right}
-                    onChange={(value) => {
-                      onChange(index, sideChange(set, side, value, byTime));
-                    }}
-                  />
-                </span>
-              </label>
+              <div
+                key={added.equipment}
+                className="col-span-full grid grid-cols-[1fr_auto] items-end gap-1 pl-16"
+              >
+                <WeightField
+                  label={
+                    count > 1 ? `Plus ${count} ${name}s, each` : `Plus ${name}`
+                  }
+                  weight={added}
+                  onChange={change}
+                />
+                <button
+                  type="button"
+                  aria-label={`Use ${count > 1 ? "one" : "two"} ${name}${count > 1 ? "" : "s"}`}
+                  title="One or two"
+                  className="h-9.5 rounded-md px-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 ring-inset"
+                  onClick={() => {
+                    change({ ...added, count: count > 1 ? 1 : 2 });
+                  }}
+                >
+                  × {count}
+                </button>
+              </div>
             );
-          })
-        ) : (
-          <label className={labelClass}>
-            {byTime ? "Seconds" : "Reps"}
-            <span className="mt-1 flex">
-              <NumberInput
-                value={byTime ? set.holdSeconds : set.reps}
-                onChange={(value) => {
-                  onChange(
-                    index,
-                    byTime ? { holdSeconds: value } : { reps: value }
-                  );
+          })}
+          {bands !== undefined && (
+            <label className={`${labelClass} col-span-full pl-16`}>
+              Band
+              <select
+                aria-label={`Band of set ${index + 1}`}
+                className={`${inputClass} mt-1 text-base`}
+                value={findBand(bands, set.band ?? "")?.band.name ?? set.band}
+                onChange={(event) => {
+                  onChange(index, { band: event.target.value });
                 }}
-              />
-            </span>
-          </label>
-        )}
-        <label className={labelClass}>
-          Weight ({set.weight.unit === WeightUnit.POUNDS ? "lb" : "kg"})
-          <span className="mt-1 flex gap-1">
-            <NumberInput
-              value={set.weight.value}
-              decimal
-              onChange={(value) => {
-                onChange(index, { weight: { ...set.weight, value } });
-              }}
-            />
-            <button
-              type="button"
-              aria-label="Switch between kilograms and pounds"
-              title="kg or lb"
-              className="shrink-0 rounded-md px-2 text-sm font-medium text-gray-700 ring-1 ring-gray-300 ring-inset"
-              onClick={() => {
-                onChange(index, {
-                  weight: {
-                    ...set.weight,
-                    unit:
-                      set.weight.unit === WeightUnit.POUNDS
-                        ? WeightUnit.KILOGRAMS
-                        : WeightUnit.POUNDS,
-                  },
-                });
-              }}
-            >
-              {set.weight.unit === WeightUnit.POUNDS ? "lb" : "kg"}
-            </button>
-          </span>
-        </label>
-        {bands !== undefined && (
-          <label className={`${labelClass} col-span-full pl-16`}>
-            Band
-            <select
-              aria-label={`Band of set ${index + 1}`}
-              className={`${inputClass} mt-1 text-base`}
-              value={findBand(bands, set.band ?? "")?.band.name ?? set.band}
-              onChange={(event) => {
-                onChange(index, { band: event.target.value });
-              }}
-            >
-              <option value="">None</option>
-              {/* A band the user no longer lists can still be the set's. */}
-              {(set.band ?? "") !== "" &&
-                findBand(bands, set.band ?? "") === undefined && (
-                  <option value={set.band}>{set.band}</option>
-                )}
-              {bands.map(({ band }) => (
-                <option key={band.name} value={band.name}>
-                  {[band.name, formatResistance(band)]
-                    .filter((part) => part !== "")
-                    .join(" · ")}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
-    ))}
-  </div>
-);
+              >
+                <option value="">None</option>
+                {/* A band the user no longer lists can still be the set's. */}
+                {(set.band ?? "") !== "" &&
+                  findBand(bands, set.band ?? "") === undefined && (
+                    <option value={set.band}>{set.band}</option>
+                  )}
+                {bands.map(({ band }) => (
+                  <option key={band.name} value={band.name}>
+                    {[band.name, formatResistance(band)]
+                      .filter((part) => part !== "")
+                      .join(" · ")}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      ))}
+      {!full && (
+        <select
+          aria-label="Add a weight to the sets"
+          className={`${inputClass} text-base`}
+          value=""
+          onChange={(event) => {
+            const kind = EQUIPMENT_LABELS.find(
+              ({ equipment }) => String(equipment) === event.target.value
+            );
+            if (kind !== undefined) {
+              onAddWeight(kind.equipment);
+            }
+          }}
+        >
+          <option value="">Add another weight…</option>
+          {EQUIPMENT_LABELS.filter(
+            ({ equipment, weighted }) => weighted && !used.has(equipment)
+          ).map(({ equipment, label }) => (
+            <option key={equipment} value={equipment}>
+              {label}
+            </option>
+          ))}
+        </select>
+      )}
+    </div>
+  );
+};
 
 interface NumberInputProps {
   value: number;

@@ -226,20 +226,51 @@ func loggedSet(planned *plans.PlannedExercise, s fit.Set) plans.LoggedSet {
 		set.HoldSeconds = int32(math.Round(s.Duration.Seconds()))
 	}
 	if s.WeightKilograms > 0 {
+		setWeights(&set, planned, s)
+	}
+	return set
+}
+
+// setWeights sets the weights of a set to what they were from the total the
+// watch recorded.
+func setWeights(set *plans.LoggedSet, planned *plans.PlannedExercise, s fit.Set) {
+	if planned.Weight.Value == 0 {
 		unit := plans.Kilograms
-		if planned.Weight.Value > 0 {
-			unit = planned.Weight.Unit
-		} else if s.Pounds {
+		if s.Pounds {
 			unit = plans.Pounds
 		}
 		set.Weight = weightIn(s.WeightKilograms, unit)
-		// Watches store weights in sixteenths of a kilogram, so a planned
-		// weight that's that close is the one used.
-		if planned.Weight.Value > 0 && math.Abs(planned.Weight.Kilograms()-s.WeightKilograms) < 0.07 {
-			set.Weight = planned.Weight
-		}
+		return
 	}
-	return set
+	set.Weight, set.WeightEquipment, set.WeightCount = planned.Weight, planned.WeightEquipment, planned.WeightCount
+	set.AddedWeights = planned.AddedWeights
+	// Watches store weights in sixteenths of a kilogram, so a planned weight
+	// that's that close is the one used. The weight of one is taken to be as
+	// planned too, as some enter it rather than the total.
+	near := func(w plans.Weight) bool { return math.Abs(w.Kilograms()-s.WeightKilograms) < 0.07 }
+	total := planned.TotalWeight()
+	if near(total) || near(planned.Weight) {
+		return
+	}
+	// Otherwise the main weight is what changed, as the one progressed, unless
+	// the total is too light to have the others too.
+	count := math.Round((total.Kilograms() - addedKilograms(planned)) / planned.Weight.Kilograms())
+	if each := (s.WeightKilograms - addedKilograms(planned)) / count; each > 0 {
+		set.Weight = weightIn(each, planned.Weight.Unit)
+		return
+	}
+	set.AddedWeights = nil
+	set.Weight = weightIn(s.WeightKilograms/count, planned.Weight.Unit)
+}
+
+// addedKilograms returns the total of the weights on top of an exercise's
+// main one.
+func addedKilograms(e *plans.PlannedExercise) float64 {
+	var total float64
+	for _, added := range e.AddedWeights {
+		total += added.Weight.Kilograms() * float64(added.Count)
+	}
+	return total
 }
 
 // weightIn returns a weight in kilograms in a unit, rounded to a tenth.
@@ -546,7 +577,7 @@ func exerciseSteps(e *plans.PlannedExercise, nextOrder func() int) []garmin.Work
 				step.DurationType = "OPEN"
 			}
 			if e.Weight.Value > 0 {
-				step.WeightValue = math.Round(e.Weight.Kilograms()*100) / 100
+				step.WeightValue = math.Round(e.TotalWeight().Kilograms()*100) / 100
 				step.WeightDisplayUnit = "KILOGRAM"
 				if e.Weight.Unit == plans.Pounds {
 					step.WeightDisplayUnit = "POUND"
@@ -578,6 +609,8 @@ func stepDescription(e *plans.PlannedExercise, withName bool, side int) string {
 	case e.ExerciseEachSide && e.Reps > 0:
 		add("Each side")
 	}
+	// A step has a single weight, which is the total.
+	add(e.WeightsNote())
 	if e.Band != "" {
 		add("Band: " + e.Band)
 	}

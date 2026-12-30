@@ -16,8 +16,14 @@ import type { Equipment, Weight } from "gen/plans/v1/equipment_pb";
 import { getHomeEquipment } from "gen/plans/v1/exercises-ExerciseService_connectquery";
 import type { Exercise } from "gen/plans/v1/exercises_pb";
 import { updateWorkout } from "gen/plans/v1/plans-TrainingPlanService_connectquery";
-import type { StrengthWorkout, Workout } from "gen/plans/v1/plans_pb";
+import type {
+  EquipmentIssue,
+  PlannedExercise,
+  StrengthWorkout,
+  Workout,
+} from "gen/plans/v1/plans_pb";
 import {
+  AddedWeightSchema,
   PlannedExerciseSchema,
   StrengthWorkoutSchema,
   TrainingPlanService,
@@ -94,8 +100,12 @@ const EquipmentCheck: React.FC<EquipmentCheckProps> = ({
       }
       // Weights are of the weighted kinds, like dumbbells or ankle weights.
       let weight = "";
-      if (isWeighted(equipment) && hasWeight(planned.weight)) {
-        weight = formatWeight(planned.weight);
+      const added = planned.addedWeights.find(
+        (item) => item.equipment === equipment
+      );
+      const used = added?.weight ?? planned.weight;
+      if (isWeighted(equipment) && hasWeight(used)) {
+        weight = formatWeight(used);
       } else if (isBanded(equipment)) {
         weight = planned.band;
       }
@@ -110,10 +120,23 @@ const EquipmentCheck: React.FC<EquipmentCheckProps> = ({
   if (needed.length === 0) {
     return null;
   }
+  // WeightSwap puts a weight in place of the one an issue is with.
+  const weightSwap = (issue: EquipmentIssue, weight: Weight) => {
+    const added = strength.exercises[issue.exerciseIndex]?.addedWeights ?? [];
+    return added.some((item) => item.equipment === issue.equipment)
+      ? {
+          addedWeights: added.map((item) =>
+            item.equipment === issue.equipment
+              ? create(AddedWeightSchema, { ...item, weight })
+              : item
+          ),
+        }
+      : { weight };
+  };
   // Swaps the planned weight or band of an exercise for one the user has.
   const swapFor = (
     index: number,
-    change: { weight: Weight } | { band: string }
+    change: Partial<Pick<PlannedExercise, "addedWeights" | "band" | "weight">>
   ) => {
     swap.mutate({
       updateMask: { paths: ["strength"] },
@@ -162,7 +185,10 @@ const EquipmentCheck: React.FC<EquipmentCheckProps> = ({
                         className={`${position === 0 ? primaryButton : secondaryButton} h-10`}
                         disabled={swap.isPending}
                         onClick={() => {
-                          swapFor(issue.exerciseIndex, { weight });
+                          swapFor(
+                            issue.exerciseIndex,
+                            weightSwap(issue, weight)
+                          );
                         }}
                       >
                         Use {formatWeight(weight)}

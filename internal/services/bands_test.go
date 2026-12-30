@@ -28,14 +28,25 @@ func TestBands(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The logs keep the weights on top of the main one too.
+	ankles := []*plansv1.AddedWeight{plansv1.AddedWeight_builder{
+		Equipment: plansv1.Equipment_EQUIPMENT_ANKLE_WEIGHTS, Weight: pounds(3), Count: 2,
+	}.Build()}
 	strength := func(band string) *plansv1.StrengthWorkout {
 		return plansv1.StrengthWorkout_builder{Exercises: []*plansv1.PlannedExercise{
-			plansv1.PlannedExercise_builder{ExerciseId: walkID, Sets: 2, Reps: 12, Band: band}.Build(),
+			plansv1.PlannedExercise_builder{
+				ExerciseId: walkID, Sets: 2, Reps: 12, Band: band,
+				Weight: pounds(10), WeightEquipment: plansv1.Equipment_EQUIPMENT_DUMBBELLS, WeightCount: 1, AddedWeights: ankles,
+			}.Build(),
 		}}.Build()
 	}
 	setHome := func(equipment plansv1.Equipment, bands ...*plansv1.Band) (*plansv1.SetHomeEquipmentResponse, error) {
 		return e.exercises.SetHomeEquipment(ctx, plansv1.SetHomeEquipmentRequest_builder{
-			Equipment: []*plansv1.OwnedEquipment{plansv1.OwnedEquipment_builder{Equipment: equipment, Bands: bands}.Build()},
+			Equipment: []*plansv1.OwnedEquipment{
+				plansv1.OwnedEquipment_builder{Equipment: equipment, Bands: bands}.Build(),
+				plansv1.OwnedEquipment_builder{Equipment: plansv1.Equipment_EQUIPMENT_DUMBBELLS}.Build(),
+				plansv1.OwnedEquipment_builder{Equipment: plansv1.Equipment_EQUIPMENT_ANKLE_WEIGHTS}.Build(),
+			},
 		}.Build())
 	}
 	green := plansv1.Band_builder{Name: "Green"}.Build()
@@ -62,7 +73,7 @@ func TestBands(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SetHomeEquipment with bands: %v", err)
 	}
-	if got := home.GetEquipment()[0].GetBands(); len(got) != 2 || got[0].GetName() != "Green" || got[0].HasResistance() ||
+	if got := home.GetEquipment()[1].GetBands(); len(got) != 2 || got[0].GetName() != "Green" || got[0].HasResistance() ||
 		got[1].GetResistance().GetValue() != 15 || got[1].GetMaxResistance().GetValue() != 35 {
 		t.Errorf("unexpected bands %v", got)
 	}
@@ -105,7 +116,10 @@ func TestBands(t *testing.T) {
 		Log: plansv1.StrengthLog_builder{Exercises: []*plansv1.LoggedExercise{
 			plansv1.LoggedExercise_builder{ExerciseId: walkID, Sets: []*plansv1.LoggedSet{
 				plansv1.LoggedSet_builder{Reps: 12, Band: "Green", Effort: plansv1.ExerciseEffort_EXERCISE_EFFORT_TOO_EASY}.Build(),
-				plansv1.LoggedSet_builder{Reps: 10, Band: "Red"}.Build(),
+				plansv1.LoggedSet_builder{
+					Reps: 10, Band: "Red", AddedWeights: ankles,
+					Weight: pounds(15), WeightEquipment: plansv1.Equipment_EQUIPMENT_KETTLEBELL, WeightCount: 1,
+				}.Build(),
 			}}.Build(),
 		}}.Build(),
 	}.Build()); err != nil {
@@ -119,6 +133,11 @@ func TestBands(t *testing.T) {
 		t.Fatalf("got %d entries, want 1", len(history.GetEntries()))
 	}
 	entry := history.GetEntries()[0]
+	if planned, sets := entry.GetPlanned().GetAddedWeights(), entry.GetLogged().GetSets(); len(planned) != 1 ||
+		len(sets[0].GetAddedWeights()) != 0 || len(sets[1].GetAddedWeights()) != 1 || sets[1].GetAddedWeights()[0].GetCount() != 2 ||
+		entry.GetPlanned().GetWeightCount() != 1 || sets[1].GetWeightCount() != 1 || sets[1].GetWeightEquipment() != plansv1.Equipment_EQUIPMENT_KETTLEBELL {
+		t.Errorf("got history %v, want ankle weights planned and in the second set", entry)
+	}
 	if sets := entry.GetLogged().GetSets(); entry.GetPlanned().GetBand() != "green" || len(sets) != 2 || sets[0].GetBand() != "Green" || sets[1].GetBand() != "Red" {
 		t.Errorf("unexpected history %v", entry)
 	}

@@ -154,18 +154,43 @@ func bandIssue(index int, e *PlannedExercise, bands []Band) *EquipmentIssue {
 }
 
 // Equipment returns the equipment the exercise is done with: the exercise's
-// own, with what its weight is in place of the weights it lists, if said.
+// own, with what its weights are in place of the weights it lists, if said.
 func (e *PlannedExercise) Equipment() []Equipment {
 	if e.WeightEquipment == "" {
 		return e.ExerciseEquipment
 	}
 	equipment := []Equipment{e.WeightEquipment}
+	for _, added := range e.AddedWeights {
+		equipment = append(equipment, added.Equipment)
+	}
 	for _, own := range e.ExerciseEquipment {
 		if !own.Weighted() {
 			equipment = append(equipment, own)
 		}
 	}
 	return equipment
+}
+
+// weightOf returns the weight of a kind of equipment the exercise is done
+// with: an added one, or else the main one.
+func (e *PlannedExercise) weightOf(equipment Equipment) Weight {
+	for _, added := range e.AddedWeights {
+		if added.Equipment == equipment {
+			return added.Weight
+		}
+	}
+	return e.Weight
+}
+
+// anyWeightOwned reports whether the plan doesn't say which of the
+// exercise's weights its weight is, and the user has it in one of them: an
+// exercise with a dumbbell and ankle weights doesn't need both to weigh as
+// much.
+func (e *PlannedExercise) anyWeightOwned(owned map[Equipment]OwnedEquipment) bool {
+	return e.WeightEquipment == "" && slices.ContainsFunc(e.ExerciseEquipment, func(kind Equipment) bool {
+		have, ok := owned[kind]
+		return ok && kind.Weighted() && (len(have.Weights) == 0 || slices.ContainsFunc(have.Weights, e.Weight.Same))
+	})
 }
 
 // EquipmentIssues returns the exercises the user lacks the equipment or the
@@ -189,6 +214,7 @@ func EquipmentIssues(exercises []*PlannedExercise, home *HomeEquipment) []Equipm
 				issues = append(issues, *issue)
 			}
 		}
+		weightChecked := e.anyWeightOwned(owned)
 		for _, needed := range e.Equipment() {
 			// The band planned is what's needed, whichever kind it is.
 			if checkBand && needed.Banded() {
@@ -205,13 +231,16 @@ func EquipmentIssues(exercises []*PlannedExercise, home *HomeEquipment) []Equipm
 			}
 			// Equipment without weights listed is taken to come in any
 			// weight, like adjustable dumbbells.
-			if !needed.Weighted() || e.Weight.Value == 0 || len(have.Weights) == 0 {
+			weight := e.weightOf(needed)
+			if !needed.Weighted() || weight.Value == 0 || len(have.Weights) == 0 || weightChecked {
 				continue
 			}
-			if slices.ContainsFunc(have.Weights, e.Weight.Same) {
+			if slices.ContainsFunc(have.Weights, weight.Same) {
 				continue
 			}
-			closest := closestWeights(e.Weight, have.Weights)
+			// The weight is of one of the kinds, so it's one issue.
+			weightChecked = e.WeightEquipment == ""
+			closest := closestWeights(weight, have.Weights)
 			names := make([]string, len(closest))
 			for j, w := range closest {
 				names[j] = w.String()
@@ -221,7 +250,7 @@ func EquipmentIssues(exercises []*PlannedExercise, home *HomeEquipment) []Equipm
 				Equipment:      needed,
 				ClosestWeights: closest,
 				Description: fmt.Sprintf("%s is planned with %s, and you have %s ones", e.ExerciseName,
-					weightedName(needed, e.Weight), strings.Join(names, " and ")),
+					weightedName(needed, weight), strings.Join(names, " and ")),
 			})
 		}
 	}

@@ -1774,6 +1774,8 @@ type StrengthLogExercise struct {
 	PlannedLeftHoldSeconds pgtype.Int4
 	PlannedWeightEquipment NullEquipment
 	PlannedBand            pgtype.Text
+	PlannedAddedWeights    json.RawMessage
+	PlannedWeightCount     pgtype.Int4
 }
 
 type StrengthLogSet struct {
@@ -1789,6 +1791,9 @@ type StrengthLogSet struct {
 	LeftReps        int32
 	LeftHoldSeconds int32
 	Band            string
+	AddedWeights    json.RawMessage
+	WeightCount     int32
+	WeightEquipment NullEquipment
 }
 
 type SweatProfile struct {
@@ -1933,4 +1938,6 @@ type WorkoutExercise struct {
 	LeftHoldSeconds int32
 	WeightEquipment NullEquipment
 	Band            string
+	AddedWeights    json.RawMessage
+	WeightCount     int32
 }

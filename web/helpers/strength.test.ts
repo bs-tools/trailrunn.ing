@@ -20,6 +20,7 @@ import {
   exerciseEquipment,
   formatDose,
   formatSet,
+  formatTotal,
   weightEquipment,
   weightNote,
 } from "./strength";
@@ -153,5 +154,68 @@ describe("bands", () => {
       ),
       [Equipment.MINI_BAND]
     );
+  });
+});
+
+// Text puts plain spaces in place of those lines don't break at.
+const text = (value: string) => value.replaceAll("\u00A0", " ");
+
+describe("added weights", () => {
+  const cuffs = {
+    count: 2,
+    equipment: Equipment.ANKLE_WEIGHTS,
+    weight: pounds(2),
+  };
+  const planned = create(PlannedExerciseSchema, {
+    addedWeights: [cuffs],
+    reps: 12,
+    sets: 3,
+    weight: pounds(15),
+    weightCount: 1,
+    weightEquipment: Equipment.DUMBBELLS,
+  });
+
+  it("names each weight and their total", () => {
+    assert.equal(
+      text(formatDose(planned, { eachSide: false, equipment: [] })),
+      "3 × 12 · 15 lb dumbbell + 2 × 2 lb ankle weights (19 lb)"
+    );
+    assert.deepEqual(exerciseEquipment(planned, undefined), [
+      Equipment.DUMBBELLS,
+      Equipment.ANKLE_WEIGHTS,
+    ]);
+    const set = create(LoggedSetSchema, {
+      addedWeights: [cuffs],
+      reps: 10,
+      weight: pounds(20),
+      weightCount: 1,
+      weightEquipment: Equipment.DUMBBELLS,
+    });
+    assert.equal(
+      text(formatSet(set)),
+      "10 × 20 lb dumbbell + 2 × 2 lb ankle weights (24 lb)"
+    );
+  });
+
+  it("totals only counts that are known, in the first unit", () => {
+    const load = { equipment: Equipment.DUMBBELLS, ...pounds(20) };
+    assert.equal(formatTotal([{ ...load, count: 0 }]), "");
+    assert.equal(formatTotal([{ ...load, count: 1 }]), "");
+    assert.equal(text(formatTotal([{ ...load, count: 2 }])), "40 lb");
+    const kettlebell = {
+      count: 1,
+      equipment: Equipment.KETTLEBELL,
+      unit: WeightUnit.KILOGRAMS,
+      value: 16,
+    };
+    assert.equal(
+      text(formatTotal([kettlebell, { ...load, count: 1 }])),
+      "25.1 kg"
+    );
+  });
+
+  it("reads a set with a single weight as before", () => {
+    const set = create(LoggedSetSchema, { reps: 8, weight: pounds(25) });
+    assert.equal(text(formatSet(set)), "8 × 25 lb");
   });
 });
