@@ -166,7 +166,7 @@ const ExercisePage: React.FC = () => {
                         >
                           {entry.planned === undefined
                             ? "–"
-                            : formatDose(entry.planned, ex.eachSide)}
+                            : formatDose(entry.planned, ex)}
                         </td>
                         <td
                           className={`${tdClass} whitespace-nowrap tabular-nums`}

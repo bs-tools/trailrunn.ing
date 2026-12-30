@@ -171,11 +171,7 @@ const SharedExercises: React.FC<SharedExercisesProps> = ({
                         {item.exerciseName}
                       </h4>
                       <p className="text-sm text-gray-600 tabular-nums">
-                        {formatDose(
-                          item,
-                          ex?.eachSide ?? false,
-                          rounds !== undefined
-                        )}
+                        {formatDose(item, ex, rounds !== undefined)}
                       </p>
                     </div>
                     {item.notes !== "" && (

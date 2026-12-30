@@ -133,6 +133,12 @@ func strengthExerciseFIT(e *plans.PlannedExercise) fit.StrengthExercise {
 	if e.ExerciseEachSide && !e.Uneven() {
 		notes = append(notes, "Each side")
 	}
+	if note := e.WeightsNote(); note != "" {
+		notes = append(notes, note)
+	}
+	if e.Band != "" {
+		notes = append(notes, "Band: "+e.Band)
+	}
 	if e.Tempo != "" {
 		notes = append(notes, e.Tempo)
 	}
@@ -144,7 +150,7 @@ func strengthExerciseFIT(e *plans.PlannedExercise) fit.StrengthExercise {
 		Notes:           strings.Join(notes, " · "),
 		Reps:            int(e.Reps),
 		Hold:            time.Duration(e.HoldSeconds) * time.Second,
-		WeightKilograms: e.Weight.Kilograms(),
+		WeightKilograms: e.TotalWeight().Kilograms(),
 		Pounds:          e.Weight.Unit == plans.Pounds,
 		Rest:            time.Duration(e.RestSeconds) * time.Second,
 		Intensity:       exerciseIntensities[e.GroupKind],

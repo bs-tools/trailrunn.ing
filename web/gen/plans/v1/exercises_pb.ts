@@ -1131,9 +1131,9 @@ export const ExerciseService: GenService<{
   },
   /**
    * List what the user did in exercises, from the logs of their strength
-   * workouts, in date order: the sets with their reps and weights, what was
-   * planned, and how it felt. Use it to progress the weights and reps of
-   * the next workouts, and to analyze training over time.
+   * workouts, in date order: the sets with their reps, weights and bands,
+   * what was planned, and how it felt. Use it to progress the weights, bands
+   * and reps of the next workouts, and to analyze training over time.
    *
    * @generated from rpc plans.v1.ExerciseService.ListExerciseHistory
    */
@@ -1144,7 +1144,7 @@ export const ExerciseService: GenService<{
   },
   /**
    * Get the equipment the user has at home, with the weights of their
-   * dumbbells and kettlebells. Plan strength workouts with it.
+   * dumbbells and kettlebells, and their bands. Plan strength workouts with it.
    *
    * @generated from rpc plans.v1.ExerciseService.GetHomeEquipment
    */

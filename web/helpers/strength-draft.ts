@@ -1,5 +1,12 @@
-import { WeightUnit } from "gen/plans/v1/equipment_pb";
-import type { PlannedExercise, StrengthWorkout } from "gen/plans/v1/plans_pb";
+import type { MessageInitShape } from "@bufbuild/protobuf";
+import { Equipment, WeightUnit } from "gen/plans/v1/equipment_pb";
+import type {
+  AddedWeight,
+  LoggedSet,
+  LoggedSetSchema,
+  PlannedExercise,
+  StrengthWorkout,
+} from "gen/plans/v1/plans_pb";
 import {
   ExerciseEffort,
   ExerciseVolume,
@@ -7,10 +14,17 @@ import {
   Stiffness,
 } from "gen/plans/v1/plans_pb";
 
-// DraftWeight is a weight in its unit; a value of 0 is bodyweight.
+/*
+ * DraftWeight is a weight in its unit; a value of 0 is bodyweight. Kept
+ * drafts from before weights had equipment and counts have neither.
+ */
 export interface DraftWeight {
   value: number;
   unit: WeightUnit;
+  // What it is, UNSPECIFIED if not said.
+  equipment?: Equipment;
+  // How many are used at once, 0 if not said.
+  count?: number;
 }
 
 // DraftSet is a set of the workout being done.
@@ -32,11 +46,21 @@ export interface DraftSet {
   leftReps?: number;
   leftHoldSeconds?: number;
   weight: DraftWeight;
+  /*
+   * The name of the band used, empty for none. Kept drafts from before
+   * bands have none.
+   */
+  band?: string;
+  /*
+   * The weights used on top of the main one. Kept drafts from before have
+   * none.
+   */
+  addedWeights?: DraftWeight[];
 }
 
 /**
  * DraftPlan is what an exercise's sets were made from: the planned sets,
- * reps, holds and weight, to tell the sets the user edited from those they
+ * reps, holds, weight and band, to tell the sets the user edited from those they
  * didn't when the plan changes.
  */
 export interface DraftPlan {
@@ -46,6 +70,13 @@ export interface DraftPlan {
   leftReps: number;
   leftHoldSeconds: number;
   weight: DraftWeight;
+  // Kept drafts from before bands have none.
+  band?: string;
+  /*
+   * The weights used on top of the main one. Kept drafts from before have
+   * none.
+   */
+  addedWeights?: DraftWeight[];
 }
 
 // DraftExercise is what the user did of a planned exercise so far.
@@ -80,21 +111,77 @@ export interface Draft {
   notes: string;
 }
 
+// DraftWeightsOf returns the weights on top of the main one.
+const draftWeightsOf = (added: AddedWeight[]): DraftWeight[] =>
+  added.map((item) => ({
+    count: item.count,
+    equipment: item.equipment,
+    unit: item.weight?.unit ?? WeightUnit.KILOGRAMS,
+    value: item.weight?.value ?? 0,
+  }));
+
+// MainWeightOf returns the main weight of a planned exercise or logged set.
+const mainWeightOf = (
+  item: Pick<
+    PlannedExercise | LoggedSet,
+    "weight" | "weightEquipment" | "weightCount"
+  >
+): DraftWeight => ({
+  ...(item.weightCount === 0 ? {} : { count: item.weightCount }),
+  ...(item.weightEquipment === Equipment.UNSPECIFIED
+    ? {}
+    : { equipment: item.weightEquipment }),
+  unit: item.weight?.unit ?? WeightUnit.KILOGRAMS,
+  value: item.weight?.value ?? 0,
+});
+
+/**
+ * LoggedSetOf returns a set to log, without the weights the user set to 0.
+ */
+export const loggedSetOf = (
+  set: DraftSet
+): MessageInitShape<typeof LoggedSetSchema> => {
+  const { count, equipment, unit, value } = set.weight;
+  const weighted = value > 0;
+  return {
+    addedWeights: (set.addedWeights ?? [])
+      .filter((added) => added.value > 0)
+      .map((added) => ({
+        count: added.count ?? 1,
+        equipment: added.equipment ?? Equipment.UNSPECIFIED,
+        weight: { unit: added.unit, value: added.value },
+      })),
+    band: set.band ?? "",
+    effort: set.effort ?? ExerciseEffort.UNSPECIFIED,
+    holdSeconds: set.holdSeconds,
+    leftHoldSeconds: set.leftHoldSeconds ?? 0,
+    leftReps: set.leftReps ?? 0,
+    reps: set.reps,
+    stiffness: set.stiffness ?? Stiffness.UNSPECIFIED,
+    weight: weighted ? { unit, value } : undefined,
+    weightCount: weighted ? (count ?? 0) : 0,
+    weightEquipment: weighted
+      ? (equipment ?? Equipment.UNSPECIFIED)
+      : Equipment.UNSPECIFIED,
+  };
+};
+
 // DraftPlanOf returns the plan of a planned exercise.
 export const draftPlanOf = (planned: PlannedExercise): DraftPlan => ({
+  addedWeights: draftWeightsOf(planned.addedWeights),
+  band: planned.band,
   holdSeconds: planned.holdSeconds,
   leftHoldSeconds: planned.leftHoldSeconds,
   leftReps: planned.leftReps,
   reps: planned.reps,
   sets: planned.sets,
-  weight: {
-    unit: planned.weight?.unit ?? WeightUnit.KILOGRAMS,
-    value: planned.weight?.value ?? 0,
-  },
+  weight: mainWeightOf(planned),
 });
 
 // PlannedSet returns a set of a plan, not done yet.
 const plannedSet = (plan: DraftPlan): DraftSet => ({
+  addedWeights: plan.addedWeights ?? [],
+  band: plan.band ?? "",
   done: false,
   effort: ExerciseEffort.UNSPECIFIED,
   holdSeconds: plan.holdSeconds,
@@ -113,7 +200,23 @@ export const plannedSets = (planned: PlannedExercise): DraftSet[] => {
 
 // SameWeight reports whether two weights are the same, bodyweight in any unit.
 const sameWeight = (one: DraftWeight, other: DraftWeight): boolean =>
-  one.value === other.value && (one.value === 0 || one.unit === other.unit);
+  one.value === other.value &&
+  (one.value === 0 ||
+    (one.unit === other.unit &&
+      (one.equipment ?? Equipment.UNSPECIFIED) ===
+        (other.equipment ?? Equipment.UNSPECIFIED) &&
+      (one.count ?? 0) === (other.count ?? 0)));
+
+// SameWeights reports whether two lists of weights are the same.
+const sameWeights = (
+  some: DraftWeight[] | undefined,
+  others: DraftWeight[] | undefined
+): boolean =>
+  (some ?? []).length === (others ?? []).length &&
+  (some ?? []).every((weight, index) => {
+    const other = others?.[index];
+    return other !== undefined && sameWeight(weight, other);
+  });
 
 // SameValues reports whether a set has the values of a plan.
 const sameValues = (set: DraftSet, plan: DraftPlan): boolean =>
@@ -121,6 +224,8 @@ const sameValues = (set: DraftSet, plan: DraftPlan): boolean =>
   set.holdSeconds === plan.holdSeconds &&
   (set.leftReps ?? 0) === plan.leftReps &&
   (set.leftHoldSeconds ?? 0) === plan.leftHoldSeconds &&
+  (set.band ?? "") === (plan.band ?? "") &&
+  sameWeights(set.addedWeights, plan.addedWeights) &&
   sameWeight(set.weight, plan.weight);
 
 // SameSet reports whether two sets are the same, to tell what a merge changed.
@@ -130,6 +235,8 @@ const sameSet = (one: DraftSet, other: DraftSet): boolean =>
   one.holdSeconds === other.holdSeconds &&
   (one.leftReps ?? 0) === (other.leftReps ?? 0) &&
   (one.leftHoldSeconds ?? 0) === (other.leftHoldSeconds ?? 0) &&
+  (one.band ?? "") === (other.band ?? "") &&
+  sameWeights(one.addedWeights, other.addedWeights) &&
   sameWeight(one.weight, other.weight);
 
 // Started reports whether any set of an exercise is done, or it's rated.
@@ -264,6 +371,8 @@ export const draftFromLog = (strength: StrengthWorkout): Draft => {
     }
     used.add(index);
     const sets: DraftSet[] = logged.sets.map((set) => ({
+      addedWeights: draftWeightsOf(set.addedWeights),
+      band: set.band,
       done: true,
       effort: set.effort,
       holdSeconds: set.holdSeconds,
@@ -271,10 +380,7 @@ export const draftFromLog = (strength: StrengthWorkout): Draft => {
       leftReps: set.leftReps,
       reps: set.reps,
       stiffness: set.stiffness,
-      weight: {
-        unit: set.weight?.unit ?? WeightUnit.KILOGRAMS,
-        value: set.weight?.value ?? 0,
-      },
+      weight: mainWeightOf(set),
     }));
     // Sets that weren't done are still there to do.
     sets.push(...plannedSets(item).slice(sets.length));

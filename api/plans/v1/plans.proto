@@ -830,7 +830,7 @@ message ExerciseGroup {
 message EquipmentIssue {
   // The index of the exercise in the workout's exercises.
   int32 exercise_index = 1;
-  // The equipment the user lacks, or lacks the planned weight of.
+  // The equipment the user lacks, or lacks the planned weight or band of.
   Equipment equipment = 2;
   // For a weight the user doesn't have, the closest weights of the
   // equipment they do have, lighter and heavier. Empty if they don't have
@@ -839,6 +839,9 @@ message EquipmentIssue {
   // What's missing, e.g. "Single-leg Romanian deadlift is planned with a
   // 14 kg kettlebell, and you have 12 kg and 16 kg ones".
   string description = 4;
+  // For a band the user doesn't have, the names of the bands they do have,
+  // from the lightest of each kind.
+  repeated string bands = 5;
 }
 
 // An exercise of a strength workout, with what to do: the sets, reps or
@@ -877,7 +880,7 @@ message PlannedExercise {
   // the user's equipment, e.g. 25 pounds for 25 lb dumbbells. Unset for
   // bodyweight. Choose one the user has (see
   // ExerciseService.GetHomeEquipment): they use this weight rather than
-  // picking one on the day.
+  // picking one on the day. Say what it is in weight_equipment.
   Weight weight = 7;
   // The rest after each set in seconds. 0 if none. In a superset or
   // circuit, the rest before the next exercise of the round, usually 0; it
@@ -905,6 +908,46 @@ message PlannedExercise {
   // sides. Only with hold_seconds, and only for exercises done on each
   // side.
   int32 left_hold_seconds = 13;
+  // What the weight is: DUMBBELLS, KETTLEBELL, BARBELL, MEDICINE_BALL or
+  // ANKLE_WEIGHTS, also when it's a single dumbbell. Set it whenever weight
+  // is set, as the user is shown it with the weight, and it's checked
+  // against what they have at home. It's used in place of the exercise's
+  // own weights, e.g. dumbbells for a goblet squat that lists a kettlebell.
+  // If unset, the weight is taken to be of the exercise's own equipment.
+  // Only with weight.
+  Equipment weight_equipment = 14;
+  // The band the exercise is done with: the name of one of the user's bands,
+  // see OwnedEquipment.bands in ExerciseService.GetHomeEquipment. Also with
+  // weight, e.g. a barbell hip thrust with a mini band. Progress it like a
+  // weight: when the sets logged with a band felt too easy, see
+  // LoggedSet.effort, plan the next heavier one of the same kind. If the
+  // user hasn't listed their bands, ask them to on the equipment page.
+  // Empty if none.
+  string band = 15;
+  // Weights used at the same time as weight, each of another kind, e.g. two
+  // 2 lb ankle weights for calf raises with a 15 lb dumbbell in one hand,
+  // 19 lb in total. Only with weight, weight_equipment and weight_count,
+  // which are the main one, usually what's progressed first. Progress each
+  // on its own. At most 3.
+  repeated AddedWeight added_weights = 16;
+  // How many of the weight are used at the same time: 1, e.g. for a single
+  // dumbbell, or 2. Set it whenever weight is set to dumbbells or ankle
+  // weights, as the user is shown the total, and Garmin watches get it.
+  // 0 if not said, which is 1 for a barbell, kettlebell or medicine ball.
+  // Only with weight.
+  int32 weight_count = 17;
+}
+
+// A weight used on top of an exercise's main one.
+message AddedWeight {
+  // What the weight is: DUMBBELLS, KETTLEBELL, BARBELL, MEDICINE_BALL or
+  // ANKLE_WEIGHTS. Required, and each kind only once.
+  Equipment equipment = 1;
+  // The weight of one of them. Required.
+  Weight weight = 2;
+  // How many are used at the same time: 1, or 2, e.g. for an ankle weight on
+  // each leg. Required.
+  int32 count = 3;
 }
 
 // SessionEffort is how hard a whole strength session felt.
@@ -1016,6 +1059,17 @@ message LoggedSet {
   // seconds when it differs from the right side, which hold_seconds is
   // then. 0 when both sides held the same.
   int32 left_hold_seconds = 7;
+  // The band used, by name, as in PlannedExercise. Empty if none.
+  string band = 8;
+  // The weights used on top of weight, as in PlannedExercise. The user can
+  // have used them without weight, or others than planned. At most 3.
+  repeated AddedWeight added_weights = 9;
+  // What the weight was, as in PlannedExercise. Unspecified if not said, as
+  // in older logs, and then as planned. Only with weight.
+  Equipment weight_equipment = 10;
+  // How many of the weight were used at the same time, as in
+  // PlannedExercise. 0 if not said. Only with weight.
+  int32 weight_count = 11;
 }
 
 message CreateTrainingPlanRequest {

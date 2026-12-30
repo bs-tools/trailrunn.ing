@@ -240,11 +240,7 @@ const StrengthWorkoutView: React.FC<StrengthWorkoutViewProps> = ({
                             {item.exerciseName}
                           </span>
                           <span className="text-sm text-gray-700 tabular-nums">
-                            {formatDose(
-                              item,
-                              exercise?.eachSide ?? false,
-                              rounds !== undefined
-                            )}
+                            {formatDose(item, exercise, rounds !== undefined)}
                           </span>
                           {muscleNames !== undefined && (
                             <MuscleLine muscles={muscleNames} />

@@ -1772,6 +1772,10 @@ type StrengthLogExercise struct {
 	Stiffness              string
 	PlannedLeftReps        pgtype.Int4
 	PlannedLeftHoldSeconds pgtype.Int4
+	PlannedWeightEquipment NullEquipment
+	PlannedBand            pgtype.Text
+	PlannedAddedWeights    json.RawMessage
+	PlannedWeightCount     pgtype.Int4
 }
 
 type StrengthLogSet struct {
@@ -1786,6 +1790,10 @@ type StrengthLogSet struct {
 	Stiffness       string
 	LeftReps        int32
 	LeftHoldSeconds int32
+	Band            string
+	AddedWeights    json.RawMessage
+	WeightCount     int32
+	WeightEquipment NullEquipment
 }
 
 type SweatProfile struct {
@@ -1928,4 +1936,8 @@ type WorkoutExercise struct {
 	GroupKind       string
 	LeftReps        int32
 	LeftHoldSeconds int32
+	WeightEquipment NullEquipment
+	Band            string
+	AddedWeights    json.RawMessage
+	WeightCount     int32
 }

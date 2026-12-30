@@ -24,10 +24,17 @@ const (
 	// maxOwnedWeights is how many weights of a kind of equipment the user
 	// can list, enough for a rack of dumbbells in both units.
 	maxOwnedWeights = 30
-	maxAnimations   = 3
-	maxProps        = 6
-	minKeyframes    = 2
-	maxKeyframes    = 8
+	// maxOwnedBands is how many bands of a kind the user can list.
+	maxOwnedBands    = 30
+	maxBandNameRunes = 40
+	// maxAddedWeights is how many weights go on top of the main one.
+	maxAddedWeights = 3
+	// maxWeightCount is how many of a weight are used at once.
+	maxWeightCount = 2
+	maxAnimations  = 3
+	maxProps       = 6
+	minKeyframes   = 2
+	maxKeyframes   = 8
 	// maxKeyframeMilliseconds is the longest move or hold of a keyframe.
 	maxKeyframeMilliseconds = 10000
 	maxCueRunes             = 60
@@ -92,6 +99,110 @@ func weightFromProto(field string, w *plansv1.Weight) (plans.Weight, error) {
 	return weight, nil
 }
 
+// bandNameFromProto validates the name of a band. Empty is none.
+func bandNameFromProto(field, name string) (string, error) {
+	name = strings.TrimSpace(name)
+	if len([]rune(name)) > maxBandNameRunes {
+		return "", fmt.Errorf("%s must be at most %d characters", field, maxBandNameRunes)
+	}
+	return name, nil
+}
+
+// bandFromProto converts and validates a band the user has.
+func bandFromProto(field string, b *plansv1.Band) (plans.Band, error) {
+	var band plans.Band
+	var err error
+	if band.Name, err = bandNameFromProto(field+".name", b.GetName()); err != nil {
+		return plans.Band{}, err
+	}
+	if band.Name == "" {
+		return plans.Band{}, fmt.Errorf("%s.name is required, e.g. its color", field)
+	}
+	if band.Resistance, err = weightFromProto(field+".resistance", b.GetResistance()); err != nil {
+		return plans.Band{}, err
+	}
+	if band.MaxResistance, err = weightFromProto(field+".max_resistance", b.GetMaxResistance()); err != nil {
+		return plans.Band{}, err
+	}
+	if band.MaxResistance.Value > 0 && (band.Resistance.Value == 0 || band.MaxResistance.Kilograms() < band.Resistance.Kilograms()) {
+		return plans.Band{}, fmt.Errorf("%s.max_resistance needs a resistance, the least of the range, that isn't more than it", field)
+	}
+	return band, nil
+}
+
+func bandsToProto(bands []plans.Band) []*plansv1.Band {
+	result := make([]*plansv1.Band, len(bands))
+	for i, b := range bands {
+		result[i] = plansv1.Band_builder{
+			Name:          b.Name,
+			Resistance:    weightToProto(b.Resistance),
+			MaxResistance: weightToProto(b.MaxResistance),
+		}.Build()
+	}
+	return result
+}
+
+// weightKindFromProto validates what a weight is and how many of it are
+// used, neither of which has to be said, and returns what it is.
+func weightKindFromProto(weight plans.Weight, equipment plansv1.Equipment, count int32) (plans.Equipment, error) {
+	if weight.Value == 0 && (equipment != plansv1.Equipment_EQUIPMENT_UNSPECIFIED || count != 0) {
+		return "", errors.New("weight_equipment and weight_count need weight; leave them unset for bodyweight")
+	}
+	if count < 0 || count > maxWeightCount {
+		return "", fmt.Errorf("weight_count must be between 1 and %d, or 0 if not said", maxWeightCount)
+	}
+	if equipment == plansv1.Equipment_EQUIPMENT_UNSPECIFIED {
+		return "", nil
+	}
+	kind := equipmentKinds[equipment]
+	if !kind.Weighted() {
+		return "", errors.New("weight_equipment must be DUMBBELLS, KETTLEBELL, BARBELL, MEDICINE_BALL or ANKLE_WEIGHTS")
+	}
+	return kind, nil
+}
+
+// addedWeightsFromProto converts and validates the weights used on top of
+// the main one.
+func addedWeightsFromProto(field string, weights []*plansv1.AddedWeight) ([]plans.AddedWeight, error) {
+	if len(weights) > maxAddedWeights {
+		return nil, fmt.Errorf("%s: at most %d are allowed", field, maxAddedWeights)
+	}
+	var result []plans.AddedWeight
+	for i, w := range weights {
+		kind := equipmentKinds[w.GetEquipment()]
+		if !kind.Weighted() {
+			return nil, fmt.Errorf("%s[%d].equipment must be DUMBBELLS, KETTLEBELL, BARBELL, MEDICINE_BALL or ANKLE_WEIGHTS", field, i)
+		}
+		if slices.ContainsFunc(result, func(other plans.AddedWeight) bool { return other.Equipment == kind }) {
+			return nil, fmt.Errorf("%s[%d]: %v is there twice; list each kind once", field, i, w.GetEquipment())
+		}
+		weight, err := weightFromProto(fmt.Sprintf("%s[%d].weight", field, i), w.GetWeight())
+		if err != nil {
+			return nil, err
+		}
+		if weight.Value == 0 {
+			return nil, fmt.Errorf("%s[%d].weight is required", field, i)
+		}
+		if w.GetCount() < 1 || w.GetCount() > maxWeightCount {
+			return nil, fmt.Errorf("%s[%d].count must be between 1 and %d", field, i, maxWeightCount)
+		}
+		result = append(result, plans.AddedWeight{Equipment: kind, Weight: weight, Count: w.GetCount()})
+	}
+	return result, nil
+}
+
+func addedWeightsToProto(weights []plans.AddedWeight) []*plansv1.AddedWeight {
+	result := make([]*plansv1.AddedWeight, len(weights))
+	for i, w := range weights {
+		result[i] = plansv1.AddedWeight_builder{
+			Equipment: equipmentKindsToProto[w.Equipment],
+			Weight:    weightToProto(w.Weight),
+			Count:     w.Count,
+		}.Build()
+	}
+	return result
+}
+
 // weightToProto converts a weight, returning nil for none.
 func weightToProto(w plans.Weight) *plansv1.Weight {
 	if w.Value == 0 {
@@ -116,6 +227,7 @@ func equipmentIssuesToProto(issues []plans.EquipmentIssue) []*plansv1.EquipmentI
 			Equipment:      equipmentKindsToProto[issue.Equipment],
 			ClosestWeights: weights,
 			Description:    issue.Description,
+			Bands:          issue.Bands,
 		}.Build()
 	}
 	return result
@@ -222,6 +334,7 @@ func animationsToProto(data json.RawMessage) ([]*plansv1.ExerciseAnimation, erro
 func ownedEquipmentFromProto(list []*plansv1.OwnedEquipment) ([]plans.OwnedEquipment, error) {
 	var result []plans.OwnedEquipment
 	seen := map[plans.Equipment]bool{}
+	bandNames := map[string]bool{}
 	for i, o := range list {
 		kind, ok := equipmentKinds[o.GetEquipment()]
 		if !ok {
@@ -251,6 +364,24 @@ func ownedEquipmentFromProto(list []*plansv1.OwnedEquipment) ([]plans.OwnedEquip
 			}
 		}
 		plans.SortWeights(owned.Weights)
+		if len(o.GetBands()) > 0 && !kind.Banded() {
+			return nil, invalidArgument("equipment[%d]: only resistance bands and mini bands have bands", i)
+		}
+		if len(o.GetBands()) > maxOwnedBands {
+			return nil, invalidArgument("equipment[%d]: at most %d bands are allowed", i, maxOwnedBands)
+		}
+		for j, b := range o.GetBands() {
+			band, err := bandFromProto(fmt.Sprintf("equipment[%d].bands[%d]", i, j), b)
+			if err != nil {
+				return nil, invalidArgument("%v", err)
+			}
+			if name := strings.ToLower(band.Name); bandNames[name] {
+				return nil, invalidArgument("equipment[%d].bands[%d]: there's already a band named %q; give each its own name, e.g. \"Red loop\" and \"Red mini\"", i, j, band.Name)
+			} else {
+				bandNames[name] = true
+			}
+			owned.Bands = append(owned.Bands, band)
+		}
 		result = append(result, owned)
 	}
 	// Listed in the order of the enum, like the settings page.
@@ -271,6 +402,7 @@ func homeEquipmentToProto(home *plans.HomeEquipment) ([]*plansv1.OwnedEquipment,
 			Equipment: equipmentKindsToProto[o.Equipment],
 			Weights:   weights,
 			Notes:     o.Notes,
+			Bands:     bandsToProto(o.Bands),
 		}.Build()
 	}
 	if home.UpdateTime.IsZero() {

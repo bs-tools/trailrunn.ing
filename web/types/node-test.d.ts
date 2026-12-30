@@ -5,7 +5,7 @@
  */
 declare module "node:test" {
   export const describe: (name: string, body: () => void) => void;
-  export const it: (name: string, body: () => void) => void;
+  export const it: (name: string, body: () => void | Promise<void>) => void;
 }
 
 declare module "node:assert/strict" {

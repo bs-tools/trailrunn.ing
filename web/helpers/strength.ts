@@ -174,9 +174,209 @@ export const isWeighted = (equipment: Equipment): boolean =>
   EQUIPMENT_LABELS.find((entry) => entry.equipment === equipment)?.weighted ??
   false;
 
+// IsBanded reports whether equipment is bands, which the user has by name.
+export const isBanded = (equipment: Equipment): boolean =>
+  equipment === Equipment.RESISTANCE_BAND || equipment === Equipment.MINI_BAND;
+
 export const equipmentLabel = (equipment: Equipment): string =>
   EQUIPMENT_LABELS.find((entry) => entry.equipment === equipment)?.label ??
   "Other";
+
+/**
+ * WeightEquipment returns what the weight of a planned exercise is, e.g.
+ * dumbbells: what the plan says, or the only weights the exercise lists.
+ * Undefined for bodyweight, or if neither says.
+ */
+export const weightEquipment = (
+  planned: Pick<PlannedExercise, "weight" | "weightEquipment">,
+  exercise: Pick<Exercise, "equipment"> | undefined
+): Equipment | undefined => {
+  if (!hasWeight(planned.weight)) {
+    return undefined;
+  }
+  if (planned.weightEquipment !== Equipment.UNSPECIFIED) {
+    return planned.weightEquipment;
+  }
+  const weighted = (exercise?.equipment ?? []).filter(isWeighted);
+  return weighted.length === 1 ? weighted[0] : undefined;
+};
+
+/**
+ * WEIGHT_NAMES name one of each kind of weight, as in "10 lb dumbbell".
+ * Dumbbells and ankle weights are weighed each, whether one or two are used.
+ */
+const WEIGHT_NAMES = new Map<Equipment, { each: boolean; name: string }>([
+  [Equipment.DUMBBELLS, { each: true, name: "dumbbell" }],
+  [Equipment.KETTLEBELL, { each: false, name: "kettlebell" }],
+  [Equipment.BARBELL, { each: false, name: "barbell" }],
+  [Equipment.MEDICINE_BALL, { each: false, name: "medicine ball" }],
+  [Equipment.ANKLE_WEIGHTS, { each: true, name: "ankle weight" }],
+]);
+
+/**
+ * Load is a weight used in a set: what it is, UNSPECIFIED if that isn't
+ * known, and how many are used at once, 0 if that isn't.
+ */
+export interface Load {
+  equipment: Equipment;
+  value: number;
+  unit: WeightUnit;
+  count: number;
+}
+
+/*
+ * CountOf returns how many of a weight are used: as said, or one of those
+ * that are used alone.
+ */
+const countOf = (equipment: Equipment, count: number): number =>
+  count === 0 &&
+  (equipment === Equipment.BARBELL ||
+    equipment === Equipment.KETTLEBELL ||
+    equipment === Equipment.MEDICINE_BALL)
+    ? 1
+    : count;
+
+// LoadsOf returns the weights of a planned exercise or a logged set.
+const loadsOf = (
+  weighted: Pick<PlannedExercise | LoggedSet, "weight" | "addedWeights">,
+  equipment: Equipment,
+  count: number
+): Load[] => [
+  ...(hasWeight(weighted.weight)
+    ? [
+        {
+          count: countOf(equipment, count),
+          equipment,
+          unit: weighted.weight.unit,
+          value: weighted.weight.value,
+        },
+      ]
+    : []),
+  ...weighted.addedWeights.map((added) => ({
+    count: added.count,
+    equipment: added.equipment,
+    unit: added.weight?.unit ?? WeightUnit.KILOGRAMS,
+    value: added.weight?.value ?? 0,
+  })),
+];
+
+/**
+ * PlannedLoads returns the weights of a planned exercise, the main one
+ * first. None for bodyweight.
+ */
+export const plannedLoads = (
+  planned: PlannedExercise,
+  exercise: Pick<Exercise, "equipment"> | undefined
+): Load[] =>
+  loadsOf(
+    planned,
+    weightEquipment(planned, exercise) ?? Equipment.UNSPECIFIED,
+    planned.weightCount
+  );
+
+// KILOGRAMS_PER_POUND converts pounds to kilograms.
+const KILOGRAMS_PER_POUND = 0.45359237;
+
+/**
+ * FormatTotal formats the total of weights in the unit of the first, e.g.
+ * "19 lb" for a 15 lb dumbbell and two 2 lb ankle weights. Empty if it's
+ * the weight of one, or it isn't known how many are used.
+ */
+export const formatTotal = (loads: Load[]): string => {
+  const [first] = loads;
+  if (
+    first === undefined ||
+    loads.some((load) => load.count === 0) ||
+    (loads.length === 1 && first.count === 1)
+  ) {
+    return "";
+  }
+  const { unit } = first;
+  let total = 0;
+  for (const load of loads) {
+    let { value } = load;
+    if (load.unit !== unit) {
+      value *=
+        unit === WeightUnit.POUNDS
+          ? 1 / KILOGRAMS_PER_POUND
+          : KILOGRAMS_PER_POUND;
+    }
+    total += value * load.count;
+  }
+  return formatWeight({ unit, value: Math.round(total * 10) / 10 });
+};
+
+/**
+ * FormatLoads formats weights with what they are, e.g. "15 lb dumbbell + 2
+ * × 2 lb ankle weights (19 lb)", with the total of different ones.
+ */
+export const formatLoads = (loads: Load[]): string => {
+  const parts = loads.map((load) => {
+    const name = WEIGHT_NAMES.get(load.equipment)?.name;
+    const several = load.count > 1;
+    const weight = `${several ? `${load.count} × ` : ""}${formatWeight(load)}`;
+    return keepTogether(
+      name === undefined ? weight : `${weight} ${name}${several ? "s" : ""}`
+    );
+  });
+  const total = loads.length > 1 ? formatTotal(loads) : "";
+  return `${parts.join(" + ")}${total === "" ? "" : ` (${total})`}`;
+};
+
+// WeightName names a kind of weight, e.g. "ankle weight".
+export const weightName = (equipment: Equipment): string =>
+  WEIGHT_NAMES.get(equipment)?.name ?? "weight";
+
+/**
+ * WeightNote says what a weight is of, below it, e.g. "one dumbbell", "each
+ * of 2 ankle weights", or "per dumbbell" if it isn't known how many are
+ * used. Empty if it isn't known what it is.
+ */
+export const weightNote = (
+  equipment: Equipment | undefined,
+  count = 0
+): string => {
+  const kind =
+    equipment === undefined ? undefined : WEIGHT_NAMES.get(equipment);
+  if (kind === undefined) {
+    return "";
+  }
+  if (equipment === Equipment.BARBELL) {
+    return "barbell, bar included";
+  }
+  if (count > 1) {
+    return `each of ${count} ${kind.name}s`;
+  }
+  if (count === 1 && kind.each) {
+    return `one ${kind.name}`;
+  }
+  return kind.each ? `per ${kind.name}` : kind.name;
+};
+
+/**
+ * ExerciseEquipment returns the equipment a planned exercise is done with:
+ * the exercise's own, with what the plan's weights are in place of the weights
+ * it lists, if the plan says, and the planned band's kind, if known, in place
+ * of the bands it lists.
+ */
+export const exerciseEquipment = (
+  planned: Pick<PlannedExercise, "weightEquipment" | "addedWeights" | "band">,
+  exercise: Pick<Exercise, "equipment"> | undefined,
+  bandKind?: Equipment
+): Equipment[] => {
+  let own = exercise?.equipment ?? [];
+  if (planned.band !== "") {
+    const kind = bandKind ?? own.find(isBanded) ?? Equipment.RESISTANCE_BAND;
+    own = [...own.filter((equipment) => !isBanded(equipment)), kind];
+  }
+  return planned.weightEquipment === Equipment.UNSPECIFIED
+    ? own
+    : [
+        planned.weightEquipment,
+        ...planned.addedWeights.map((added) => added.equipment),
+        ...own.filter((equipment) => !isWeighted(equipment)),
+      ];
+};
 
 // FormatSeconds formats a short duration, like rest, as seconds or minutes.
 export const formatSeconds = (seconds: number): string => {
@@ -213,14 +413,15 @@ export const formatReps = (
 
 /**
  * FormatDose formats what to do of a planned exercise, e.g. "3 × 8 each
- * side · 10 kg · rest 90 s". In a superset or circuit, inRounds leaves out
+ * side · 10 kg dumbbell · rest 90 s". In a superset or circuit, inRounds leaves out
  * the sets, which are the group's rounds.
  */
 export const formatDose = (
   planned: PlannedExercise,
-  eachSide: boolean,
+  exercise: Pick<Exercise, "eachSide" | "equipment"> | undefined,
   inRounds = false
 ): string => {
+  const eachSide = exercise?.eachSide ?? false;
   const reps = formatReps(
     planned.reps,
     planned.holdSeconds,
@@ -239,8 +440,12 @@ export const formatDose = (
   }
   // Lines only break between the parts.
   const parts = [keepTogether(once ? alone : `${planned.sets} × ${reps}`)];
-  if (hasWeight(planned.weight)) {
-    parts.push(formatWeight(planned.weight));
+  const loads = plannedLoads(planned, exercise);
+  if (loads.length > 0) {
+    parts.push(formatLoads(loads));
+  }
+  if (planned.band !== "") {
+    parts.push(planned.band);
   }
   if (planned.tempo !== "") {
     parts.push(planned.tempo);
@@ -263,8 +468,8 @@ const capitalize = (text: string): string =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
- * FormatSet formats a logged set, e.g. "8 × 10 kg", "20 s", "10 L / 8 R" or
- * "Done".
+ * FormatSet formats a logged set, e.g. "8 × 10 kg" of each weight, "12 × Red loop", "20 s",
+ * "10 L / 8 R" or "Done".
  */
 export const formatSet = (set: LoggedSet): string => {
   let reps = `${set.reps}`;
@@ -278,9 +483,17 @@ export const formatSet = (set: LoggedSet): string => {
   } else if (set.leftReps > 0) {
     reps = `${set.leftReps} L / ${set.reps} R`;
   }
-  return keepTogether(
-    hasWeight(set.weight) ? `${reps} × ${formatWeight(set.weight)}` : reps
-  );
+  const loads = loadsOf(set, set.weightEquipment, set.weightCount);
+  let weight = "";
+  if (loads.length > 1 || set.addedWeights.length > 0) {
+    weight = formatLoads(loads);
+  } else if (hasWeight(set.weight)) {
+    weight = formatWeight(set.weight);
+  }
+  const load = [weight, set.band].filter((part) => part !== "").join(" + ");
+  return load === ""
+    ? keepTogether(reps)
+    : `${keepTogether(`${reps} ×`)}${NBSP}${load}`;
 };
 
 // FeedbackStyle is how a rating is shown.

@@ -145,12 +145,12 @@ type ExerciseServiceClient interface {
 	// refers to it: remove it from those workouts first, or keep it.
 	DeleteExercise(context.Context, *v1.DeleteExerciseRequest) (*v1.DeleteExerciseResponse, error)
 	// List what the user did in exercises, from the logs of their strength
-	// workouts, in date order: the sets with their reps and weights, what was
-	// planned, and how it felt. Use it to progress the weights and reps of
-	// the next workouts, and to analyze training over time.
+	// workouts, in date order: the sets with their reps, weights and bands,
+	// what was planned, and how it felt. Use it to progress the weights, bands
+	// and reps of the next workouts, and to analyze training over time.
 	ListExerciseHistory(context.Context, *v1.ListExerciseHistoryRequest) (*v1.ListExerciseHistoryResponse, error)
 	// Get the equipment the user has at home, with the weights of their
-	// dumbbells and kettlebells. Plan strength workouts with it.
+	// dumbbells and kettlebells, and their bands. Plan strength workouts with it.
 	GetHomeEquipment(context.Context, *v1.GetHomeEquipmentRequest) (*v1.GetHomeEquipmentResponse, error)
 	// Replace the list of equipment the user has at home. The user usually
 	// does this in the web app's settings; only change it when they say what
@@ -192,12 +192,12 @@ type ExerciseServiceHandler interface {
 	// refers to it: remove it from those workouts first, or keep it.
 	DeleteExercise(context.Context, *v1.DeleteExerciseRequest) (*v1.DeleteExerciseResponse, error)
 	// List what the user did in exercises, from the logs of their strength
-	// workouts, in date order: the sets with their reps and weights, what was
-	// planned, and how it felt. Use it to progress the weights and reps of
-	// the next workouts, and to analyze training over time.
+	// workouts, in date order: the sets with their reps, weights and bands,
+	// what was planned, and how it felt. Use it to progress the weights, bands
+	// and reps of the next workouts, and to analyze training over time.
 	ListExerciseHistory(context.Context, *v1.ListExerciseHistoryRequest) (*v1.ListExerciseHistoryResponse, error)
 	// Get the equipment the user has at home, with the weights of their
-	// dumbbells and kettlebells. Plan strength workouts with it.
+	// dumbbells and kettlebells, and their bands. Plan strength workouts with it.
 	GetHomeEquipment(context.Context, *v1.GetHomeEquipmentRequest) (*v1.GetHomeEquipmentResponse, error)
 	// Replace the list of equipment the user has at home. The user usually
 	// does this in the web app's settings; only change it when they say what

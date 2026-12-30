@@ -288,20 +288,138 @@ func (b0 Weight_builder) Build() *Weight {
 	return m0
 }
 
+// A resistance band or mini band the user has, e.g. a red loop band marked
+// 15 to 35 lb.
+type Band struct {
+	state                    protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name          string                 `protobuf:"bytes,1,opt,name=name,proto3"`
+	xxx_hidden_Resistance    *Weight                `protobuf:"bytes,2,opt,name=resistance,proto3"`
+	xxx_hidden_MaxResistance *Weight                `protobuf:"bytes,3,opt,name=max_resistance,json=maxResistance,proto3"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
+}
+
+func (x *Band) Reset() {
+	*x = Band{}
+	mi := &file_plans_v1_equipment_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Band) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Band) ProtoMessage() {}
+
+func (x *Band) ProtoReflect() protoreflect.Message {
+	mi := &file_plans_v1_equipment_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *Band) GetName() string {
+	if x != nil {
+		return x.xxx_hidden_Name
+	}
+	return ""
+}
+
+func (x *Band) GetResistance() *Weight {
+	if x != nil {
+		return x.xxx_hidden_Resistance
+	}
+	return nil
+}
+
+func (x *Band) GetMaxResistance() *Weight {
+	if x != nil {
+		return x.xxx_hidden_MaxResistance
+	}
+	return nil
+}
+
+func (x *Band) SetName(v string) {
+	x.xxx_hidden_Name = v
+}
+
+func (x *Band) SetResistance(v *Weight) {
+	x.xxx_hidden_Resistance = v
+}
+
+func (x *Band) SetMaxResistance(v *Weight) {
+	x.xxx_hidden_MaxResistance = v
+}
+
+func (x *Band) HasResistance() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Resistance != nil
+}
+
+func (x *Band) HasMaxResistance() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_MaxResistance != nil
+}
+
+func (x *Band) ClearResistance() {
+	x.xxx_hidden_Resistance = nil
+}
+
+func (x *Band) ClearMaxResistance() {
+	x.xxx_hidden_MaxResistance = nil
+}
+
+type Band_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// What the user calls the band, e.g. "Red loop" or "Heavy fabric".
+	// Required, at most 40 characters, and unique among all the user's bands,
+	// ignoring case, as workouts and logs refer to bands by name.
+	Name string
+	// How hard the band pulls, as marked on it: the resistance, or the least
+	// of a range like 15 to 35 lb. Unset if the user doesn't know: don't guess
+	// it from the color, which differs between makers.
+	Resistance *Weight
+	// The most of a range of resistance. Unset if the band is marked with a
+	// single one. Only with resistance.
+	MaxResistance *Weight
+}
+
+func (b0 Band_builder) Build() *Band {
+	m0 := &Band{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Name = b.Name
+	x.xxx_hidden_Resistance = b.Resistance
+	x.xxx_hidden_MaxResistance = b.MaxResistance
+	return m0
+}
+
 // Equipment the user has at home, with the weights of dumbbells,
-// kettlebells, medicine balls, barbells and ankle weights.
+// kettlebells, medicine balls, barbells and ankle weights, and the bands.
 type OwnedEquipment struct {
 	state                protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Equipment Equipment              `protobuf:"varint,1,opt,name=equipment,proto3,enum=plans.v1.Equipment"`
 	xxx_hidden_Weights   *[]*Weight             `protobuf:"bytes,2,rep,name=weights,proto3"`
 	xxx_hidden_Notes     string                 `protobuf:"bytes,3,opt,name=notes,proto3"`
+	xxx_hidden_Bands     *[]*Band               `protobuf:"bytes,4,rep,name=bands,proto3"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
 
 func (x *OwnedEquipment) Reset() {
 	*x = OwnedEquipment{}
-	mi := &file_plans_v1_equipment_proto_msgTypes[1]
+	mi := &file_plans_v1_equipment_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -313,7 +431,7 @@ func (x *OwnedEquipment) String() string {
 func (*OwnedEquipment) ProtoMessage() {}
 
 func (x *OwnedEquipment) ProtoReflect() protoreflect.Message {
-	mi := &file_plans_v1_equipment_proto_msgTypes[1]
+	mi := &file_plans_v1_equipment_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -347,6 +465,15 @@ func (x *OwnedEquipment) GetNotes() string {
 	return ""
 }
 
+func (x *OwnedEquipment) GetBands() []*Band {
+	if x != nil {
+		if x.xxx_hidden_Bands != nil {
+			return *x.xxx_hidden_Bands
+		}
+	}
+	return nil
+}
+
 func (x *OwnedEquipment) SetEquipment(v Equipment) {
 	x.xxx_hidden_Equipment = v
 }
@@ -359,6 +486,10 @@ func (x *OwnedEquipment) SetNotes(v string) {
 	x.xxx_hidden_Notes = v
 }
 
+func (x *OwnedEquipment) SetBands(v []*Band) {
+	x.xxx_hidden_Bands = &v
+}
+
 type OwnedEquipment_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -368,8 +499,12 @@ type OwnedEquipment_builder struct {
 	// dumbbells, kettlebells, medicine balls, barbells and ankle weights. At
 	// most 30.
 	Weights []*Weight
-	// Notes, e.g. "Light and medium bands". Empty if none.
+	// Notes, e.g. "Adjustable, a pair". Empty if none.
 	Notes string
+	// The bands the user has, from the lightest to the heaviest, which is the
+	// order to progress through them in, also for bands without a known
+	// resistance. Only for resistance bands and mini bands. At most 30.
+	Bands []*Band
 }
 
 func (b0 OwnedEquipment_builder) Build() *OwnedEquipment {
@@ -379,6 +514,7 @@ func (b0 OwnedEquipment_builder) Build() *OwnedEquipment {
 	x.xxx_hidden_Equipment = b.Equipment
 	x.xxx_hidden_Weights = &b.Weights
 	x.xxx_hidden_Notes = b.Notes
+	x.xxx_hidden_Bands = &b.Bands
 	return m0
 }
 
@@ -391,10 +527,17 @@ const file_plans_v1_equipment_proto_rawDesc = "" +
 	"\x05value\x18\x01 \x01(\x01R\x05value\x12(\n" +
 	"\x04unit\x18\x02 \x01(\x0e2\x14.plans.v1.WeightUnitR\x04unit\x12$\n" +
 	"\tkilograms\x18\x03 \x01(\x01B\x06\xaa\x9f\x19\x02\b\x01R\tkilograms\"\x85\x01\n" +
+	"\x04Band\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x120\n" +
+	"\n" +
+	"resistance\x18\x02 \x01(\v2\x10.plans.v1.WeightR\n" +
+	"resistance\x127\n" +
+	"\x0emax_resistance\x18\x03 \x01(\v2\x10.plans.v1.WeightR\rmaxResistance\"\xab\x01\n" +
 	"\x0eOwnedEquipment\x121\n" +
 	"\tequipment\x18\x01 \x01(\x0e2\x13.plans.v1.EquipmentR\tequipment\x12*\n" +
 	"\aweights\x18\x02 \x03(\v2\x10.plans.v1.WeightR\aweights\x12\x14\n" +
-	"\x05notes\x18\x03 \x01(\tR\x05notes*\xa8\x04\n" +
+	"\x05notes\x18\x03 \x01(\tR\x05notes\x12$\n" +
+	"\x05bands\x18\x04 \x03(\v2\x0e.plans.v1.BandR\x05bands*\xa8\x04\n" +
 	"\tEquipment\x12\x19\n" +
 	"\x15EQUIPMENT_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13EQUIPMENT_DUMBBELLS\x10\x01\x12\x18\n" +
@@ -426,22 +569,26 @@ const file_plans_v1_equipment_proto_rawDesc = "" +
 	"\fcom.plans.v1B\x0eEquipmentProtoP\x01Z?github.com/bs-tools/trailrunn.ing/internal/gen/plans/v1;plansv1\xa2\x02\x03PXX\xaa\x02\bPlans.V1\xca\x02\bPlans\\V1\xe2\x02\x14Plans\\V1\\GPBMetadata\xea\x02\tPlans::V1b\x06proto3"
 
 var file_plans_v1_equipment_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_plans_v1_equipment_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_plans_v1_equipment_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_plans_v1_equipment_proto_goTypes = []any{
 	(Equipment)(0),         // 0: plans.v1.Equipment
 	(WeightUnit)(0),        // 1: plans.v1.WeightUnit
 	(*Weight)(nil),         // 2: plans.v1.Weight
-	(*OwnedEquipment)(nil), // 3: plans.v1.OwnedEquipment
+	(*Band)(nil),           // 3: plans.v1.Band
+	(*OwnedEquipment)(nil), // 4: plans.v1.OwnedEquipment
 }
 var file_plans_v1_equipment_proto_depIdxs = []int32{
 	1, // 0: plans.v1.Weight.unit:type_name -> plans.v1.WeightUnit
-	0, // 1: plans.v1.OwnedEquipment.equipment:type_name -> plans.v1.Equipment
-	2, // 2: plans.v1.OwnedEquipment.weights:type_name -> plans.v1.Weight
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2, // 1: plans.v1.Band.resistance:type_name -> plans.v1.Weight
+	2, // 2: plans.v1.Band.max_resistance:type_name -> plans.v1.Weight
+	0, // 3: plans.v1.OwnedEquipment.equipment:type_name -> plans.v1.Equipment
+	2, // 4: plans.v1.OwnedEquipment.weights:type_name -> plans.v1.Weight
+	3, // 5: plans.v1.OwnedEquipment.bands:type_name -> plans.v1.Band
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_plans_v1_equipment_proto_init() }
@@ -455,7 +602,7 @@ func file_plans_v1_equipment_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_plans_v1_equipment_proto_rawDesc), len(file_plans_v1_equipment_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   2,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
