@@ -221,6 +221,16 @@ func plannedExerciseFromProto(e *plansv1.PlannedExercise) (*plans.PlannedExercis
 	if err != nil {
 		return nil, err
 	}
+	var weightEquipment plans.Equipment
+	if kind := e.GetWeightEquipment(); kind != plansv1.Equipment_EQUIPMENT_UNSPECIFIED {
+		weightEquipment = equipmentKinds[kind]
+		if !weightEquipment.Weighted() {
+			return nil, errors.New("weight_equipment must be DUMBBELLS, KETTLEBELL, BARBELL, MEDICINE_BALL or ANKLE_WEIGHTS")
+		}
+		if weight.Value == 0 {
+			return nil, errors.New("weight_equipment needs weight; leave both unset for bodyweight")
+		}
+	}
 	if e.GetTargetEffort() < 0 || e.GetTargetEffort() > maxTargetEffort {
 		return nil, fmt.Errorf("target_effort must be between 1 and %d, or 0 if not set", maxTargetEffort)
 	}
@@ -233,6 +243,7 @@ func plannedExerciseFromProto(e *plansv1.PlannedExercise) (*plans.PlannedExercis
 		LeftReps:        e.GetLeftReps(),
 		LeftHoldSeconds: e.GetLeftHoldSeconds(),
 		Weight:          weight,
+		WeightEquipment: weightEquipment,
 		RestSeconds:     e.GetRestSeconds(),
 		Tempo:           strings.TrimSpace(e.GetTempo()),
 		TargetEffort:    e.GetTargetEffort(),
@@ -402,6 +413,7 @@ func plannedExerciseToProto(e *plans.PlannedExercise) *plansv1.PlannedExercise {
 		LeftReps:        e.LeftReps,
 		LeftHoldSeconds: e.LeftHoldSeconds,
 		Weight:          weightToProto(e.Weight),
+		WeightEquipment: equipmentKindsToProto[e.WeightEquipment],
 		RestSeconds:     e.RestSeconds,
 		Tempo:           e.Tempo,
 		TargetEffort:    e.TargetEffort,

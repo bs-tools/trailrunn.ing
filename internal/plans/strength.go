@@ -178,9 +178,12 @@ type PlannedExercise struct {
 	LeftReps        int32
 	LeftHoldSeconds int32
 	// Of each dumbbell for exercises with two. Zero for bodyweight.
-	Weight      Weight
-	RestSeconds int32
-	Tempo       string
+	Weight Weight
+	// What the weight is, e.g. dumbbells. Empty if not said, and for
+	// bodyweight.
+	WeightEquipment Equipment
+	RestSeconds     int32
+	Tempo           string
 	// From 1 to 10, 0 if not set.
 	TargetEffort int32
 	Notes        string
@@ -484,6 +487,7 @@ func (r *Repository) SetStrengthLog(ctx context.Context, userID pgtype.UUID, w *
 			exercises.PlannedLeftHoldSeconds = append(exercises.PlannedLeftHoldSeconds, p.LeftHoldSeconds)
 			exercises.PlannedWeightValues = append(exercises.PlannedWeightValues, p.Weight.Value)
 			exercises.PlannedWeightUnits = append(exercises.PlannedWeightUnits, string(p.Weight.Unit))
+			exercises.PlannedWeightEquipment = append(exercises.PlannedWeightEquipment, string(p.WeightEquipment))
 			exercises.PlannedRestSeconds = append(exercises.PlannedRestSeconds, p.RestSeconds)
 			exercises.PlannedTempos = append(exercises.PlannedTempos, p.Tempo)
 			exercises.PlannedTargetEfforts = append(exercises.PlannedTargetEfforts, p.TargetEffort)
@@ -607,6 +611,7 @@ func (r *Repository) ListExerciseHistory(ctx context.Context, userID pgtype.UUID
 				PlannedLeftHoldSeconds: row.PlannedLeftHoldSeconds,
 				PlannedWeightValue:     row.PlannedWeightValue,
 				PlannedWeightUnit:      row.PlannedWeightUnit,
+				PlannedWeightEquipment: row.PlannedWeightEquipment,
 				PlannedRestSeconds:     row.PlannedRestSeconds,
 				PlannedTempo:           row.PlannedTempo,
 				PlannedTargetEffort:    row.PlannedTargetEffort,
@@ -714,6 +719,7 @@ func (wr *workoutReader) workouts() []*Workout {
 			LeftReps:          row.LeftReps,
 			LeftHoldSeconds:   row.LeftHoldSeconds,
 			Weight:            weightFromDB(row.WeightValue, row.WeightUnit),
+			WeightEquipment:   Equipment(row.WeightEquipment.Equipment),
 			RestSeconds:       row.RestSeconds,
 			Tempo:             row.Tempo,
 			TargetEffort:      row.TargetEffort,
@@ -724,23 +730,24 @@ func (wr *workoutReader) workouts() []*Workout {
 	logExercises := map[pgtype.UUID][]*LoggedExercise{}
 	for _, row := range wr.logExercises {
 		logExercises[row.LogID] = append(logExercises[row.LogID], loggedExerciseFromDB(&gen.StrengthLogExercise{
-			LogID:               row.LogID,
-			Position:            row.Position,
-			ExerciseID:          row.ExerciseID,
-			Effort:              row.Effort,
-			Volume:              row.Volume,
-			Stiffness:           row.Stiffness,
-			Notes:               row.Notes,
-			PlannedGroupName:    row.PlannedGroupName,
-			PlannedSets:         row.PlannedSets,
-			PlannedReps:         row.PlannedReps,
-			PlannedHoldSeconds:  row.PlannedHoldSeconds,
-			PlannedWeightValue:  row.PlannedWeightValue,
-			PlannedWeightUnit:   row.PlannedWeightUnit,
-			PlannedRestSeconds:  row.PlannedRestSeconds,
-			PlannedTempo:        row.PlannedTempo,
-			PlannedTargetEffort: row.PlannedTargetEffort,
-			PlannedNotes:        row.PlannedNotes,
+			LogID:                  row.LogID,
+			Position:               row.Position,
+			ExerciseID:             row.ExerciseID,
+			Effort:                 row.Effort,
+			Volume:                 row.Volume,
+			Stiffness:              row.Stiffness,
+			Notes:                  row.Notes,
+			PlannedGroupName:       row.PlannedGroupName,
+			PlannedSets:            row.PlannedSets,
+			PlannedReps:            row.PlannedReps,
+			PlannedHoldSeconds:     row.PlannedHoldSeconds,
+			PlannedWeightValue:     row.PlannedWeightValue,
+			PlannedWeightUnit:      row.PlannedWeightUnit,
+			PlannedWeightEquipment: row.PlannedWeightEquipment,
+			PlannedRestSeconds:     row.PlannedRestSeconds,
+			PlannedTempo:           row.PlannedTempo,
+			PlannedTargetEffort:    row.PlannedTargetEffort,
+			PlannedNotes:           row.PlannedNotes,
 		}, row.ExerciseName, sets[setKey{row.LogID, row.Position}]))
 	}
 	logs := map[pgtype.UUID]*StrengthLog{}
@@ -824,6 +831,7 @@ func queueReplaceExercises(ctx context.Context, q *gen.Queries, workouts []*Work
 			params.LeftHoldSeconds = append(params.LeftHoldSeconds, e.LeftHoldSeconds)
 			params.WeightValues = append(params.WeightValues, e.Weight.Value)
 			params.WeightUnits = append(params.WeightUnits, string(e.Weight.Unit))
+			params.WeightEquipment = append(params.WeightEquipment, string(e.WeightEquipment))
 			params.RestSeconds = append(params.RestSeconds, e.RestSeconds)
 			params.Tempos = append(params.Tempos, e.Tempo)
 			params.TargetEfforts = append(params.TargetEfforts, e.TargetEffort)
@@ -857,6 +865,7 @@ func loggedExerciseFromDB(row *gen.StrengthLogExercise, name string, sets []Logg
 			LeftReps:        row.PlannedLeftReps.Int32,
 			LeftHoldSeconds: row.PlannedLeftHoldSeconds.Int32,
 			Weight:          weightFromDB(row.PlannedWeightValue.Float64, row.PlannedWeightUnit),
+			WeightEquipment: Equipment(row.PlannedWeightEquipment.Equipment),
 			RestSeconds:     row.PlannedRestSeconds.Int32,
 			Tempo:           row.PlannedTempo.String,
 			TargetEffort:    row.PlannedTargetEffort.Int32,

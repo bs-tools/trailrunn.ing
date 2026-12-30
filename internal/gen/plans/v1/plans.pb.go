@@ -4502,6 +4502,7 @@ type PlannedExercise struct {
 	xxx_hidden_Notes           string                 `protobuf:"bytes,11,opt,name=notes,proto3"`
 	xxx_hidden_LeftReps        int32                  `protobuf:"varint,12,opt,name=left_reps,json=leftReps,proto3"`
 	xxx_hidden_LeftHoldSeconds int32                  `protobuf:"varint,13,opt,name=left_hold_seconds,json=leftHoldSeconds,proto3"`
+	xxx_hidden_WeightEquipment Equipment              `protobuf:"varint,14,opt,name=weight_equipment,json=weightEquipment,proto3,enum=plans.v1.Equipment"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
@@ -4622,6 +4623,13 @@ func (x *PlannedExercise) GetLeftHoldSeconds() int32 {
 	return 0
 }
 
+func (x *PlannedExercise) GetWeightEquipment() Equipment {
+	if x != nil {
+		return x.xxx_hidden_WeightEquipment
+	}
+	return Equipment_EQUIPMENT_UNSPECIFIED
+}
+
 func (x *PlannedExercise) SetExerciseId(v string) {
 	x.xxx_hidden_ExerciseId = v
 }
@@ -4674,6 +4682,10 @@ func (x *PlannedExercise) SetLeftHoldSeconds(v int32) {
 	x.xxx_hidden_LeftHoldSeconds = v
 }
 
+func (x *PlannedExercise) SetWeightEquipment(v Equipment) {
+	x.xxx_hidden_WeightEquipment = v
+}
+
 func (x *PlannedExercise) HasWeight() bool {
 	if x == nil {
 		return false
@@ -4720,7 +4732,7 @@ type PlannedExercise_builder struct {
 	// the user's equipment, e.g. 25 pounds for 25 lb dumbbells. Unset for
 	// bodyweight. Choose one the user has (see
 	// ExerciseService.GetHomeEquipment): they use this weight rather than
-	// picking one on the day.
+	// picking one on the day. Say what it is in weight_equipment.
 	Weight *Weight
 	// The rest after each set in seconds. 0 if none. In a superset or
 	// circuit, the rest before the next exercise of the round, usually 0; it
@@ -4748,6 +4760,14 @@ type PlannedExercise_builder struct {
 	// sides. Only with hold_seconds, and only for exercises done on each
 	// side.
 	LeftHoldSeconds int32
+	// What the weight is: DUMBBELLS, KETTLEBELL, BARBELL, MEDICINE_BALL or
+	// ANKLE_WEIGHTS, also when it's a single dumbbell. Set it whenever weight
+	// is set, as the user is shown it with the weight, and it's checked
+	// against what they have at home. It's used in place of the exercise's
+	// own weights, e.g. dumbbells for a goblet squat that lists a kettlebell.
+	// If unset, the weight is taken to be of the exercise's own equipment.
+	// Only with weight.
+	WeightEquipment Equipment
 }
 
 func (b0 PlannedExercise_builder) Build() *PlannedExercise {
@@ -4767,6 +4787,7 @@ func (b0 PlannedExercise_builder) Build() *PlannedExercise {
 	x.xxx_hidden_Notes = b.Notes
 	x.xxx_hidden_LeftReps = b.LeftReps
 	x.xxx_hidden_LeftHoldSeconds = b.LeftHoldSeconds
+	x.xxx_hidden_WeightEquipment = b.WeightEquipment
 	return m0
 }
 
@@ -9662,7 +9683,7 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	"\x0eexercise_index\x18\x01 \x01(\x05R\rexerciseIndex\x121\n" +
 	"\tequipment\x18\x02 \x01(\x0e2\x13.plans.v1.EquipmentR\tequipment\x129\n" +
 	"\x0fclosest_weights\x18\x03 \x03(\v2\x10.plans.v1.WeightR\x0eclosestWeights\x12 \n" +
-	"\vdescription\x18\x04 \x01(\tR\vdescription\"\xa7\x03\n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\"\xe7\x03\n" +
 	"\x0fPlannedExercise\x12\x1f\n" +
 	"\vexercise_id\x18\x01 \x01(\tR\n" +
 	"exerciseId\x12+\n" +
@@ -9678,7 +9699,8 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	" \x01(\x05R\ftargetEffort\x12\x14\n" +
 	"\x05notes\x18\v \x01(\tR\x05notes\x12\x1b\n" +
 	"\tleft_reps\x18\f \x01(\x05R\bleftReps\x12*\n" +
-	"\x11left_hold_seconds\x18\r \x01(\x05R\x0fleftHoldSeconds\"\xd5\x01\n" +
+	"\x11left_hold_seconds\x18\r \x01(\x05R\x0fleftHoldSeconds\x12>\n" +
+	"\x10weight_equipment\x18\x0e \x01(\x0e2\x13.plans.v1.EquipmentR\x0fweightEquipment\"\xd5\x01\n" +
 	"\vStrengthLog\x12G\n" +
 	"\rcomplete_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xaa\x9f\x19\x02\b\x01R\fcompleteTime\x12/\n" +
 	"\x06effort\x18\x02 \x01(\x0e2\x17.plans.v1.SessionEffortR\x06effort\x12\x14\n" +
@@ -10187,122 +10209,123 @@ var file_plans_v1_plans_proto_depIdxs = []int32{
 	94,  // 38: plans.v1.EquipmentIssue.equipment:type_name -> plans.v1.Equipment
 	95,  // 39: plans.v1.EquipmentIssue.closest_weights:type_name -> plans.v1.Weight
 	95,  // 40: plans.v1.PlannedExercise.weight:type_name -> plans.v1.Weight
-	90,  // 41: plans.v1.StrengthLog.complete_time:type_name -> google.protobuf.Timestamp
-	12,  // 42: plans.v1.StrengthLog.effort:type_name -> plans.v1.SessionEffort
-	41,  // 43: plans.v1.StrengthLog.exercises:type_name -> plans.v1.LoggedExercise
-	42,  // 44: plans.v1.LoggedExercise.sets:type_name -> plans.v1.LoggedSet
-	13,  // 45: plans.v1.LoggedExercise.effort:type_name -> plans.v1.ExerciseEffort
-	14,  // 46: plans.v1.LoggedExercise.volume:type_name -> plans.v1.ExerciseVolume
-	15,  // 47: plans.v1.LoggedExercise.stiffness:type_name -> plans.v1.Stiffness
-	95,  // 48: plans.v1.LoggedSet.weight:type_name -> plans.v1.Weight
-	13,  // 49: plans.v1.LoggedSet.effort:type_name -> plans.v1.ExerciseEffort
-	15,  // 50: plans.v1.LoggedSet.stiffness:type_name -> plans.v1.Stiffness
-	18,  // 51: plans.v1.CreateTrainingPlanRequest.plan:type_name -> plans.v1.TrainingPlan
-	18,  // 52: plans.v1.CreateTrainingPlanResponse.plan:type_name -> plans.v1.TrainingPlan
-	18,  // 53: plans.v1.GetTrainingPlanResponse.plan:type_name -> plans.v1.TrainingPlan
-	19,  // 54: plans.v1.GetTrainingPlanResponse.periods:type_name -> plans.v1.PlanPeriod
-	18,  // 55: plans.v1.ListTrainingPlansResponse.plans:type_name -> plans.v1.TrainingPlan
-	18,  // 56: plans.v1.UpdateTrainingPlanRequest.plan:type_name -> plans.v1.TrainingPlan
-	96,  // 57: plans.v1.UpdateTrainingPlanRequest.update_mask:type_name -> google.protobuf.FieldMask
-	18,  // 58: plans.v1.UpdateTrainingPlanResponse.plan:type_name -> plans.v1.TrainingPlan
-	19,  // 59: plans.v1.SetPlanPeriodsRequest.periods:type_name -> plans.v1.PlanPeriod
-	19,  // 60: plans.v1.SetPlanPeriodsResponse.periods:type_name -> plans.v1.PlanPeriod
-	0,   // 61: plans.v1.DeletePlanPeriodsRequest.granularity:type_name -> plans.v1.PeriodGranularity
-	20,  // 62: plans.v1.ListWorkoutsResponse.workouts:type_name -> plans.v1.Workout
-	20,  // 63: plans.v1.GetWorkoutResponse.workout:type_name -> plans.v1.Workout
-	91,  // 64: plans.v1.WorkoutWeather.location:type_name -> geo.v1.LatLng
-	16,  // 65: plans.v1.WorkoutWeather.location_source:type_name -> plans.v1.WeatherLocationSource
-	64,  // 66: plans.v1.WorkoutWeather.day:type_name -> plans.v1.DayWeather
-	65,  // 67: plans.v1.WorkoutWeather.hours:type_name -> plans.v1.HourWeather
-	64,  // 68: plans.v1.WorkoutWeather.workout:type_name -> plans.v1.DayWeather
-	90,  // 69: plans.v1.WorkoutWeather.workout_start_time:type_name -> google.protobuf.Timestamp
-	90,  // 70: plans.v1.WorkoutWeather.workout_end_time:type_name -> google.protobuf.Timestamp
-	23,  // 71: plans.v1.WorkoutWeather.fueling:type_name -> plans.v1.FuelAmounts
-	63,  // 72: plans.v1.WorkoutWeather.warnings:type_name -> plans.v1.WeatherWarning
-	97,  // 73: plans.v1.WorkoutWeather.avalanche_forecast:type_name -> geo.v1.AvalancheForecast
-	98,  // 74: plans.v1.WorkoutWeather.touring_verdict:type_name -> geo.v1.TouringVerdict
-	99,  // 75: plans.v1.WorkoutWeather.gear:type_name -> plans.v1.GearAdvice
-	62,  // 76: plans.v1.WorkoutWeather.high_point:type_name -> plans.v1.HighPointWeather
-	91,  // 77: plans.v1.HighPointWeather.location:type_name -> geo.v1.LatLng
-	64,  // 78: plans.v1.HighPointWeather.day:type_name -> plans.v1.DayWeather
-	64,  // 79: plans.v1.HighPointWeather.workout:type_name -> plans.v1.DayWeather
-	65,  // 80: plans.v1.HighPointWeather.hours:type_name -> plans.v1.HourWeather
-	17,  // 81: plans.v1.WeatherWarning.kind:type_name -> plans.v1.WeatherWarningKind
-	100, // 82: plans.v1.WeatherWarning.max_avalanche_danger:type_name -> geo.v1.AvalancheDanger
-	90,  // 83: plans.v1.HourWeather.time:type_name -> google.protobuf.Timestamp
-	61,  // 84: plans.v1.ListWorkoutWeatherResponse.weather:type_name -> plans.v1.WorkoutWeather
-	90,  // 85: plans.v1.SweatProfile.update_time:type_name -> google.protobuf.Timestamp
-	68,  // 86: plans.v1.GetSweatProfileResponse.profile:type_name -> plans.v1.SweatProfile
-	68,  // 87: plans.v1.SetSweatProfileRequest.profile:type_name -> plans.v1.SweatProfile
-	68,  // 88: plans.v1.SetSweatProfileResponse.profile:type_name -> plans.v1.SweatProfile
-	100, // 89: plans.v1.TouringLimits.max_avalanche_danger_alpine:type_name -> geo.v1.AvalancheDanger
-	100, // 90: plans.v1.TouringLimits.max_avalanche_danger_treeline:type_name -> geo.v1.AvalancheDanger
-	100, // 91: plans.v1.TouringLimits.max_avalanche_danger_below_treeline:type_name -> geo.v1.AvalancheDanger
-	90,  // 92: plans.v1.TouringLimits.update_time:type_name -> google.protobuf.Timestamp
-	73,  // 93: plans.v1.GetTouringLimitsResponse.limits:type_name -> plans.v1.TouringLimits
-	73,  // 94: plans.v1.SetTouringLimitsRequest.limits:type_name -> plans.v1.TouringLimits
-	73,  // 95: plans.v1.SetTouringLimitsResponse.limits:type_name -> plans.v1.TouringLimits
-	61,  // 96: plans.v1.GetWorkoutWeatherResponse.weather:type_name -> plans.v1.WorkoutWeather
-	20,  // 97: plans.v1.CreateWorkoutsRequest.workouts:type_name -> plans.v1.Workout
-	20,  // 98: plans.v1.CreateWorkoutsResponse.workouts:type_name -> plans.v1.Workout
-	20,  // 99: plans.v1.UpdateWorkoutRequest.workout:type_name -> plans.v1.Workout
-	96,  // 100: plans.v1.UpdateWorkoutRequest.update_mask:type_name -> google.protobuf.FieldMask
-	20,  // 101: plans.v1.UpdateWorkoutResponse.workout:type_name -> plans.v1.Workout
-	40,  // 102: plans.v1.SetStrengthLogRequest.log:type_name -> plans.v1.StrengthLog
-	20,  // 103: plans.v1.SetStrengthLogResponse.workout:type_name -> plans.v1.Workout
-	43,  // 104: plans.v1.TrainingPlanService.CreateTrainingPlan:input_type -> plans.v1.CreateTrainingPlanRequest
-	45,  // 105: plans.v1.TrainingPlanService.GetTrainingPlan:input_type -> plans.v1.GetTrainingPlanRequest
-	47,  // 106: plans.v1.TrainingPlanService.ListTrainingPlans:input_type -> plans.v1.ListTrainingPlansRequest
-	49,  // 107: plans.v1.TrainingPlanService.UpdateTrainingPlan:input_type -> plans.v1.UpdateTrainingPlanRequest
-	51,  // 108: plans.v1.TrainingPlanService.DeleteTrainingPlan:input_type -> plans.v1.DeleteTrainingPlanRequest
-	53,  // 109: plans.v1.TrainingPlanService.SetPlanPeriods:input_type -> plans.v1.SetPlanPeriodsRequest
-	55,  // 110: plans.v1.TrainingPlanService.DeletePlanPeriods:input_type -> plans.v1.DeletePlanPeriodsRequest
-	57,  // 111: plans.v1.TrainingPlanService.ListWorkouts:input_type -> plans.v1.ListWorkoutsRequest
-	59,  // 112: plans.v1.TrainingPlanService.GetWorkout:input_type -> plans.v1.GetWorkoutRequest
-	80,  // 113: plans.v1.TrainingPlanService.CreateWorkouts:input_type -> plans.v1.CreateWorkoutsRequest
-	82,  // 114: plans.v1.TrainingPlanService.UpdateWorkout:input_type -> plans.v1.UpdateWorkoutRequest
-	84,  // 115: plans.v1.TrainingPlanService.DeleteWorkouts:input_type -> plans.v1.DeleteWorkoutsRequest
-	86,  // 116: plans.v1.TrainingPlanService.SetStrengthLog:input_type -> plans.v1.SetStrengthLogRequest
-	88,  // 117: plans.v1.TrainingPlanService.DeleteStrengthLog:input_type -> plans.v1.DeleteStrengthLogRequest
-	66,  // 118: plans.v1.TrainingPlanService.ListWorkoutWeather:input_type -> plans.v1.ListWorkoutWeatherRequest
-	78,  // 119: plans.v1.TrainingPlanService.GetWorkoutWeather:input_type -> plans.v1.GetWorkoutWeatherRequest
-	69,  // 120: plans.v1.TrainingPlanService.GetSweatProfile:input_type -> plans.v1.GetSweatProfileRequest
-	71,  // 121: plans.v1.TrainingPlanService.SetSweatProfile:input_type -> plans.v1.SetSweatProfileRequest
-	101, // 122: plans.v1.TrainingPlanService.GetGearProfile:input_type -> plans.v1.GetGearProfileRequest
-	102, // 123: plans.v1.TrainingPlanService.SetGearProfile:input_type -> plans.v1.SetGearProfileRequest
-	103, // 124: plans.v1.TrainingPlanService.GetGearFeedback:input_type -> plans.v1.GetGearFeedbackRequest
-	104, // 125: plans.v1.TrainingPlanService.SetGearFeedback:input_type -> plans.v1.SetGearFeedbackRequest
-	74,  // 126: plans.v1.TrainingPlanService.GetTouringLimits:input_type -> plans.v1.GetTouringLimitsRequest
-	76,  // 127: plans.v1.TrainingPlanService.SetTouringLimits:input_type -> plans.v1.SetTouringLimitsRequest
-	44,  // 128: plans.v1.TrainingPlanService.CreateTrainingPlan:output_type -> plans.v1.CreateTrainingPlanResponse
-	46,  // 129: plans.v1.TrainingPlanService.GetTrainingPlan:output_type -> plans.v1.GetTrainingPlanResponse
-	48,  // 130: plans.v1.TrainingPlanService.ListTrainingPlans:output_type -> plans.v1.ListTrainingPlansResponse
-	50,  // 131: plans.v1.TrainingPlanService.UpdateTrainingPlan:output_type -> plans.v1.UpdateTrainingPlanResponse
-	52,  // 132: plans.v1.TrainingPlanService.DeleteTrainingPlan:output_type -> plans.v1.DeleteTrainingPlanResponse
-	54,  // 133: plans.v1.TrainingPlanService.SetPlanPeriods:output_type -> plans.v1.SetPlanPeriodsResponse
-	56,  // 134: plans.v1.TrainingPlanService.DeletePlanPeriods:output_type -> plans.v1.DeletePlanPeriodsResponse
-	58,  // 135: plans.v1.TrainingPlanService.ListWorkouts:output_type -> plans.v1.ListWorkoutsResponse
-	60,  // 136: plans.v1.TrainingPlanService.GetWorkout:output_type -> plans.v1.GetWorkoutResponse
-	81,  // 137: plans.v1.TrainingPlanService.CreateWorkouts:output_type -> plans.v1.CreateWorkoutsResponse
-	83,  // 138: plans.v1.TrainingPlanService.UpdateWorkout:output_type -> plans.v1.UpdateWorkoutResponse
-	85,  // 139: plans.v1.TrainingPlanService.DeleteWorkouts:output_type -> plans.v1.DeleteWorkoutsResponse
-	87,  // 140: plans.v1.TrainingPlanService.SetStrengthLog:output_type -> plans.v1.SetStrengthLogResponse
-	89,  // 141: plans.v1.TrainingPlanService.DeleteStrengthLog:output_type -> plans.v1.DeleteStrengthLogResponse
-	67,  // 142: plans.v1.TrainingPlanService.ListWorkoutWeather:output_type -> plans.v1.ListWorkoutWeatherResponse
-	79,  // 143: plans.v1.TrainingPlanService.GetWorkoutWeather:output_type -> plans.v1.GetWorkoutWeatherResponse
-	70,  // 144: plans.v1.TrainingPlanService.GetSweatProfile:output_type -> plans.v1.GetSweatProfileResponse
-	72,  // 145: plans.v1.TrainingPlanService.SetSweatProfile:output_type -> plans.v1.SetSweatProfileResponse
-	105, // 146: plans.v1.TrainingPlanService.GetGearProfile:output_type -> plans.v1.GetGearProfileResponse
-	106, // 147: plans.v1.TrainingPlanService.SetGearProfile:output_type -> plans.v1.SetGearProfileResponse
-	107, // 148: plans.v1.TrainingPlanService.GetGearFeedback:output_type -> plans.v1.GetGearFeedbackResponse
-	108, // 149: plans.v1.TrainingPlanService.SetGearFeedback:output_type -> plans.v1.SetGearFeedbackResponse
-	75,  // 150: plans.v1.TrainingPlanService.GetTouringLimits:output_type -> plans.v1.GetTouringLimitsResponse
-	77,  // 151: plans.v1.TrainingPlanService.SetTouringLimits:output_type -> plans.v1.SetTouringLimitsResponse
-	128, // [128:152] is the sub-list for method output_type
-	104, // [104:128] is the sub-list for method input_type
-	104, // [104:104] is the sub-list for extension type_name
-	104, // [104:104] is the sub-list for extension extendee
-	0,   // [0:104] is the sub-list for field type_name
+	94,  // 41: plans.v1.PlannedExercise.weight_equipment:type_name -> plans.v1.Equipment
+	90,  // 42: plans.v1.StrengthLog.complete_time:type_name -> google.protobuf.Timestamp
+	12,  // 43: plans.v1.StrengthLog.effort:type_name -> plans.v1.SessionEffort
+	41,  // 44: plans.v1.StrengthLog.exercises:type_name -> plans.v1.LoggedExercise
+	42,  // 45: plans.v1.LoggedExercise.sets:type_name -> plans.v1.LoggedSet
+	13,  // 46: plans.v1.LoggedExercise.effort:type_name -> plans.v1.ExerciseEffort
+	14,  // 47: plans.v1.LoggedExercise.volume:type_name -> plans.v1.ExerciseVolume
+	15,  // 48: plans.v1.LoggedExercise.stiffness:type_name -> plans.v1.Stiffness
+	95,  // 49: plans.v1.LoggedSet.weight:type_name -> plans.v1.Weight
+	13,  // 50: plans.v1.LoggedSet.effort:type_name -> plans.v1.ExerciseEffort
+	15,  // 51: plans.v1.LoggedSet.stiffness:type_name -> plans.v1.Stiffness
+	18,  // 52: plans.v1.CreateTrainingPlanRequest.plan:type_name -> plans.v1.TrainingPlan
+	18,  // 53: plans.v1.CreateTrainingPlanResponse.plan:type_name -> plans.v1.TrainingPlan
+	18,  // 54: plans.v1.GetTrainingPlanResponse.plan:type_name -> plans.v1.TrainingPlan
+	19,  // 55: plans.v1.GetTrainingPlanResponse.periods:type_name -> plans.v1.PlanPeriod
+	18,  // 56: plans.v1.ListTrainingPlansResponse.plans:type_name -> plans.v1.TrainingPlan
+	18,  // 57: plans.v1.UpdateTrainingPlanRequest.plan:type_name -> plans.v1.TrainingPlan
+	96,  // 58: plans.v1.UpdateTrainingPlanRequest.update_mask:type_name -> google.protobuf.FieldMask
+	18,  // 59: plans.v1.UpdateTrainingPlanResponse.plan:type_name -> plans.v1.TrainingPlan
+	19,  // 60: plans.v1.SetPlanPeriodsRequest.periods:type_name -> plans.v1.PlanPeriod
+	19,  // 61: plans.v1.SetPlanPeriodsResponse.periods:type_name -> plans.v1.PlanPeriod
+	0,   // 62: plans.v1.DeletePlanPeriodsRequest.granularity:type_name -> plans.v1.PeriodGranularity
+	20,  // 63: plans.v1.ListWorkoutsResponse.workouts:type_name -> plans.v1.Workout
+	20,  // 64: plans.v1.GetWorkoutResponse.workout:type_name -> plans.v1.Workout
+	91,  // 65: plans.v1.WorkoutWeather.location:type_name -> geo.v1.LatLng
+	16,  // 66: plans.v1.WorkoutWeather.location_source:type_name -> plans.v1.WeatherLocationSource
+	64,  // 67: plans.v1.WorkoutWeather.day:type_name -> plans.v1.DayWeather
+	65,  // 68: plans.v1.WorkoutWeather.hours:type_name -> plans.v1.HourWeather
+	64,  // 69: plans.v1.WorkoutWeather.workout:type_name -> plans.v1.DayWeather
+	90,  // 70: plans.v1.WorkoutWeather.workout_start_time:type_name -> google.protobuf.Timestamp
+	90,  // 71: plans.v1.WorkoutWeather.workout_end_time:type_name -> google.protobuf.Timestamp
+	23,  // 72: plans.v1.WorkoutWeather.fueling:type_name -> plans.v1.FuelAmounts
+	63,  // 73: plans.v1.WorkoutWeather.warnings:type_name -> plans.v1.WeatherWarning
+	97,  // 74: plans.v1.WorkoutWeather.avalanche_forecast:type_name -> geo.v1.AvalancheForecast
+	98,  // 75: plans.v1.WorkoutWeather.touring_verdict:type_name -> geo.v1.TouringVerdict
+	99,  // 76: plans.v1.WorkoutWeather.gear:type_name -> plans.v1.GearAdvice
+	62,  // 77: plans.v1.WorkoutWeather.high_point:type_name -> plans.v1.HighPointWeather
+	91,  // 78: plans.v1.HighPointWeather.location:type_name -> geo.v1.LatLng
+	64,  // 79: plans.v1.HighPointWeather.day:type_name -> plans.v1.DayWeather
+	64,  // 80: plans.v1.HighPointWeather.workout:type_name -> plans.v1.DayWeather
+	65,  // 81: plans.v1.HighPointWeather.hours:type_name -> plans.v1.HourWeather
+	17,  // 82: plans.v1.WeatherWarning.kind:type_name -> plans.v1.WeatherWarningKind
+	100, // 83: plans.v1.WeatherWarning.max_avalanche_danger:type_name -> geo.v1.AvalancheDanger
+	90,  // 84: plans.v1.HourWeather.time:type_name -> google.protobuf.Timestamp
+	61,  // 85: plans.v1.ListWorkoutWeatherResponse.weather:type_name -> plans.v1.WorkoutWeather
+	90,  // 86: plans.v1.SweatProfile.update_time:type_name -> google.protobuf.Timestamp
+	68,  // 87: plans.v1.GetSweatProfileResponse.profile:type_name -> plans.v1.SweatProfile
+	68,  // 88: plans.v1.SetSweatProfileRequest.profile:type_name -> plans.v1.SweatProfile
+	68,  // 89: plans.v1.SetSweatProfileResponse.profile:type_name -> plans.v1.SweatProfile
+	100, // 90: plans.v1.TouringLimits.max_avalanche_danger_alpine:type_name -> geo.v1.AvalancheDanger
+	100, // 91: plans.v1.TouringLimits.max_avalanche_danger_treeline:type_name -> geo.v1.AvalancheDanger
+	100, // 92: plans.v1.TouringLimits.max_avalanche_danger_below_treeline:type_name -> geo.v1.AvalancheDanger
+	90,  // 93: plans.v1.TouringLimits.update_time:type_name -> google.protobuf.Timestamp
+	73,  // 94: plans.v1.GetTouringLimitsResponse.limits:type_name -> plans.v1.TouringLimits
+	73,  // 95: plans.v1.SetTouringLimitsRequest.limits:type_name -> plans.v1.TouringLimits
+	73,  // 96: plans.v1.SetTouringLimitsResponse.limits:type_name -> plans.v1.TouringLimits
+	61,  // 97: plans.v1.GetWorkoutWeatherResponse.weather:type_name -> plans.v1.WorkoutWeather
+	20,  // 98: plans.v1.CreateWorkoutsRequest.workouts:type_name -> plans.v1.Workout
+	20,  // 99: plans.v1.CreateWorkoutsResponse.workouts:type_name -> plans.v1.Workout
+	20,  // 100: plans.v1.UpdateWorkoutRequest.workout:type_name -> plans.v1.Workout
+	96,  // 101: plans.v1.UpdateWorkoutRequest.update_mask:type_name -> google.protobuf.FieldMask
+	20,  // 102: plans.v1.UpdateWorkoutResponse.workout:type_name -> plans.v1.Workout
+	40,  // 103: plans.v1.SetStrengthLogRequest.log:type_name -> plans.v1.StrengthLog
+	20,  // 104: plans.v1.SetStrengthLogResponse.workout:type_name -> plans.v1.Workout
+	43,  // 105: plans.v1.TrainingPlanService.CreateTrainingPlan:input_type -> plans.v1.CreateTrainingPlanRequest
+	45,  // 106: plans.v1.TrainingPlanService.GetTrainingPlan:input_type -> plans.v1.GetTrainingPlanRequest
+	47,  // 107: plans.v1.TrainingPlanService.ListTrainingPlans:input_type -> plans.v1.ListTrainingPlansRequest
+	49,  // 108: plans.v1.TrainingPlanService.UpdateTrainingPlan:input_type -> plans.v1.UpdateTrainingPlanRequest
+	51,  // 109: plans.v1.TrainingPlanService.DeleteTrainingPlan:input_type -> plans.v1.DeleteTrainingPlanRequest
+	53,  // 110: plans.v1.TrainingPlanService.SetPlanPeriods:input_type -> plans.v1.SetPlanPeriodsRequest
+	55,  // 111: plans.v1.TrainingPlanService.DeletePlanPeriods:input_type -> plans.v1.DeletePlanPeriodsRequest
+	57,  // 112: plans.v1.TrainingPlanService.ListWorkouts:input_type -> plans.v1.ListWorkoutsRequest
+	59,  // 113: plans.v1.TrainingPlanService.GetWorkout:input_type -> plans.v1.GetWorkoutRequest
+	80,  // 114: plans.v1.TrainingPlanService.CreateWorkouts:input_type -> plans.v1.CreateWorkoutsRequest
+	82,  // 115: plans.v1.TrainingPlanService.UpdateWorkout:input_type -> plans.v1.UpdateWorkoutRequest
+	84,  // 116: plans.v1.TrainingPlanService.DeleteWorkouts:input_type -> plans.v1.DeleteWorkoutsRequest
+	86,  // 117: plans.v1.TrainingPlanService.SetStrengthLog:input_type -> plans.v1.SetStrengthLogRequest
+	88,  // 118: plans.v1.TrainingPlanService.DeleteStrengthLog:input_type -> plans.v1.DeleteStrengthLogRequest
+	66,  // 119: plans.v1.TrainingPlanService.ListWorkoutWeather:input_type -> plans.v1.ListWorkoutWeatherRequest
+	78,  // 120: plans.v1.TrainingPlanService.GetWorkoutWeather:input_type -> plans.v1.GetWorkoutWeatherRequest
+	69,  // 121: plans.v1.TrainingPlanService.GetSweatProfile:input_type -> plans.v1.GetSweatProfileRequest
+	71,  // 122: plans.v1.TrainingPlanService.SetSweatProfile:input_type -> plans.v1.SetSweatProfileRequest
+	101, // 123: plans.v1.TrainingPlanService.GetGearProfile:input_type -> plans.v1.GetGearProfileRequest
+	102, // 124: plans.v1.TrainingPlanService.SetGearProfile:input_type -> plans.v1.SetGearProfileRequest
+	103, // 125: plans.v1.TrainingPlanService.GetGearFeedback:input_type -> plans.v1.GetGearFeedbackRequest
+	104, // 126: plans.v1.TrainingPlanService.SetGearFeedback:input_type -> plans.v1.SetGearFeedbackRequest
+	74,  // 127: plans.v1.TrainingPlanService.GetTouringLimits:input_type -> plans.v1.GetTouringLimitsRequest
+	76,  // 128: plans.v1.TrainingPlanService.SetTouringLimits:input_type -> plans.v1.SetTouringLimitsRequest
+	44,  // 129: plans.v1.TrainingPlanService.CreateTrainingPlan:output_type -> plans.v1.CreateTrainingPlanResponse
+	46,  // 130: plans.v1.TrainingPlanService.GetTrainingPlan:output_type -> plans.v1.GetTrainingPlanResponse
+	48,  // 131: plans.v1.TrainingPlanService.ListTrainingPlans:output_type -> plans.v1.ListTrainingPlansResponse
+	50,  // 132: plans.v1.TrainingPlanService.UpdateTrainingPlan:output_type -> plans.v1.UpdateTrainingPlanResponse
+	52,  // 133: plans.v1.TrainingPlanService.DeleteTrainingPlan:output_type -> plans.v1.DeleteTrainingPlanResponse
+	54,  // 134: plans.v1.TrainingPlanService.SetPlanPeriods:output_type -> plans.v1.SetPlanPeriodsResponse
+	56,  // 135: plans.v1.TrainingPlanService.DeletePlanPeriods:output_type -> plans.v1.DeletePlanPeriodsResponse
+	58,  // 136: plans.v1.TrainingPlanService.ListWorkouts:output_type -> plans.v1.ListWorkoutsResponse
+	60,  // 137: plans.v1.TrainingPlanService.GetWorkout:output_type -> plans.v1.GetWorkoutResponse
+	81,  // 138: plans.v1.TrainingPlanService.CreateWorkouts:output_type -> plans.v1.CreateWorkoutsResponse
+	83,  // 139: plans.v1.TrainingPlanService.UpdateWorkout:output_type -> plans.v1.UpdateWorkoutResponse
+	85,  // 140: plans.v1.TrainingPlanService.DeleteWorkouts:output_type -> plans.v1.DeleteWorkoutsResponse
+	87,  // 141: plans.v1.TrainingPlanService.SetStrengthLog:output_type -> plans.v1.SetStrengthLogResponse
+	89,  // 142: plans.v1.TrainingPlanService.DeleteStrengthLog:output_type -> plans.v1.DeleteStrengthLogResponse
+	67,  // 143: plans.v1.TrainingPlanService.ListWorkoutWeather:output_type -> plans.v1.ListWorkoutWeatherResponse
+	79,  // 144: plans.v1.TrainingPlanService.GetWorkoutWeather:output_type -> plans.v1.GetWorkoutWeatherResponse
+	70,  // 145: plans.v1.TrainingPlanService.GetSweatProfile:output_type -> plans.v1.GetSweatProfileResponse
+	72,  // 146: plans.v1.TrainingPlanService.SetSweatProfile:output_type -> plans.v1.SetSweatProfileResponse
+	105, // 147: plans.v1.TrainingPlanService.GetGearProfile:output_type -> plans.v1.GetGearProfileResponse
+	106, // 148: plans.v1.TrainingPlanService.SetGearProfile:output_type -> plans.v1.SetGearProfileResponse
+	107, // 149: plans.v1.TrainingPlanService.GetGearFeedback:output_type -> plans.v1.GetGearFeedbackResponse
+	108, // 150: plans.v1.TrainingPlanService.SetGearFeedback:output_type -> plans.v1.SetGearFeedbackResponse
+	75,  // 151: plans.v1.TrainingPlanService.GetTouringLimits:output_type -> plans.v1.GetTouringLimitsResponse
+	77,  // 152: plans.v1.TrainingPlanService.SetTouringLimits:output_type -> plans.v1.SetTouringLimitsResponse
+	129, // [129:153] is the sub-list for method output_type
+	105, // [105:129] is the sub-list for method input_type
+	105, // [105:105] is the sub-list for extension type_name
+	105, // [105:105] is the sub-list for extension extendee
+	0,   // [0:105] is the sub-list for field type_name
 }
 
 func init() { file_plans_v1_plans_proto_init() }

@@ -262,6 +262,7 @@ insert into strength_log_exercises (
   planned_left_hold_seconds,
   planned_weight_value,
   planned_weight_unit,
+  planned_weight_equipment,
   planned_rest_seconds,
   planned_tempo,
   planned_target_effort,
@@ -283,6 +284,7 @@ select
   case when e.planned then e.planned_left_hold_seconds end,
   case when e.planned then e.planned_weight_value end,
   case when e.planned then nullif(e.planned_weight_unit, '')::weight_unit end,
+  case when e.planned then nullif(e.planned_weight_equipment, '')::equipment end,
   case when e.planned then e.planned_rest_seconds end,
   case when e.planned then e.planned_tempo end,
   case when e.planned then e.planned_target_effort end,
@@ -305,10 +307,11 @@ from (
     unnest($14::integer[]) as planned_left_hold_seconds,
     unnest($15::double precision[]) as planned_weight_value,
     unnest($16::text[]) as planned_weight_unit,
-    unnest($17::integer[]) as planned_rest_seconds,
-    unnest($18::text[]) as planned_tempo,
-    unnest($19::integer[]) as planned_target_effort,
-    unnest($20::text[]) as planned_notes
+    unnest($17::text[]) as planned_weight_equipment,
+    unnest($18::integer[]) as planned_rest_seconds,
+    unnest($19::text[]) as planned_tempo,
+    unnest($20::integer[]) as planned_target_effort,
+    unnest($21::text[]) as planned_notes
 ) e
 `
 
@@ -329,6 +332,7 @@ type InsertStrengthLogExercisesParams struct {
 	PlannedLeftHoldSeconds []int32
 	PlannedWeightValues    []float64
 	PlannedWeightUnits     []string
+	PlannedWeightEquipment []string
 	PlannedRestSeconds     []int32
 	PlannedTempos          []string
 	PlannedTargetEfforts   []int32
@@ -355,6 +359,7 @@ func (q *Queries) InsertStrengthLogExercises(ctx context.Context, arg *InsertStr
 		arg.PlannedLeftHoldSeconds,
 		arg.PlannedWeightValues,
 		arg.PlannedWeightUnits,
+		arg.PlannedWeightEquipment,
 		arg.PlannedRestSeconds,
 		arg.PlannedTempos,
 		arg.PlannedTargetEfforts,
@@ -443,6 +448,7 @@ insert into workout_exercises (
   left_hold_seconds,
   weight_value,
   weight_unit,
+  weight_equipment,
   rest_seconds,
   tempo,
   target_effort,
@@ -451,7 +457,7 @@ insert into workout_exercises (
 select
   e.workout_id, e.position, e.exercise_id, e.group_name, e.group_kind, e.sets, e.reps, e.hold_seconds,
   e.left_reps, e.left_hold_seconds,
-  e.weight_value, nullif(e.weight_unit, '')::weight_unit,
+  e.weight_value, nullif(e.weight_unit, '')::weight_unit, nullif(e.weight_equipment, '')::equipment,
   e.rest_seconds, e.tempo, e.target_effort, e.notes
 from (
   select
@@ -469,10 +475,12 @@ from (
     unnest($11::double precision[]) as weight_value,
     -- Empty for bodyweight.
     unnest($12::text[]) as weight_unit,
-    unnest($13::integer[]) as rest_seconds,
-    unnest($14::text[]) as tempo,
-    unnest($15::integer[]) as target_effort,
-    unnest($16::text[]) as notes
+    -- Empty if not said.
+    unnest($13::text[]) as weight_equipment,
+    unnest($14::integer[]) as rest_seconds,
+    unnest($15::text[]) as tempo,
+    unnest($16::integer[]) as target_effort,
+    unnest($17::text[]) as notes
 ) e
 `
 
@@ -489,6 +497,7 @@ type InsertWorkoutExercisesParams struct {
 	LeftHoldSeconds []int32
 	WeightValues    []float64
 	WeightUnits     []string
+	WeightEquipment []string
 	RestSeconds     []int32
 	Tempos          []string
 	TargetEfforts   []int32
@@ -509,6 +518,7 @@ func (q *Queries) InsertWorkoutExercises(ctx context.Context, arg *InsertWorkout
 		arg.LeftHoldSeconds,
 		arg.WeightValues,
 		arg.WeightUnits,
+		arg.WeightEquipment,
 		arg.RestSeconds,
 		arg.Tempos,
 		arg.TargetEfforts,
@@ -519,7 +529,7 @@ func (q *Queries) InsertWorkoutExercises(ctx context.Context, arg *InsertWorkout
 
 const listExerciseHistory = `-- name: ListExerciseHistory :many
 select
-  le.log_id, le.position, le.exercise_id, le.effort, le.volume, le.notes, le.planned_group_name, le.planned_sets, le.planned_reps, le.planned_hold_seconds, le.planned_weight_value, le.planned_weight_unit, le.planned_rest_seconds, le.planned_tempo, le.planned_target_effort, le.planned_notes, le.stiffness, le.planned_left_reps, le.planned_left_hold_seconds,
+  le.log_id, le.position, le.exercise_id, le.effort, le.volume, le.notes, le.planned_group_name, le.planned_sets, le.planned_reps, le.planned_hold_seconds, le.planned_weight_value, le.planned_weight_unit, le.planned_rest_seconds, le.planned_tempo, le.planned_target_effort, le.planned_notes, le.stiffness, le.planned_left_reps, le.planned_left_hold_seconds, le.planned_weight_equipment,
   e.name as exercise_name,
   l.date,
   l.workout_id,
@@ -563,6 +573,7 @@ type ListExerciseHistoryRow struct {
 	Stiffness              string
 	PlannedLeftReps        pgtype.Int4
 	PlannedLeftHoldSeconds pgtype.Int4
+	PlannedWeightEquipment NullEquipment
 	ExerciseName           string
 	Date                   pgtype.Date
 	WorkoutID              pgtype.UUID
@@ -606,6 +617,7 @@ func (q *Queries) ListExerciseHistory(ctx context.Context, arg *ListExerciseHist
 			&i.Stiffness,
 			&i.PlannedLeftReps,
 			&i.PlannedLeftHoldSeconds,
+			&i.PlannedWeightEquipment,
 			&i.ExerciseName,
 			&i.Date,
 			&i.WorkoutID,
@@ -722,7 +734,7 @@ func (q *Queries) ListExercises(ctx context.Context, userID pgtype.UUID) ([]*Exe
 }
 
 const listStrengthLogExercises = `-- name: ListStrengthLogExercises :many
-select le.log_id, le.position, le.exercise_id, le.effort, le.volume, le.notes, le.planned_group_name, le.planned_sets, le.planned_reps, le.planned_hold_seconds, le.planned_weight_value, le.planned_weight_unit, le.planned_rest_seconds, le.planned_tempo, le.planned_target_effort, le.planned_notes, le.stiffness, le.planned_left_reps, le.planned_left_hold_seconds, e.name as exercise_name
+select le.log_id, le.position, le.exercise_id, le.effort, le.volume, le.notes, le.planned_group_name, le.planned_sets, le.planned_reps, le.planned_hold_seconds, le.planned_weight_value, le.planned_weight_unit, le.planned_rest_seconds, le.planned_tempo, le.planned_target_effort, le.planned_notes, le.stiffness, le.planned_left_reps, le.planned_left_hold_seconds, le.planned_weight_equipment, e.name as exercise_name
 from strength_log_exercises le
 join strength_logs l on l.id = le.log_id
 join workouts w on w.id = l.workout_id
@@ -763,6 +775,7 @@ type ListStrengthLogExercisesRow struct {
 	Stiffness              string
 	PlannedLeftReps        pgtype.Int4
 	PlannedLeftHoldSeconds pgtype.Int4
+	PlannedWeightEquipment NullEquipment
 	ExerciseName           string
 }
 
@@ -803,6 +816,7 @@ func (q *Queries) ListStrengthLogExercises(ctx context.Context, arg *ListStrengt
 			&i.Stiffness,
 			&i.PlannedLeftReps,
 			&i.PlannedLeftHoldSeconds,
+			&i.PlannedWeightEquipment,
 			&i.ExerciseName,
 		); err != nil {
 			return nil, err
@@ -933,7 +947,7 @@ func (q *Queries) ListStrengthLogs(ctx context.Context, arg *ListStrengthLogsPar
 }
 
 const listWorkoutExercises = `-- name: ListWorkoutExercises :many
-select we.workout_id, we.position, we.exercise_id, we.group_name, we.sets, we.reps, we.hold_seconds, we.weight_value, we.weight_unit, we.rest_seconds, we.tempo, we.target_effort, we.notes, we.group_kind, we.left_reps, we.left_hold_seconds, e.name as exercise_name, e.equipment::text[] as exercise_equipment, e.each_side as exercise_each_side,
+select we.workout_id, we.position, we.exercise_id, we.group_name, we.sets, we.reps, we.hold_seconds, we.weight_value, we.weight_unit, we.rest_seconds, we.tempo, we.target_effort, we.notes, we.group_kind, we.left_reps, we.left_hold_seconds, we.weight_equipment, e.name as exercise_name, e.equipment::text[] as exercise_equipment, e.each_side as exercise_each_side,
   e.garmin_exercise as exercise_garmin_exercise
 from workout_exercises we
 join workouts w on w.id = we.workout_id
@@ -972,6 +986,7 @@ type ListWorkoutExercisesRow struct {
 	GroupKind              string
 	LeftReps               int32
 	LeftHoldSeconds        int32
+	WeightEquipment        NullEquipment
 	ExerciseName           string
 	ExerciseEquipment      []string
 	ExerciseEachSide       bool
@@ -1012,6 +1027,7 @@ func (q *Queries) ListWorkoutExercises(ctx context.Context, arg *ListWorkoutExer
 			&i.GroupKind,
 			&i.LeftReps,
 			&i.LeftHoldSeconds,
+			&i.WeightEquipment,
 			&i.ExerciseName,
 			&i.ExerciseEquipment,
 			&i.ExerciseEachSide,

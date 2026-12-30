@@ -1772,6 +1772,7 @@ type StrengthLogExercise struct {
 	Stiffness              string
 	PlannedLeftReps        pgtype.Int4
 	PlannedLeftHoldSeconds pgtype.Int4
+	PlannedWeightEquipment NullEquipment
 }
 
 type StrengthLogSet struct {
@@ -1928,4 +1929,5 @@ type WorkoutExercise struct {
 	GroupKind       string
 	LeftReps        int32
 	LeftHoldSeconds int32
+	WeightEquipment NullEquipment
 }

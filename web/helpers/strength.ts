@@ -178,6 +178,71 @@ export const equipmentLabel = (equipment: Equipment): string =>
   EQUIPMENT_LABELS.find((entry) => entry.equipment === equipment)?.label ??
   "Other";
 
+/**
+ * WeightEquipment returns what the weight of a planned exercise is, e.g.
+ * dumbbells: what the plan says, or the only weights the exercise lists.
+ * Undefined for bodyweight, or if neither says.
+ */
+export const weightEquipment = (
+  planned: Pick<PlannedExercise, "weight" | "weightEquipment">,
+  exercise: Pick<Exercise, "equipment"> | undefined
+): Equipment | undefined => {
+  if (!hasWeight(planned.weight)) {
+    return undefined;
+  }
+  if (planned.weightEquipment !== Equipment.UNSPECIFIED) {
+    return planned.weightEquipment;
+  }
+  const weighted = (exercise?.equipment ?? []).filter(isWeighted);
+  return weighted.length === 1 ? weighted[0] : undefined;
+};
+
+/**
+ * WEIGHT_NAMES name one of each kind of weight, as in "10 lb dumbbell".
+ * Dumbbells and ankle weights are weighed each, whether one or two are used.
+ */
+const WEIGHT_NAMES = new Map<Equipment, { each: boolean; name: string }>([
+  [Equipment.DUMBBELLS, { each: true, name: "dumbbell" }],
+  [Equipment.KETTLEBELL, { each: false, name: "kettlebell" }],
+  [Equipment.BARBELL, { each: false, name: "barbell" }],
+  [Equipment.MEDICINE_BALL, { each: false, name: "medicine ball" }],
+  [Equipment.ANKLE_WEIGHTS, { each: true, name: "ankle weight" }],
+]);
+
+/**
+ * WeightNote says what a weight is of, below it, e.g. "per dumbbell" or
+ * "barbell, bar included". Empty if it isn't known.
+ */
+export const weightNote = (equipment: Equipment | undefined): string => {
+  const kind =
+    equipment === undefined ? undefined : WEIGHT_NAMES.get(equipment);
+  if (kind === undefined) {
+    return "";
+  }
+  if (equipment === Equipment.BARBELL) {
+    return "barbell, bar included";
+  }
+  return kind.each ? `per ${kind.name}` : kind.name;
+};
+
+/**
+ * ExerciseEquipment returns the equipment a planned exercise is done with:
+ * the exercise's own, with what the plan's weight is in place of the weights
+ * it lists, if the plan says.
+ */
+export const exerciseEquipment = (
+  planned: Pick<PlannedExercise, "weightEquipment">,
+  exercise: Pick<Exercise, "equipment"> | undefined
+): Equipment[] => {
+  const own = exercise?.equipment ?? [];
+  return planned.weightEquipment === Equipment.UNSPECIFIED
+    ? own
+    : [
+        planned.weightEquipment,
+        ...own.filter((equipment) => !isWeighted(equipment)),
+      ];
+};
+
 // FormatSeconds formats a short duration, like rest, as seconds or minutes.
 export const formatSeconds = (seconds: number): string => {
   if (seconds < 120 || seconds % 60 !== 0) {
@@ -213,14 +278,15 @@ export const formatReps = (
 
 /**
  * FormatDose formats what to do of a planned exercise, e.g. "3 × 8 each
- * side · 10 kg · rest 90 s". In a superset or circuit, inRounds leaves out
+ * side · 10 kg dumbbell · rest 90 s". In a superset or circuit, inRounds leaves out
  * the sets, which are the group's rounds.
  */
 export const formatDose = (
   planned: PlannedExercise,
-  eachSide: boolean,
+  exercise: Pick<Exercise, "eachSide" | "equipment"> | undefined,
   inRounds = false
 ): string => {
+  const eachSide = exercise?.eachSide ?? false;
   const reps = formatReps(
     planned.reps,
     planned.holdSeconds,
@@ -240,7 +306,11 @@ export const formatDose = (
   // Lines only break between the parts.
   const parts = [keepTogether(once ? alone : `${planned.sets} × ${reps}`)];
   if (hasWeight(planned.weight)) {
-    parts.push(formatWeight(planned.weight));
+    const equipment = weightEquipment(planned, exercise);
+    const name =
+      equipment === undefined ? undefined : WEIGHT_NAMES.get(equipment)?.name;
+    const weight = formatWeight(planned.weight);
+    parts.push(keepTogether(name === undefined ? weight : `${weight} ${name}`));
   }
   if (planned.tempo !== "") {
     parts.push(planned.tempo);

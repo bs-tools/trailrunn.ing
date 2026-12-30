@@ -25,6 +25,7 @@ import {
 import { invalidateServices } from "helpers/query";
 import {
   equipmentLabel,
+  exerciseEquipment,
   formatWeight,
   hasWeight,
   isWeighted,
@@ -70,8 +71,10 @@ const EquipmentCheck: React.FC<EquipmentCheckProps> = ({
 
   const needed: Needed[] = [];
   for (const [index, planned] of strength.exercises.entries()) {
-    for (const equipment of exercises.get(planned.exerciseId)?.equipment ??
-      []) {
+    for (const equipment of exerciseEquipment(
+      planned,
+      exercises.get(planned.exerciseId)
+    )) {
       let entry = needed.find((item) => item.equipment === equipment);
       if (entry === undefined) {
         entry = { equipment, missing: false, weights: "" };

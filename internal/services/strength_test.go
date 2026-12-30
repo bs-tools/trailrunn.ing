@@ -183,6 +183,34 @@ func TestStrengthWorkouts(t *testing.T) {
 	if got := replannedWeights.GetWorkout().GetStrength().GetEquipmentIssues(); len(got) != 1 || got[0].GetEquipment() != plansv1.Equipment_EQUIPMENT_MAT {
 		t.Errorf("got equipment issues %v, want the mat", got)
 	}
+	// The plan says what the weight is, if it isn't the exercise's own, and
+	// it's kept. It must be a kind of weight, and go with one.
+	planks.SetWeight(pounds(2))
+	planks.SetWeightEquipment(plansv1.Equipment_EQUIPMENT_ANKLE_WEIGHTS)
+	updatePlanks := func() (*plansv1.UpdateWorkoutResponse, error) {
+		return e.plans.UpdateWorkout(ctx, plansv1.UpdateWorkoutRequest_builder{
+			Workout:    plansv1.Workout_builder{Id: first.GetId(), Strength: strength(squats, planks)}.Build(),
+			UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"strength"}},
+		}.Build())
+	}
+	weighted, err := updatePlanks()
+	if err != nil {
+		t.Fatalf("UpdateWorkout with ankle weights: %v", err)
+	}
+	if got := weighted.GetWorkout().GetStrength(); got.GetExercises()[1].GetWeightEquipment() != plansv1.Equipment_EQUIPMENT_ANKLE_WEIGHTS || len(got.GetEquipmentIssues()) != 2 {
+		t.Errorf("got %v, want planks with ankle weights the user doesn't have", got)
+	}
+	planks.SetWeightEquipment(plansv1.Equipment_EQUIPMENT_BENCH)
+	_, err = updatePlanks()
+	wantCode(t, err, connect.CodeInvalidArgument)
+	planks.SetWeightEquipment(plansv1.Equipment_EQUIPMENT_ANKLE_WEIGHTS)
+	planks.ClearWeight()
+	_, err = updatePlanks()
+	wantCode(t, err, connect.CodeInvalidArgument)
+	planks.SetWeightEquipment(plansv1.Equipment_EQUIPMENT_UNSPECIFIED)
+	if _, err = updatePlanks(); err != nil {
+		t.Fatalf("UpdateWorkout back to bodyweight: %v", err)
+	}
 	// A start window needs a start time.
 	_, err = e.plans.UpdateWorkout(ctx, plansv1.UpdateWorkoutRequest_builder{
 		Workout:    plansv1.Workout_builder{Id: first.GetId(), StartWindowMinutes: 30}.Build(),

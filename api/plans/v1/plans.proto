@@ -877,7 +877,7 @@ message PlannedExercise {
   // the user's equipment, e.g. 25 pounds for 25 lb dumbbells. Unset for
   // bodyweight. Choose one the user has (see
   // ExerciseService.GetHomeEquipment): they use this weight rather than
-  // picking one on the day.
+  // picking one on the day. Say what it is in weight_equipment.
   Weight weight = 7;
   // The rest after each set in seconds. 0 if none. In a superset or
   // circuit, the rest before the next exercise of the round, usually 0; it
@@ -905,6 +905,14 @@ message PlannedExercise {
   // sides. Only with hold_seconds, and only for exercises done on each
   // side.
   int32 left_hold_seconds = 13;
+  // What the weight is: DUMBBELLS, KETTLEBELL, BARBELL, MEDICINE_BALL or
+  // ANKLE_WEIGHTS, also when it's a single dumbbell. Set it whenever weight
+  // is set, as the user is shown it with the weight, and it's checked
+  // against what they have at home. It's used in place of the exercise's
+  // own weights, e.g. dumbbells for a goblet squat that lists a kettlebell.
+  // If unset, the weight is taken to be of the exercise's own equipment.
+  // Only with weight.
+  Equipment weight_equipment = 14;
 }
 
 // SessionEffort is how hard a whole strength session felt.

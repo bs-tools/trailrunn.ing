@@ -89,6 +89,7 @@ insert into workout_exercises (
   left_hold_seconds,
   weight_value,
   weight_unit,
+  weight_equipment,
   rest_seconds,
   tempo,
   target_effort,
@@ -97,7 +98,7 @@ insert into workout_exercises (
 select
   e.workout_id, e.position, e.exercise_id, e.group_name, e.group_kind, e.sets, e.reps, e.hold_seconds,
   e.left_reps, e.left_hold_seconds,
-  e.weight_value, nullif(e.weight_unit, '')::weight_unit,
+  e.weight_value, nullif(e.weight_unit, '')::weight_unit, nullif(e.weight_equipment, '')::equipment,
   e.rest_seconds, e.tempo, e.target_effort, e.notes
 from (
   select
@@ -115,6 +116,8 @@ from (
     unnest(sqlc.arg(weight_values)::double precision[]) as weight_value,
     -- Empty for bodyweight.
     unnest(sqlc.arg(weight_units)::text[]) as weight_unit,
+    -- Empty if not said.
+    unnest(sqlc.arg(weight_equipment)::text[]) as weight_equipment,
     unnest(sqlc.arg(rest_seconds)::integer[]) as rest_seconds,
     unnest(sqlc.arg(tempos)::text[]) as tempo,
     unnest(sqlc.arg(target_efforts)::integer[]) as target_effort,
@@ -202,6 +205,7 @@ insert into strength_log_exercises (
   planned_left_hold_seconds,
   planned_weight_value,
   planned_weight_unit,
+  planned_weight_equipment,
   planned_rest_seconds,
   planned_tempo,
   planned_target_effort,
@@ -223,6 +227,7 @@ select
   case when e.planned then e.planned_left_hold_seconds end,
   case when e.planned then e.planned_weight_value end,
   case when e.planned then nullif(e.planned_weight_unit, '')::weight_unit end,
+  case when e.planned then nullif(e.planned_weight_equipment, '')::equipment end,
   case when e.planned then e.planned_rest_seconds end,
   case when e.planned then e.planned_tempo end,
   case when e.planned then e.planned_target_effort end,
@@ -245,6 +250,7 @@ from (
     unnest(sqlc.arg(planned_left_hold_seconds)::integer[]) as planned_left_hold_seconds,
     unnest(sqlc.arg(planned_weight_values)::double precision[]) as planned_weight_value,
     unnest(sqlc.arg(planned_weight_units)::text[]) as planned_weight_unit,
+    unnest(sqlc.arg(planned_weight_equipment)::text[]) as planned_weight_equipment,
     unnest(sqlc.arg(planned_rest_seconds)::integer[]) as planned_rest_seconds,
     unnest(sqlc.arg(planned_tempos)::text[]) as planned_tempo,
     unnest(sqlc.arg(planned_target_efforts)::integer[]) as planned_target_effort,

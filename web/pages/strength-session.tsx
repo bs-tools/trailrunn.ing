@@ -15,7 +15,7 @@ import {
   XMarkIcon,
 } from "@heroicons/react/24/outline";
 import { useQueryClient } from "@tanstack/react-query";
-import { Equipment, WeightUnit } from "gen/plans/v1/equipment_pb";
+import { WeightUnit } from "gen/plans/v1/equipment_pb";
 import { listExercises } from "gen/plans/v1/exercises-ExerciseService_connectquery";
 import type { Exercise } from "gen/plans/v1/exercises_pb";
 import {
@@ -45,7 +45,10 @@ import {
   feedbackStyles,
   setFeedbackStyles,
   equipmentLabel,
+  exerciseEquipment,
   formatWeight,
+  weightEquipment,
+  weightNote,
   formatReps,
   isEasyGroup,
   isOpen,
@@ -100,10 +103,9 @@ const describeChanges = (
     if (item === undefined) {
       return [];
     }
-    const eachSide = library.get(item.exerciseId)?.eachSide ?? false;
     // The rest isn't part of a set, so it's left out.
     return [
-      `${item.exerciseName} is now ${formatDose({ ...item, restSeconds: 0, tempo: "" }, eachSide)}`,
+      `${item.exerciseName} is now ${formatDose({ ...item, restSeconds: 0, tempo: "" }, library.get(item.exerciseId))}`,
     ];
   });
 
@@ -1058,6 +1060,7 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
 }) => {
   const [adjusting, setAdjusting] = useState(false);
   const eachSide = exercise?.eachSide ?? false;
+  const equipment = exerciseEquipment(planned, exercise);
   const muscles = useMemo(
     () => workoutMuscles(exercise === undefined ? [] : [exercise]),
     [exercise]
@@ -1114,16 +1117,7 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
   if (!easy || !bodyweight) {
     stats.push({
       label: "Weight",
-      // Only dumbbells and ankle weights come in pairs, weighed each.
-      sub:
-        !bodyweight &&
-        exercise !== undefined &&
-        exercise.equipment.some(
-          (kind) =>
-            kind === Equipment.DUMBBELLS || kind === Equipment.ANKLE_WEIGHTS
-        )
-          ? "each"
-          : "",
+      sub: weightNote(weightEquipment(planned, exercise)),
       value: formatWeight(planned.weight),
     });
   }
@@ -1187,12 +1181,12 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
           </div>
         ))}
       </dl>
-      {exercise !== undefined && exercise.equipment.length > 0 && (
+      {equipment.length > 0 && (
         <p className="-mt-2 text-sm text-pretty text-gray-600">
           <span className="font-medium text-gray-800">Equipment:</span>{" "}
           {[
-            exercise.equipment.map(equipmentLabel).join(", "),
-            exercise.equipmentNotes,
+            equipment.map(equipmentLabel).join(", "),
+            exercise?.equipmentNotes ?? "",
           ]
             .filter((part) => part !== "")
             .join(" · ")}

@@ -60,3 +60,25 @@ func TestAnkleWeightEquipmentIssues(t *testing.T) {
 		t.Errorf("got issues %+v for cuffs without weights, want none", issues)
 	}
 }
+
+func TestWeightEquipmentIssues(t *testing.T) {
+	t.Parallel()
+	kettlebells := &HomeEquipment{
+		UpdateTime: time.Now(),
+		Equipment:  []OwnedEquipment{{Equipment: EquipmentKettlebell, Weights: []Weight{{Value: 16, Unit: Kilograms}}}},
+	}
+	planned := func(weight Equipment, own ...Equipment) []*PlannedExercise {
+		return []*PlannedExercise{{
+			ExerciseName: "Goblet squat", ExerciseEquipment: own,
+			Weight: Weight{Value: 16, Unit: Kilograms}, WeightEquipment: weight,
+		}}
+	}
+	// The plan's kettlebell takes the place of the exercise's dumbbells.
+	if issues := EquipmentIssues(planned(EquipmentKettlebell, EquipmentDumbbells), kettlebells); len(issues) != 0 {
+		t.Errorf("got issues %v with the planned kettlebell at home", issues)
+	}
+	// What the plan needs is checked, though the exercise lists nothing.
+	if issues := EquipmentIssues(planned(EquipmentDumbbells), kettlebells); len(issues) != 1 || issues[0].Equipment != EquipmentDumbbells {
+		t.Errorf("got issues %v, want the dumbbells", issues)
+	}
+}

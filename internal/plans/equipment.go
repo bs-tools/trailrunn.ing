@@ -120,6 +120,21 @@ func queueHomeEquipment(ctx context.Context, b *store.Batch, userID pgtype.UUID,
 	})
 }
 
+// Equipment returns the equipment the exercise is done with: the exercise's
+// own, with what its weight is in place of the weights it lists, if said.
+func (e *PlannedExercise) Equipment() []Equipment {
+	if e.WeightEquipment == "" {
+		return e.ExerciseEquipment
+	}
+	equipment := []Equipment{e.WeightEquipment}
+	for _, own := range e.ExerciseEquipment {
+		if !own.Weighted() {
+			equipment = append(equipment, own)
+		}
+	}
+	return equipment
+}
+
 // EquipmentIssues returns the exercises the user lacks the equipment or the
 // weights for. It returns none if the user hasn't said what they have, as
 // they may have everything.
@@ -133,7 +148,7 @@ func EquipmentIssues(exercises []*PlannedExercise, home *HomeEquipment) []Equipm
 	}
 	var issues []EquipmentIssue
 	for i, e := range exercises {
-		for _, needed := range e.ExerciseEquipment {
+		for _, needed := range e.Equipment() {
 			have, ok := owned[needed]
 			if !ok {
 				issues = append(issues, EquipmentIssue{
