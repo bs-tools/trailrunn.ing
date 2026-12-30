@@ -1,6 +1,7 @@
 import { TransportProvider } from "@connectrpc/connect-query";
 import { createConnectTransport } from "@connectrpc/connect-web";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { compressedFetch } from "helpers/compress";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { createBrowserRouter } from "react-router";
@@ -20,6 +21,7 @@ const root = ReactDOM.createRoot(rootDiv);
  */
 const transport = createConnectTransport({
   baseUrl: globalThis.location.origin,
+  fetch: compressedFetch,
 });
 
 const queryClient = new QueryClient();

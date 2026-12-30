@@ -1,6 +1,9 @@
 package html
 
 import (
+	"bytes"
+	"compress/gzip"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -141,5 +144,58 @@ func TestServeBundle(t *testing.T) {
 		if rec.Code != http.StatusNotModified || rec.Body.Len() != 0 {
 			t.Errorf("GET %s with its ETag: got status %d and %d bytes, want 304 and none", url, rec.Code, rec.Body.Len())
 		}
+	}
+}
+
+func TestServeBundleCompressed(t *testing.T) {
+	t.Parallel()
+	h := ServeBundle()
+	get := func(url, acceptEncoding, etag string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodGet, url, nil)
+		req.Header.Set("Accept-Encoding", acceptEncoding)
+		if etag != "" {
+			req.Header.Set("If-None-Match", etag)
+		}
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		return rec
+	}
+	for _, p := range []string{"/index.js", "/index.css"} {
+		plain := get(p, "", "")
+		for _, refuses := range []string{"br", "gzip;q=0", "gzip; q=0.0"} {
+			if got := get(p, refuses, "").Header().Get("Content-Encoding"); got != "" {
+				t.Errorf("GET %s accepting %q: got Content-Encoding %q, want none", p, refuses, got)
+			}
+		}
+		rec := get(p, "gzip, deflate, br", "")
+		if rec.Code != http.StatusOK || rec.Header().Get("Content-Encoding") != "gzip" {
+			t.Fatalf("GET %s: got status %d and Content-Encoding %q, want 200 and gzip", p, rec.Code, rec.Header().Get("Content-Encoding"))
+		}
+		if got, want := rec.Header().Get("Content-Type"), plain.Header().Get("Content-Type"); got != want {
+			t.Errorf("GET %s: Content-Type = %q compressed, %q plain", p, got, want)
+		}
+		if plain.Header().Get("Vary") != "Accept-Encoding" || rec.Header().Get("Vary") != "Accept-Encoding" {
+			t.Errorf("GET %s: Vary isn't Accept-Encoding", p)
+		}
+		if rec.Body.Len() > plain.Body.Len()/2 {
+			t.Errorf("GET %s: %d bytes compressed, of %d", p, rec.Body.Len(), plain.Body.Len())
+		}
+		etag := rec.Header().Get("ETag")
+		if etag == "" || etag == plain.Header().Get("ETag") {
+			t.Errorf("GET %s: got ETag %q compressed and %q plain, want different ones", p, etag, plain.Header().Get("ETag"))
+		}
+		zr, err := gzip.NewReader(rec.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := io.ReadAll(zr); err != nil || !bytes.Equal(got, plain.Body.Bytes()) {
+			t.Errorf("GET %s: decompressed to other contents, error %v", p, err)
+		}
+		if rec := get(p, "gzip", etag); rec.Code != http.StatusNotModified || rec.Body.Len() != 0 {
+			t.Errorf("GET %s with its ETag: got status %d and %d bytes, want 304 and none", p, rec.Code, rec.Body.Len())
+		}
+	}
+	if got := get("/favicon.svg", "gzip", "").Header().Get("Content-Encoding"); got != "" {
+		t.Errorf("GET /favicon.svg: got Content-Encoding %q, want none", got)
 	}
 }
