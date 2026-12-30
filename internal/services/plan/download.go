@@ -133,6 +133,9 @@ func strengthExerciseFIT(e *plans.PlannedExercise) fit.StrengthExercise {
 	if e.ExerciseEachSide && !e.Uneven() {
 		notes = append(notes, "Each side")
 	}
+	if e.Band != "" {
+		notes = append(notes, "Band: "+e.Band)
+	}
 	if e.Tempo != "" {
 		notes = append(notes, e.Tempo)
 	}

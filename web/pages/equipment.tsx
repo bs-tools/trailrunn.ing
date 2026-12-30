@@ -1,6 +1,7 @@
 import { create } from "@bufbuild/protobuf";
 import GearProfileCard from "@components/gear/gear-profile";
 import Loading from "@components/loading";
+import BandEditor from "@components/strength/band-editor";
 import Card from "@components/ui/card";
 import { PageHeader } from "@components/ui/misc";
 import QueryError, { ErrorText } from "@components/ui/query-error";
@@ -18,12 +19,16 @@ import type { GetHomeEquipmentResponse } from "gen/plans/v1/exercises_pb";
 import { ExerciseService } from "gen/plans/v1/exercises_pb";
 import { getGearProfile } from "gen/plans/v1/plans-TrainingPlanService_connectquery";
 import { TrainingPlanService } from "gen/plans/v1/plans_pb";
+import type { BandRow } from "helpers/bands";
+import { bandRowOf, bandsFromRows } from "helpers/bands";
 import { invalidateServices } from "helpers/query";
-import { EQUIPMENT_LABELS, formatWeight } from "helpers/strength";
+import { EQUIPMENT_LABELS, formatWeight, isBanded } from "helpers/strength";
 import React, { useState } from "react";
 
 // Owned is what the user has of a kind of equipment, as edited.
 interface Owned {
+  // The bands of resistance and mini bands, from the lightest.
+  bands: BandRow[];
   weights: Weight[];
   notes: string;
 }
@@ -100,7 +105,11 @@ const EquipmentForm: React.FC<EquipmentFormProps> = ({ initial }) => {
       new Map<Equipment, Owned>(
         initial.equipment.map((item) => [
           item.equipment,
-          { notes: item.notes, weights: item.weights },
+          {
+            bands: item.bands.map(bandRowOf),
+            notes: item.notes,
+            weights: item.weights,
+          },
         ])
       )
   );
@@ -136,6 +145,7 @@ const EquipmentForm: React.FC<EquipmentFormProps> = ({ initial }) => {
           equipment: EQUIPMENT_LABELS.filter((item) =>
             owned.has(item.equipment)
           ).map((item) => ({
+            bands: bandsFromRows(owned.get(item.equipment)?.bands ?? []),
             equipment: item.equipment,
             notes: owned.get(item.equipment)?.notes ?? "",
             weights: owned.get(item.equipment)?.weights ?? [],
@@ -161,7 +171,7 @@ const EquipmentForm: React.FC<EquipmentFormProps> = ({ initial }) => {
                       update(
                         item.equipment,
                         event.target.checked
-                          ? { notes: "", weights: [] }
+                          ? { bands: [], notes: "", weights: [] }
                           : undefined
                       );
                     }}
@@ -216,6 +226,15 @@ const EquipmentForm: React.FC<EquipmentFormProps> = ({ initial }) => {
                         : "Leave it empty if they adjust to any weight."}
                     </p>
                   </div>
+                )}
+                {have !== undefined && isBanded(item.equipment) && (
+                  <BandEditor
+                    label={item.label}
+                    rows={have.bands}
+                    onChange={(bands) => {
+                      update(item.equipment, { ...have, bands });
+                    }}
+                  />
                 )}
                 {have !== undefined && (
                   <span className="pl-8">

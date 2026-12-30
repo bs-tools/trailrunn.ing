@@ -219,7 +219,8 @@ func mergeRightSide(set *plans.LoggedSet, right plans.LoggedSet) {
 // loggedSet converts a set from a watch, in the unit of the planned weight,
 // or as the watch showed it.
 func loggedSet(planned *plans.PlannedExercise, s fit.Set) plans.LoggedSet {
-	set := plans.LoggedSet{Reps: int32(s.Reps)}
+	// Watches don't record bands, so it's taken to be the planned one.
+	set := plans.LoggedSet{Reps: int32(s.Reps), Band: planned.Band}
 	if planned.HoldSeconds > 0 || s.Reps == 0 {
 		set.Reps = 0
 		set.HoldSeconds = int32(math.Round(s.Duration.Seconds()))
@@ -576,6 +577,9 @@ func stepDescription(e *plans.PlannedExercise, withName bool, side int) string {
 		add(e.SideName(side))
 	case e.ExerciseEachSide && e.Reps > 0:
 		add("Each side")
+	}
+	if e.Band != "" {
+		add("Band: " + e.Band)
 	}
 	if e.Tempo != "" {
 		add("Tempo: " + e.Tempo)

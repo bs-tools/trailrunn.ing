@@ -4382,6 +4382,7 @@ type EquipmentIssue struct {
 	xxx_hidden_Equipment      Equipment              `protobuf:"varint,2,opt,name=equipment,proto3,enum=plans.v1.Equipment"`
 	xxx_hidden_ClosestWeights *[]*Weight             `protobuf:"bytes,3,rep,name=closest_weights,json=closestWeights,proto3"`
 	xxx_hidden_Description    string                 `protobuf:"bytes,4,opt,name=description,proto3"`
+	xxx_hidden_Bands          []string               `protobuf:"bytes,5,rep,name=bands,proto3"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -4441,6 +4442,13 @@ func (x *EquipmentIssue) GetDescription() string {
 	return ""
 }
 
+func (x *EquipmentIssue) GetBands() []string {
+	if x != nil {
+		return x.xxx_hidden_Bands
+	}
+	return nil
+}
+
 func (x *EquipmentIssue) SetExerciseIndex(v int32) {
 	x.xxx_hidden_ExerciseIndex = v
 }
@@ -4457,12 +4465,16 @@ func (x *EquipmentIssue) SetDescription(v string) {
 	x.xxx_hidden_Description = v
 }
 
+func (x *EquipmentIssue) SetBands(v []string) {
+	x.xxx_hidden_Bands = v
+}
+
 type EquipmentIssue_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
 	// The index of the exercise in the workout's exercises.
 	ExerciseIndex int32
-	// The equipment the user lacks, or lacks the planned weight of.
+	// The equipment the user lacks, or lacks the planned weight or band of.
 	Equipment Equipment
 	// For a weight the user doesn't have, the closest weights of the
 	// equipment they do have, lighter and heavier. Empty if they don't have
@@ -4471,6 +4483,9 @@ type EquipmentIssue_builder struct {
 	// What's missing, e.g. "Single-leg Romanian deadlift is planned with a
 	// 14 kg kettlebell, and you have 12 kg and 16 kg ones".
 	Description string
+	// For a band the user doesn't have, the names of the bands they do have,
+	// from the lightest of each kind.
+	Bands []string
 }
 
 func (b0 EquipmentIssue_builder) Build() *EquipmentIssue {
@@ -4481,6 +4496,7 @@ func (b0 EquipmentIssue_builder) Build() *EquipmentIssue {
 	x.xxx_hidden_Equipment = b.Equipment
 	x.xxx_hidden_ClosestWeights = &b.ClosestWeights
 	x.xxx_hidden_Description = b.Description
+	x.xxx_hidden_Bands = b.Bands
 	return m0
 }
 
@@ -4503,6 +4519,7 @@ type PlannedExercise struct {
 	xxx_hidden_LeftReps        int32                  `protobuf:"varint,12,opt,name=left_reps,json=leftReps,proto3"`
 	xxx_hidden_LeftHoldSeconds int32                  `protobuf:"varint,13,opt,name=left_hold_seconds,json=leftHoldSeconds,proto3"`
 	xxx_hidden_WeightEquipment Equipment              `protobuf:"varint,14,opt,name=weight_equipment,json=weightEquipment,proto3,enum=plans.v1.Equipment"`
+	xxx_hidden_Band            string                 `protobuf:"bytes,15,opt,name=band,proto3"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
@@ -4630,6 +4647,13 @@ func (x *PlannedExercise) GetWeightEquipment() Equipment {
 	return Equipment_EQUIPMENT_UNSPECIFIED
 }
 
+func (x *PlannedExercise) GetBand() string {
+	if x != nil {
+		return x.xxx_hidden_Band
+	}
+	return ""
+}
+
 func (x *PlannedExercise) SetExerciseId(v string) {
 	x.xxx_hidden_ExerciseId = v
 }
@@ -4684,6 +4708,10 @@ func (x *PlannedExercise) SetLeftHoldSeconds(v int32) {
 
 func (x *PlannedExercise) SetWeightEquipment(v Equipment) {
 	x.xxx_hidden_WeightEquipment = v
+}
+
+func (x *PlannedExercise) SetBand(v string) {
+	x.xxx_hidden_Band = v
 }
 
 func (x *PlannedExercise) HasWeight() bool {
@@ -4768,6 +4796,14 @@ type PlannedExercise_builder struct {
 	// If unset, the weight is taken to be of the exercise's own equipment.
 	// Only with weight.
 	WeightEquipment Equipment
+	// The band the exercise is done with: the name of one of the user's bands,
+	// see OwnedEquipment.bands in ExerciseService.GetHomeEquipment. Also with
+	// weight, e.g. a barbell hip thrust with a mini band. Progress it like a
+	// weight: when the sets logged with a band felt too easy, see
+	// LoggedSet.effort, plan the next heavier one of the same kind. If the
+	// user hasn't listed their bands, ask them to on the equipment page.
+	// Empty if none.
+	Band string
 }
 
 func (b0 PlannedExercise_builder) Build() *PlannedExercise {
@@ -4788,6 +4824,7 @@ func (b0 PlannedExercise_builder) Build() *PlannedExercise {
 	x.xxx_hidden_LeftReps = b.LeftReps
 	x.xxx_hidden_LeftHoldSeconds = b.LeftHoldSeconds
 	x.xxx_hidden_WeightEquipment = b.WeightEquipment
+	x.xxx_hidden_Band = b.Band
 	return m0
 }
 
@@ -5079,6 +5116,7 @@ type LoggedSet struct {
 	xxx_hidden_Stiffness       Stiffness              `protobuf:"varint,5,opt,name=stiffness,proto3,enum=plans.v1.Stiffness"`
 	xxx_hidden_LeftReps        int32                  `protobuf:"varint,6,opt,name=left_reps,json=leftReps,proto3"`
 	xxx_hidden_LeftHoldSeconds int32                  `protobuf:"varint,7,opt,name=left_hold_seconds,json=leftHoldSeconds,proto3"`
+	xxx_hidden_Band            string                 `protobuf:"bytes,8,opt,name=band,proto3"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
@@ -5157,6 +5195,13 @@ func (x *LoggedSet) GetLeftHoldSeconds() int32 {
 	return 0
 }
 
+func (x *LoggedSet) GetBand() string {
+	if x != nil {
+		return x.xxx_hidden_Band
+	}
+	return ""
+}
+
 func (x *LoggedSet) SetReps(v int32) {
 	x.xxx_hidden_Reps = v
 }
@@ -5183,6 +5228,10 @@ func (x *LoggedSet) SetLeftReps(v int32) {
 
 func (x *LoggedSet) SetLeftHoldSeconds(v int32) {
 	x.xxx_hidden_LeftHoldSeconds = v
+}
+
+func (x *LoggedSet) SetBand(v string) {
+	x.xxx_hidden_Band = v
 }
 
 func (x *LoggedSet) HasWeight() bool {
@@ -5224,6 +5273,8 @@ type LoggedSet_builder struct {
 	// seconds when it differs from the right side, which hold_seconds is
 	// then. 0 when both sides held the same.
 	LeftHoldSeconds int32
+	// The band used, by name, as in PlannedExercise. Empty if none.
+	Band string
 }
 
 func (b0 LoggedSet_builder) Build() *LoggedSet {
@@ -5237,6 +5288,7 @@ func (b0 LoggedSet_builder) Build() *LoggedSet {
 	x.xxx_hidden_Stiffness = b.Stiffness
 	x.xxx_hidden_LeftReps = b.LeftReps
 	x.xxx_hidden_LeftHoldSeconds = b.LeftHoldSeconds
+	x.xxx_hidden_Band = b.Band
 	return m0
 }
 
@@ -9678,12 +9730,13 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	"\x06rounds\x18\x03 \x01(\x05H\x00R\x06rounds\x88\x01\x01\x12&\n" +
 	"\frest_seconds\x18\x04 \x01(\x05H\x01R\vrestSeconds\x88\x01\x01B\t\n" +
 	"\a_roundsB\x0f\n" +
-	"\r_rest_seconds\"\xc7\x01\n" +
+	"\r_rest_seconds\"\xdd\x01\n" +
 	"\x0eEquipmentIssue\x12%\n" +
 	"\x0eexercise_index\x18\x01 \x01(\x05R\rexerciseIndex\x121\n" +
 	"\tequipment\x18\x02 \x01(\x0e2\x13.plans.v1.EquipmentR\tequipment\x129\n" +
 	"\x0fclosest_weights\x18\x03 \x03(\v2\x10.plans.v1.WeightR\x0eclosestWeights\x12 \n" +
-	"\vdescription\x18\x04 \x01(\tR\vdescription\"\xe7\x03\n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\x12\x14\n" +
+	"\x05bands\x18\x05 \x03(\tR\x05bands\"\xfb\x03\n" +
 	"\x0fPlannedExercise\x12\x1f\n" +
 	"\vexercise_id\x18\x01 \x01(\tR\n" +
 	"exerciseId\x12+\n" +
@@ -9700,7 +9753,8 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	"\x05notes\x18\v \x01(\tR\x05notes\x12\x1b\n" +
 	"\tleft_reps\x18\f \x01(\x05R\bleftReps\x12*\n" +
 	"\x11left_hold_seconds\x18\r \x01(\x05R\x0fleftHoldSeconds\x12>\n" +
-	"\x10weight_equipment\x18\x0e \x01(\x0e2\x13.plans.v1.EquipmentR\x0fweightEquipment\"\xd5\x01\n" +
+	"\x10weight_equipment\x18\x0e \x01(\x0e2\x13.plans.v1.EquipmentR\x0fweightEquipment\x12\x12\n" +
+	"\x04band\x18\x0f \x01(\tR\x04band\"\xd5\x01\n" +
 	"\vStrengthLog\x12G\n" +
 	"\rcomplete_time\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampB\x06\xaa\x9f\x19\x02\b\x01R\fcompleteTime\x12/\n" +
 	"\x06effort\x18\x02 \x01(\x0e2\x17.plans.v1.SessionEffortR\x06effort\x12\x14\n" +
@@ -9714,7 +9768,7 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	"\x06effort\x18\x04 \x01(\x0e2\x18.plans.v1.ExerciseEffortR\x06effort\x120\n" +
 	"\x06volume\x18\x05 \x01(\x0e2\x18.plans.v1.ExerciseVolumeR\x06volume\x12\x14\n" +
 	"\x05notes\x18\x06 \x01(\tR\x05notes\x121\n" +
-	"\tstiffness\x18\a \x01(\x0e2\x13.plans.v1.StiffnessR\tstiffness\"\x9a\x02\n" +
+	"\tstiffness\x18\a \x01(\x0e2\x13.plans.v1.StiffnessR\tstiffness\"\xae\x02\n" +
 	"\tLoggedSet\x12\x12\n" +
 	"\x04reps\x18\x01 \x01(\x05R\x04reps\x12!\n" +
 	"\fhold_seconds\x18\x02 \x01(\x05R\vholdSeconds\x12(\n" +
@@ -9722,7 +9776,8 @@ const file_plans_v1_plans_proto_rawDesc = "" +
 	"\x06effort\x18\x04 \x01(\x0e2\x18.plans.v1.ExerciseEffortR\x06effort\x121\n" +
 	"\tstiffness\x18\x05 \x01(\x0e2\x13.plans.v1.StiffnessR\tstiffness\x12\x1b\n" +
 	"\tleft_reps\x18\x06 \x01(\x05R\bleftReps\x12*\n" +
-	"\x11left_hold_seconds\x18\a \x01(\x05R\x0fleftHoldSeconds\"G\n" +
+	"\x11left_hold_seconds\x18\a \x01(\x05R\x0fleftHoldSeconds\x12\x12\n" +
+	"\x04band\x18\b \x01(\tR\x04band\"G\n" +
 	"\x19CreateTrainingPlanRequest\x12*\n" +
 	"\x04plan\x18\x01 \x01(\v2\x16.plans.v1.TrainingPlanR\x04plan\"H\n" +
 	"\x1aCreateTrainingPlanResponse\x12*\n" +

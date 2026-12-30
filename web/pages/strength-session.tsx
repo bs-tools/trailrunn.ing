@@ -16,7 +16,10 @@ import {
 } from "@heroicons/react/24/outline";
 import { useQueryClient } from "@tanstack/react-query";
 import { WeightUnit } from "gen/plans/v1/equipment_pb";
-import { listExercises } from "gen/plans/v1/exercises-ExerciseService_connectquery";
+import {
+  getHomeEquipment,
+  listExercises,
+} from "gen/plans/v1/exercises-ExerciseService_connectquery";
 import type { Exercise } from "gen/plans/v1/exercises_pb";
 import {
   getWorkout,
@@ -35,6 +38,8 @@ import {
   Stiffness,
   TrainingPlanService,
 } from "gen/plans/v1/plans_pb";
+import type { OwnedBand } from "helpers/bands";
+import { findBand, formatResistance, ownedBands } from "helpers/bands";
 import { useWakeLock } from "helpers/hooks";
 import { invalidateServices } from "helpers/query";
 import { readStorage, writeStorage } from "helpers/storage";
@@ -47,6 +52,7 @@ import {
   equipmentLabel,
   exerciseEquipment,
   formatWeight,
+  isBanded,
   weightEquipment,
   weightNote,
   formatReps,
@@ -87,6 +93,7 @@ const planKeyOf = (item: PlannedExercise): string =>
     item.leftHoldSeconds,
     item.weight?.value ?? 0,
     item.weight?.unit ?? 0,
+    item.band,
   ].join(",");
 
 /**
@@ -123,6 +130,11 @@ const StrengthSessionPage: React.FC = () => {
   const { id = "" } = useParams();
   const workoutQuery = useQuery(getWorkout, { id });
   const exercisesQuery = useQuery(listExercises, {});
+  /*
+   * Only for the strengths of bands and to pick another, so the workout
+   * doesn't wait for it, nor fail with it.
+   */
+  const homeQuery = useQuery(getHomeEquipment, {});
 
   if (workoutQuery.isPending || exercisesQuery.isPending) {
     return <Loading />;
@@ -162,6 +174,7 @@ const StrengthSessionPage: React.FC = () => {
       title={workout.title === "" ? "Strength" : workout.title}
       strength={withRoundSets(workout.details.value)}
       library={library}
+      bands={ownedBands(homeQuery.data?.equipment ?? [])}
     />
   );
 };
@@ -171,6 +184,8 @@ interface SessionProps {
   title: string;
   strength: StrengthWorkout;
   library: Map<string, Exercise>;
+  // The bands the user has.
+  bands: OwnedBand[];
 }
 
 const Session: React.FC<SessionProps> = ({
@@ -178,6 +193,7 @@ const Session: React.FC<SessionProps> = ({
   title,
   strength,
   library,
+  bands,
 }) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -275,6 +291,7 @@ const Session: React.FC<SessionProps> = ({
             sets: exercise.sets
               .filter((set) => set.done)
               .map((set) => ({
+                band: set.band ?? "",
                 effort: set.effort ?? ExerciseEffort.UNSPECIFIED,
                 holdSeconds: set.holdSeconds,
                 leftHoldSeconds: set.leftHoldSeconds ?? 0,
@@ -360,6 +377,7 @@ const Session: React.FC<SessionProps> = ({
         )}
         {current !== undefined && currentDraft !== undefined ? (
           <ExerciseStep
+            bands={bands}
             planned={current}
             block={roundBlockOf(strength, step)}
             lastOfBlock={roundBlockOf(strength, step)?.last === step}
@@ -549,6 +567,8 @@ const SessionHeader: React.FC<SessionHeaderProps> = ({
 );
 
 interface ExerciseStepProps {
+  // The bands the user has.
+  bands: OwnedBand[];
   planned: PlannedExercise;
   // The superset or circuit the exercise is in, if any.
   block: RoundBlock | undefined;
@@ -966,6 +986,7 @@ const CurrentSet: React.FC<CurrentSetProps> = ({
                   set.leftHoldSeconds
                 )}
                 {set.weight.value > 0 && ` · ${formatWeight(set.weight)}`}
+                {(set.band ?? "") !== "" && ` · ${set.band}`}
               </p>
               <div className="flex w-full flex-col gap-1.5">
                 <span className="text-sm text-gray-600">
@@ -1046,6 +1067,7 @@ const setsLabel = (planned: PlannedExercise): string => {
  * off, how it should feel and how to do it.
  */
 const ExerciseStep: React.FC<ExerciseStepProps> = ({
+  bands,
   planned,
   block,
   lastOfBlock,
@@ -1060,7 +1082,12 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
 }) => {
   const [adjusting, setAdjusting] = useState(false);
   const eachSide = exercise?.eachSide ?? false;
-  const equipment = exerciseEquipment(planned, exercise);
+  const band = planned.band === "" ? undefined : findBand(bands, planned.band);
+  const equipment = exerciseEquipment(planned, exercise, band?.equipment);
+  // Sets can be done with another band than planned, or one if none was.
+  const banded =
+    equipment.some(isBanded) ||
+    draft.sets.some((set) => (set.band ?? "") !== "");
   const muscles = useMemo(
     () => workoutMuscles(exercise === undefined ? [] : [exercise]),
     [exercise]
@@ -1113,12 +1140,19 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
       ? 0
       : Math.min(doneSets(draft) + 1, block.group.rounds ?? 1);
   const bodyweight = planned.weight === undefined || planned.weight.value === 0;
-  // A warm-up or cool-down without weights needs no weight to show.
-  if (!easy || !bodyweight) {
+  // Nor does a warm-up or cool-down without weights, or a band on its own.
+  if (!bodyweight || (!easy && planned.band === "")) {
     stats.push({
       label: "Weight",
       sub: weightNote(weightEquipment(planned, exercise)),
       value: formatWeight(planned.weight),
+    });
+  }
+  if (planned.band !== "") {
+    stats.push({
+      label: "Band",
+      sub: band === undefined ? "" : formatResistance(band.band),
+      value: planned.band,
     });
   }
   if (planned.tempo !== "") {
@@ -1278,6 +1312,7 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
         </div>
         {adjusting && (
           <AdjustSets
+            bands={banded ? bands : undefined}
             sets={draft.sets}
             byTime={planned.holdSeconds > 0}
             eachSide={eachSide}
@@ -1309,6 +1344,8 @@ const ExerciseStep: React.FC<ExerciseStepProps> = ({
 };
 
 interface AdjustSetsProps {
+  // The bands the user has, undefined for an exercise without one.
+  bands: OwnedBand[] | undefined;
   sets: DraftSet[];
   // Whether the sets are held for a time rather than done for reps.
   byTime: boolean;
@@ -1348,10 +1385,11 @@ const sideChange = (
 };
 
 /**
- * AdjustSets edits the reps or time and weight of each set, for sets that
+ * AdjustSets edits the reps or time, weight and band of each set, for sets that
  * didn't go as planned, on each side for an exercise done on each side.
  */
 const AdjustSets: React.FC<AdjustSetsProps> = ({
+  bands,
   sets,
   byTime,
   eachSide,
@@ -1430,6 +1468,33 @@ const AdjustSets: React.FC<AdjustSetsProps> = ({
             </button>
           </span>
         </label>
+        {bands !== undefined && (
+          <label className={`${labelClass} col-span-full pl-16`}>
+            Band
+            <select
+              aria-label={`Band of set ${index + 1}`}
+              className={`${inputClass} mt-1 text-base`}
+              value={findBand(bands, set.band ?? "")?.band.name ?? set.band}
+              onChange={(event) => {
+                onChange(index, { band: event.target.value });
+              }}
+            >
+              <option value="">None</option>
+              {/* A band the user no longer lists can still be the set's. */}
+              {(set.band ?? "") !== "" &&
+                findBand(bands, set.band ?? "") === undefined && (
+                  <option value={set.band}>{set.band}</option>
+                )}
+              {bands.map(({ band }) => (
+                <option key={band.name} value={band.name}>
+                  {[band.name, formatResistance(band)]
+                    .filter((part) => part !== "")
+                    .join(" · ")}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
     ))}
   </div>
@@ -1767,7 +1832,7 @@ const FinishStep: React.FC<FinishStepProps> = ({
       </label>
       <p className="text-center text-sm text-gray-600">
         Saving completes the workout, and the next planning session can adjust
-        the weights and reps from it.
+        the weights, bands and reps from it.
       </p>
     </>
   );

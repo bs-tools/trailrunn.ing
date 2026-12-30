@@ -90,6 +90,7 @@ insert into workout_exercises (
   weight_value,
   weight_unit,
   weight_equipment,
+  band,
   rest_seconds,
   tempo,
   target_effort,
@@ -98,7 +99,7 @@ insert into workout_exercises (
 select
   e.workout_id, e.position, e.exercise_id, e.group_name, e.group_kind, e.sets, e.reps, e.hold_seconds,
   e.left_reps, e.left_hold_seconds,
-  e.weight_value, nullif(e.weight_unit, '')::weight_unit, nullif(e.weight_equipment, '')::equipment,
+  e.weight_value, nullif(e.weight_unit, '')::weight_unit, nullif(e.weight_equipment, '')::equipment, e.band,
   e.rest_seconds, e.tempo, e.target_effort, e.notes
 from (
   select
@@ -118,6 +119,7 @@ from (
     unnest(sqlc.arg(weight_units)::text[]) as weight_unit,
     -- Empty if not said.
     unnest(sqlc.arg(weight_equipment)::text[]) as weight_equipment,
+    unnest(sqlc.arg(bands)::text[]) as band,
     unnest(sqlc.arg(rest_seconds)::integer[]) as rest_seconds,
     unnest(sqlc.arg(tempos)::text[]) as tempo,
     unnest(sqlc.arg(target_efforts)::integer[]) as target_effort,
@@ -206,6 +208,7 @@ insert into strength_log_exercises (
   planned_weight_value,
   planned_weight_unit,
   planned_weight_equipment,
+  planned_band,
   planned_rest_seconds,
   planned_tempo,
   planned_target_effort,
@@ -228,6 +231,7 @@ select
   case when e.planned then e.planned_weight_value end,
   case when e.planned then nullif(e.planned_weight_unit, '')::weight_unit end,
   case when e.planned then nullif(e.planned_weight_equipment, '')::equipment end,
+  case when e.planned then e.planned_band end,
   case when e.planned then e.planned_rest_seconds end,
   case when e.planned then e.planned_tempo end,
   case when e.planned then e.planned_target_effort end,
@@ -251,6 +255,7 @@ from (
     unnest(sqlc.arg(planned_weight_values)::double precision[]) as planned_weight_value,
     unnest(sqlc.arg(planned_weight_units)::text[]) as planned_weight_unit,
     unnest(sqlc.arg(planned_weight_equipment)::text[]) as planned_weight_equipment,
+    unnest(sqlc.arg(planned_bands)::text[]) as planned_band,
     unnest(sqlc.arg(planned_rest_seconds)::integer[]) as planned_rest_seconds,
     unnest(sqlc.arg(planned_tempos)::text[]) as planned_tempo,
     unnest(sqlc.arg(planned_target_efforts)::integer[]) as planned_target_effort,
@@ -269,12 +274,13 @@ insert into strength_log_sets (
   weight_value,
   weight_unit,
   effort,
-  stiffness
+  stiffness,
+  band
 )
 select
   sqlc.arg(log_id)::uuid, s.position, s.set_number, s.reps, s.hold_seconds, s.left_reps, s.left_hold_seconds,
   s.weight_value, nullif(s.weight_unit, '')::weight_unit,
-  nullif(s.effort, '')::exercise_effort, s.stiffness
+  nullif(s.effort, '')::exercise_effort, s.stiffness, s.band
 from (
   select
     unnest(sqlc.arg(positions)::integer[]) as position,
@@ -288,7 +294,9 @@ from (
     unnest(sqlc.arg(weight_units)::text[]) as weight_unit,
     -- Empty if not rated.
     unnest(sqlc.arg(efforts)::text[]) as effort,
-    unnest(sqlc.arg(stiffnesses)::text[]) as stiffness
+    unnest(sqlc.arg(stiffnesses)::text[]) as stiffness,
+    -- Empty if none.
+    unnest(sqlc.arg(bands)::text[]) as band
 ) s;
 
 -- name: DeleteStrengthLog :execrows

@@ -1773,6 +1773,7 @@ type StrengthLogExercise struct {
 	PlannedLeftReps        pgtype.Int4
 	PlannedLeftHoldSeconds pgtype.Int4
 	PlannedWeightEquipment NullEquipment
+	PlannedBand            pgtype.Text
 }
 
 type StrengthLogSet struct {
@@ -1787,6 +1788,7 @@ type StrengthLogSet struct {
 	Stiffness       string
 	LeftReps        int32
 	LeftHoldSeconds int32
+	Band            string
 }
 
 type SweatProfile struct {
@@ -1930,4 +1932,5 @@ type WorkoutExercise struct {
 	LeftReps        int32
 	LeftHoldSeconds int32
 	WeightEquipment NullEquipment
+	Band            string
 }

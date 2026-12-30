@@ -22,12 +22,14 @@ import {
   StrengthWorkoutSchema,
   TrainingPlanService,
 } from "gen/plans/v1/plans_pb";
+import { findBand, ownedBands } from "helpers/bands";
 import { invalidateServices } from "helpers/query";
 import {
   equipmentLabel,
   exerciseEquipment,
   formatWeight,
   hasWeight,
+  isBanded,
   isWeighted,
 } from "helpers/strength";
 import React from "react";
@@ -69,11 +71,13 @@ const EquipmentCheck: React.FC<EquipmentCheckProps> = ({
     },
   });
 
+  const bands = ownedBands(home.data?.equipment ?? []);
   const needed: Needed[] = [];
   for (const [index, planned] of strength.exercises.entries()) {
     for (const equipment of exerciseEquipment(
       planned,
-      exercises.get(planned.exerciseId)
+      exercises.get(planned.exerciseId),
+      findBand(bands, planned.band)?.equipment
     )) {
       let entry = needed.find((item) => item.equipment === equipment);
       if (entry === undefined) {
@@ -89,8 +93,13 @@ const EquipmentCheck: React.FC<EquipmentCheckProps> = ({
         entry.missing = true;
       }
       // Weights are of the weighted kinds, like dumbbells or ankle weights.
+      let weight = "";
       if (isWeighted(equipment) && hasWeight(planned.weight)) {
-        const weight = formatWeight(planned.weight);
+        weight = formatWeight(planned.weight);
+      } else if (isBanded(equipment)) {
+        weight = planned.band;
+      }
+      if (weight !== "") {
         if (!entry.weights.split(", ").includes(weight)) {
           entry.weights =
             entry.weights === "" ? weight : `${entry.weights}, ${weight}`;
@@ -101,8 +110,11 @@ const EquipmentCheck: React.FC<EquipmentCheckProps> = ({
   if (needed.length === 0) {
     return null;
   }
-  // Swaps the planned weight of an exercise for one the user has.
-  const swapWeight = (index: number, weight: Weight) => {
+  // Swaps the planned weight or band of an exercise for one the user has.
+  const swapFor = (
+    index: number,
+    change: { weight: Weight } | { band: string }
+  ) => {
     swap.mutate({
       updateMask: { paths: ["strength"] },
       workout: {
@@ -110,10 +122,9 @@ const EquipmentCheck: React.FC<EquipmentCheckProps> = ({
           case: "strength",
           value: create(StrengthWorkoutSchema, {
             exercises: strength.exercises.map((planned, position) =>
-              create(PlannedExerciseSchema, {
-                ...planned,
-                weight: position === index ? weight : planned.weight,
-              })
+              position === index
+                ? create(PlannedExerciseSchema, { ...planned, ...change })
+                : planned
             ),
             groups: strength.groups,
             targetDurationSeconds: strength.targetDurationSeconds,
@@ -151,10 +162,27 @@ const EquipmentCheck: React.FC<EquipmentCheckProps> = ({
                         className={`${position === 0 ? primaryButton : secondaryButton} h-10`}
                         disabled={swap.isPending}
                         onClick={() => {
-                          swapWeight(issue.exerciseIndex, weight);
+                          swapFor(issue.exerciseIndex, { weight });
                         }}
                       >
                         Use {formatWeight(weight)}
+                      </button>
+                    ))}
+                  </span>
+                )}
+                {issue.bands.length > 0 && (
+                  <span className="flex flex-wrap gap-2">
+                    {issue.bands.map((band) => (
+                      <button
+                        key={band}
+                        type="button"
+                        className={`${secondaryButton} h-10`}
+                        disabled={swap.isPending}
+                        onClick={() => {
+                          swapFor(issue.exerciseIndex, { band });
+                        }}
+                      >
+                        Use {band}
                       </button>
                     ))}
                   </span>

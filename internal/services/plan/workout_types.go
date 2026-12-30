@@ -221,6 +221,10 @@ func plannedExerciseFromProto(e *plansv1.PlannedExercise) (*plans.PlannedExercis
 	if err != nil {
 		return nil, err
 	}
+	band, err := bandNameFromProto("band", e.GetBand())
+	if err != nil {
+		return nil, err
+	}
 	var weightEquipment plans.Equipment
 	if kind := e.GetWeightEquipment(); kind != plansv1.Equipment_EQUIPMENT_UNSPECIFIED {
 		weightEquipment = equipmentKinds[kind]
@@ -244,6 +248,7 @@ func plannedExerciseFromProto(e *plansv1.PlannedExercise) (*plans.PlannedExercis
 		LeftHoldSeconds: e.GetLeftHoldSeconds(),
 		Weight:          weight,
 		WeightEquipment: weightEquipment,
+		Band:            band,
 		RestSeconds:     e.GetRestSeconds(),
 		Tempo:           strings.TrimSpace(e.GetTempo()),
 		TargetEffort:    e.GetTargetEffort(),
@@ -414,6 +419,7 @@ func plannedExerciseToProto(e *plans.PlannedExercise) *plansv1.PlannedExercise {
 		LeftHoldSeconds: e.LeftHoldSeconds,
 		Weight:          weightToProto(e.Weight),
 		WeightEquipment: equipmentKindsToProto[e.WeightEquipment],
+		Band:            e.Band,
 		RestSeconds:     e.RestSeconds,
 		Tempo:           e.Tempo,
 		TargetEffort:    e.TargetEffort,
@@ -598,6 +604,10 @@ func loggedExerciseFromProto(e *plansv1.LoggedExercise) (*plans.LoggedExercise, 
 		if err != nil {
 			return nil, err
 		}
+		band, err := bandNameFromProto(fmt.Sprintf("sets[%d].band", j), s.GetBand())
+		if err != nil {
+			return nil, err
+		}
 		setEffort, ok := exerciseEfforts[s.GetEffort()]
 		if !ok {
 			return nil, fmt.Errorf("sets[%d]: invalid effort %v", j, s.GetEffort())
@@ -608,7 +618,7 @@ func loggedExerciseFromProto(e *plansv1.LoggedExercise) (*plans.LoggedExercise, 
 		}
 		logged.Sets = append(logged.Sets, plans.LoggedSet{
 			Reps: s.GetReps(), HoldSeconds: s.GetHoldSeconds(), LeftReps: s.GetLeftReps(), LeftHoldSeconds: s.GetLeftHoldSeconds(),
-			Weight: weight, Effort: setEffort, Stiffness: setStiffness,
+			Weight: weight, Band: band, Effort: setEffort, Stiffness: setStiffness,
 		})
 	}
 	return logged, nil
@@ -636,6 +646,7 @@ func loggedExerciseToProto(e *plans.LoggedExercise) *plansv1.LoggedExercise {
 			LeftReps:        s.LeftReps,
 			LeftHoldSeconds: s.LeftHoldSeconds,
 			Weight:          weightToProto(s.Weight),
+			Band:            s.Band,
 			Effort:          exerciseEffortsToProto[s.Effort],
 			Stiffness:       stiffnessesToProto[s.Stiffness],
 		}.Build()

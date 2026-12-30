@@ -830,7 +830,7 @@ message ExerciseGroup {
 message EquipmentIssue {
   // The index of the exercise in the workout's exercises.
   int32 exercise_index = 1;
-  // The equipment the user lacks, or lacks the planned weight of.
+  // The equipment the user lacks, or lacks the planned weight or band of.
   Equipment equipment = 2;
   // For a weight the user doesn't have, the closest weights of the
   // equipment they do have, lighter and heavier. Empty if they don't have
@@ -839,6 +839,9 @@ message EquipmentIssue {
   // What's missing, e.g. "Single-leg Romanian deadlift is planned with a
   // 14 kg kettlebell, and you have 12 kg and 16 kg ones".
   string description = 4;
+  // For a band the user doesn't have, the names of the bands they do have,
+  // from the lightest of each kind.
+  repeated string bands = 5;
 }
 
 // An exercise of a strength workout, with what to do: the sets, reps or
@@ -913,6 +916,14 @@ message PlannedExercise {
   // If unset, the weight is taken to be of the exercise's own equipment.
   // Only with weight.
   Equipment weight_equipment = 14;
+  // The band the exercise is done with: the name of one of the user's bands,
+  // see OwnedEquipment.bands in ExerciseService.GetHomeEquipment. Also with
+  // weight, e.g. a barbell hip thrust with a mini band. Progress it like a
+  // weight: when the sets logged with a band felt too easy, see
+  // LoggedSet.effort, plan the next heavier one of the same kind. If the
+  // user hasn't listed their bands, ask them to on the equipment page.
+  // Empty if none.
+  string band = 15;
 }
 
 // SessionEffort is how hard a whole strength session felt.
@@ -1024,6 +1035,8 @@ message LoggedSet {
   // seconds when it differs from the right side, which hold_seconds is
   // then. 0 when both sides held the same.
   int32 left_hold_seconds = 7;
+  // The band used, by name, as in PlannedExercise. Empty if none.
+  string band = 8;
 }
 
 message CreateTrainingPlanRequest {

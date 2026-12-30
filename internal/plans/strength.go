@@ -41,7 +41,9 @@ const (
 	EquipmentBarbell Equipment = "barbell"
 	// Adjustable ankle weights take pouches out, in fixed steps. Weights
 	// are of each cuff.
-	EquipmentAnkleWeights Equipment = "ankle_weights"
+	EquipmentAnkleWeights   Equipment = "ankle_weights"
+	EquipmentResistanceBand Equipment = "resistance_band"
+	EquipmentMiniBand       Equipment = "mini_band"
 )
 
 // Equipments are the kinds of equipment, in the order of the API's enum.
@@ -56,6 +58,11 @@ var Equipments = []Equipment{
 // planned weights must match.
 func (e Equipment) Weighted() bool {
 	return e == EquipmentDumbbells || e == EquipmentKettlebell || e == EquipmentMedicineBall || e == EquipmentBarbell || e == EquipmentAnkleWeights
+}
+
+// Banded reports whether equipment is bands, which the user has by name.
+func (e Equipment) Banded() bool {
+	return e == EquipmentResistanceBand || e == EquipmentMiniBand
 }
 
 // WeightUnit is the unit of a weight.
@@ -107,12 +114,24 @@ func weightFromDB(value float64, unit gen.NullWeightUnit) Weight {
 	return Weight{Value: value, Unit: WeightUnit(unit.WeightUnit)}
 }
 
+// Band is a resistance band or mini band a user has. Workouts and logs refer
+// to it by its name.
+type Band struct {
+	Name string `json:"name"`
+	// How hard it pulls, or the least of a range. Zero if not known.
+	Resistance Weight `json:"resistance,omitzero"`
+	// The most of a range. Zero if there's none.
+	MaxResistance Weight `json:"max_resistance,omitzero"`
+}
+
 // OwnedEquipment is equipment a user has at home.
 type OwnedEquipment struct {
 	Equipment Equipment `json:"equipment"`
 	// The weights of weighted equipment, in increasing order.
 	Weights []Weight `json:"weights,omitempty"`
 	Notes   string   `json:"notes,omitempty"`
+	// The bands of resistance and mini bands, from the lightest.
+	Bands []Band `json:"bands,omitempty"`
 }
 
 // HomeEquipment is the equipment a user has at home.
@@ -182,8 +201,10 @@ type PlannedExercise struct {
 	// What the weight is, e.g. dumbbells. Empty if not said, and for
 	// bodyweight.
 	WeightEquipment Equipment
-	RestSeconds     int32
-	Tempo           string
+	// The name of the band, one of the user's. Empty if none.
+	Band        string
+	RestSeconds int32
+	Tempo       string
 	// From 1 to 10, 0 if not set.
 	TargetEffort int32
 	Notes        string
@@ -283,6 +304,8 @@ type LoggedSet struct {
 	// How stiff the set felt, for warm-up and cool-down exercises, empty if
 	// not rated.
 	Stiffness Stiffness
+	// The name of the band used. Empty if none.
+	Band string
 }
 
 // HistoryEntry is what the user did in an exercise in one strength workout.
@@ -488,6 +511,7 @@ func (r *Repository) SetStrengthLog(ctx context.Context, userID pgtype.UUID, w *
 			exercises.PlannedWeightValues = append(exercises.PlannedWeightValues, p.Weight.Value)
 			exercises.PlannedWeightUnits = append(exercises.PlannedWeightUnits, string(p.Weight.Unit))
 			exercises.PlannedWeightEquipment = append(exercises.PlannedWeightEquipment, string(p.WeightEquipment))
+			exercises.PlannedBands = append(exercises.PlannedBands, p.Band)
 			exercises.PlannedRestSeconds = append(exercises.PlannedRestSeconds, p.RestSeconds)
 			exercises.PlannedTempos = append(exercises.PlannedTempos, p.Tempo)
 			exercises.PlannedTargetEfforts = append(exercises.PlannedTargetEfforts, p.TargetEffort)
@@ -501,6 +525,7 @@ func (r *Repository) SetStrengthLog(ctx context.Context, userID pgtype.UUID, w *
 				sets.LeftHoldSeconds = append(sets.LeftHoldSeconds, s.LeftHoldSeconds)
 				sets.WeightValues = append(sets.WeightValues, s.Weight.Value)
 				sets.WeightUnits = append(sets.WeightUnits, string(s.Weight.Unit))
+				sets.Bands = append(sets.Bands, s.Band)
 				sets.Efforts = append(sets.Efforts, string(s.Effort))
 				sets.Stiffnesses = append(sets.Stiffnesses, string(s.Stiffness))
 			}
@@ -612,6 +637,7 @@ func (r *Repository) ListExerciseHistory(ctx context.Context, userID pgtype.UUID
 				PlannedWeightValue:     row.PlannedWeightValue,
 				PlannedWeightUnit:      row.PlannedWeightUnit,
 				PlannedWeightEquipment: row.PlannedWeightEquipment,
+				PlannedBand:            row.PlannedBand,
 				PlannedRestSeconds:     row.PlannedRestSeconds,
 				PlannedTempo:           row.PlannedTempo,
 				PlannedTargetEffort:    row.PlannedTargetEffort,
@@ -720,6 +746,7 @@ func (wr *workoutReader) workouts() []*Workout {
 			LeftHoldSeconds:   row.LeftHoldSeconds,
 			Weight:            weightFromDB(row.WeightValue, row.WeightUnit),
 			WeightEquipment:   Equipment(row.WeightEquipment.Equipment),
+			Band:              row.Band,
 			RestSeconds:       row.RestSeconds,
 			Tempo:             row.Tempo,
 			TargetEffort:      row.TargetEffort,
@@ -744,6 +771,7 @@ func (wr *workoutReader) workouts() []*Workout {
 			PlannedWeightValue:     row.PlannedWeightValue,
 			PlannedWeightUnit:      row.PlannedWeightUnit,
 			PlannedWeightEquipment: row.PlannedWeightEquipment,
+			PlannedBand:            row.PlannedBand,
 			PlannedRestSeconds:     row.PlannedRestSeconds,
 			PlannedTempo:           row.PlannedTempo,
 			PlannedTargetEffort:    row.PlannedTargetEffort,
@@ -799,6 +827,7 @@ func groupSets(rows []*gen.StrengthLogSet) map[setKey][]LoggedSet {
 			Weight:          weightFromDB(s.WeightValue, s.WeightUnit),
 			Effort:          ExerciseEffort(s.Effort.ExerciseEffort),
 			Stiffness:       Stiffness(s.Stiffness),
+			Band:            s.Band,
 		})
 	}
 	return result
@@ -832,6 +861,7 @@ func queueReplaceExercises(ctx context.Context, q *gen.Queries, workouts []*Work
 			params.WeightValues = append(params.WeightValues, e.Weight.Value)
 			params.WeightUnits = append(params.WeightUnits, string(e.Weight.Unit))
 			params.WeightEquipment = append(params.WeightEquipment, string(e.WeightEquipment))
+			params.Bands = append(params.Bands, e.Band)
 			params.RestSeconds = append(params.RestSeconds, e.RestSeconds)
 			params.Tempos = append(params.Tempos, e.Tempo)
 			params.TargetEfforts = append(params.TargetEfforts, e.TargetEffort)
@@ -866,6 +896,7 @@ func loggedExerciseFromDB(row *gen.StrengthLogExercise, name string, sets []Logg
 			LeftHoldSeconds: row.PlannedLeftHoldSeconds.Int32,
 			Weight:          weightFromDB(row.PlannedWeightValue.Float64, row.PlannedWeightUnit),
 			WeightEquipment: Equipment(row.PlannedWeightEquipment.Equipment),
+			Band:            row.PlannedBand.String,
 			RestSeconds:     row.PlannedRestSeconds.Int32,
 			Tempo:           row.PlannedTempo.String,
 			TargetEffort:    row.PlannedTargetEffort.Int32,

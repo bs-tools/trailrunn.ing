@@ -24,6 +24,8 @@ type EquipmentIssue struct {
 	// equipment at all.
 	ClosestWeights []Weight
 	Description    string
+	// For a band the user doesn't have, the names of those they do.
+	Bands []string
 }
 
 // equipmentNames are how descriptions name equipment, as in "needs a
@@ -120,6 +122,37 @@ func queueHomeEquipment(ctx context.Context, b *store.Batch, userID pgtype.UUID,
 	})
 }
 
+// Bands returns the user's bands, from the lightest of each kind.
+func (h *HomeEquipment) Bands() []Band {
+	var bands []Band
+	for _, e := range h.Equipment {
+		bands = append(bands, e.Bands...)
+	}
+	return bands
+}
+
+// bandIssue returns the issue with the band of an exercise, if the user has
+// listed their bands and it isn't one of them.
+func bandIssue(index int, e *PlannedExercise, bands []Band) *EquipmentIssue {
+	names := make([]string, len(bands))
+	for i, b := range bands {
+		if strings.EqualFold(b.Name, e.Band) {
+			return nil
+		}
+		names[i] = b.Name
+	}
+	issue := &EquipmentIssue{
+		ExerciseIndex: index,
+		Equipment:     EquipmentResistanceBand,
+		Bands:         names,
+		Description:   fmt.Sprintf("%s is planned with the band %q, and yours are %s", e.ExerciseName, e.Band, strings.Join(names, ", ")),
+	}
+	if i := slices.IndexFunc(e.ExerciseEquipment, Equipment.Banded); i >= 0 {
+		issue.Equipment = e.ExerciseEquipment[i]
+	}
+	return issue
+}
+
 // Equipment returns the equipment the exercise is done with: the exercise's
 // own, with what its weight is in place of the weights it lists, if said.
 func (e *PlannedExercise) Equipment() []Equipment {
@@ -146,9 +179,21 @@ func EquipmentIssues(exercises []*PlannedExercise, home *HomeEquipment) []Equipm
 	for _, e := range home.Equipment {
 		owned[e.Equipment] = e
 	}
+	bands := home.Bands()
 	var issues []EquipmentIssue
 	for i, e := range exercises {
+		// Without bands listed, the user may have any, like weights.
+		checkBand := e.Band != "" && len(bands) > 0
+		if checkBand {
+			if issue := bandIssue(i, e, bands); issue != nil {
+				issues = append(issues, *issue)
+			}
+		}
 		for _, needed := range e.Equipment() {
+			// The band planned is what's needed, whichever kind it is.
+			if checkBand && needed.Banded() {
+				continue
+			}
 			have, ok := owned[needed]
 			if !ok {
 				issues = append(issues, EquipmentIssue{

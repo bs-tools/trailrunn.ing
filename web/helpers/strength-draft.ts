@@ -32,11 +32,16 @@ export interface DraftSet {
   leftReps?: number;
   leftHoldSeconds?: number;
   weight: DraftWeight;
+  /*
+   * The name of the band used, empty for none. Kept drafts from before
+   * bands have none.
+   */
+  band?: string;
 }
 
 /**
  * DraftPlan is what an exercise's sets were made from: the planned sets,
- * reps, holds and weight, to tell the sets the user edited from those they
+ * reps, holds, weight and band, to tell the sets the user edited from those they
  * didn't when the plan changes.
  */
 export interface DraftPlan {
@@ -46,6 +51,8 @@ export interface DraftPlan {
   leftReps: number;
   leftHoldSeconds: number;
   weight: DraftWeight;
+  // Kept drafts from before bands have none.
+  band?: string;
 }
 
 // DraftExercise is what the user did of a planned exercise so far.
@@ -82,6 +89,7 @@ export interface Draft {
 
 // DraftPlanOf returns the plan of a planned exercise.
 export const draftPlanOf = (planned: PlannedExercise): DraftPlan => ({
+  band: planned.band,
   holdSeconds: planned.holdSeconds,
   leftHoldSeconds: planned.leftHoldSeconds,
   leftReps: planned.leftReps,
@@ -95,6 +103,7 @@ export const draftPlanOf = (planned: PlannedExercise): DraftPlan => ({
 
 // PlannedSet returns a set of a plan, not done yet.
 const plannedSet = (plan: DraftPlan): DraftSet => ({
+  band: plan.band ?? "",
   done: false,
   effort: ExerciseEffort.UNSPECIFIED,
   holdSeconds: plan.holdSeconds,
@@ -121,6 +130,7 @@ const sameValues = (set: DraftSet, plan: DraftPlan): boolean =>
   set.holdSeconds === plan.holdSeconds &&
   (set.leftReps ?? 0) === plan.leftReps &&
   (set.leftHoldSeconds ?? 0) === plan.leftHoldSeconds &&
+  (set.band ?? "") === (plan.band ?? "") &&
   sameWeight(set.weight, plan.weight);
 
 // SameSet reports whether two sets are the same, to tell what a merge changed.
@@ -130,6 +140,7 @@ const sameSet = (one: DraftSet, other: DraftSet): boolean =>
   one.holdSeconds === other.holdSeconds &&
   (one.leftReps ?? 0) === (other.leftReps ?? 0) &&
   (one.leftHoldSeconds ?? 0) === (other.leftHoldSeconds ?? 0) &&
+  (one.band ?? "") === (other.band ?? "") &&
   sameWeight(one.weight, other.weight);
 
 // Started reports whether any set of an exercise is done, or it's rated.
@@ -264,6 +275,7 @@ export const draftFromLog = (strength: StrengthWorkout): Draft => {
     }
     used.add(index);
     const sets: DraftSet[] = logged.sets.map((set) => ({
+      band: set.band,
       done: true,
       effort: set.effort,
       holdSeconds: set.holdSeconds,

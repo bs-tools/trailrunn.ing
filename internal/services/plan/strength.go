@@ -127,6 +127,7 @@ func samePlannedExercise(a, b *plans.PlannedExercise) bool {
 		a.LeftHoldSeconds == b.LeftHoldSeconds &&
 		a.Weight == b.Weight &&
 		a.WeightEquipment == b.WeightEquipment &&
+		a.Band == b.Band &&
 		a.RestSeconds == b.RestSeconds &&
 		a.Tempo == b.Tempo &&
 		a.TargetEffort == b.TargetEffort &&

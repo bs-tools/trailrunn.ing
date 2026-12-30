@@ -80,8 +80,24 @@ message Weight {
   double kilograms = 3 [(mcp.v1.field).output_only = true];
 }
 
+// A resistance band or mini band the user has, e.g. a red loop band marked
+// 15 to 35 lb.
+message Band {
+  // What the user calls the band, e.g. "Red loop" or "Heavy fabric".
+  // Required, at most 40 characters, and unique among all the user's bands,
+  // ignoring case, as workouts and logs refer to bands by name.
+  string name = 1;
+  // How hard the band pulls, as marked on it: the resistance, or the least
+  // of a range like 15 to 35 lb. Unset if the user doesn't know: don't guess
+  // it from the color, which differs between makers.
+  Weight resistance = 2;
+  // The most of a range of resistance. Unset if the band is marked with a
+  // single one. Only with resistance.
+  Weight max_resistance = 3;
+}
+
 // Equipment the user has at home, with the weights of dumbbells,
-// kettlebells, medicine balls, barbells and ankle weights.
+// kettlebells, medicine balls, barbells and ankle weights, and the bands.
 message OwnedEquipment {
   // The kind of equipment. Required, and listed at most once.
   Equipment equipment = 1;
@@ -89,6 +105,10 @@ message OwnedEquipment {
   // dumbbells, kettlebells, medicine balls, barbells and ankle weights. At
   // most 30.
   repeated Weight weights = 2;
-  // Notes, e.g. "Light and medium bands". Empty if none.
+  // Notes, e.g. "Adjustable, a pair". Empty if none.
   string notes = 3;
+  // The bands the user has, from the lightest to the heaviest, which is the
+  // order to progress through them in, also for bands without a known
+  // resistance. Only for resistance bands and mini bands. At most 30.
+  repeated Band bands = 4;
 }

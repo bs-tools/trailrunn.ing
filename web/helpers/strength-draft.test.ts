@@ -64,7 +64,27 @@ const doneSet = (set: DraftSet | undefined): DraftSet => {
   return { ...set, done: true, effort: ExerciseEffort.JUST_RIGHT };
 };
 
+// Banded is a workout of band walks with a band.
+const banded = (band: string) =>
+  workout(exercise({ band, exerciseId: "walk", reps: 12, sets: 3 }));
+
 describe("mergeDraft", () => {
+  it("takes a new band for sets not done, keeping done and edited ones", () => {
+    const { draft } = initialDraft(null, banded("Green"));
+    const walk = at(draft.exercises, 0);
+    walk.sets = [
+      doneSet(walk.sets[0]),
+      { ...at(walk.sets, 1), band: "Blue" },
+      at(walk.sets, 2),
+    ];
+    const merged = mergeDraft(draft, banded("Red"));
+    assert.deepEqual(merged.changed, [0]);
+    assert.deepEqual(
+      merged.draft.exercises[0]?.sets.map((set) => set.band),
+      ["Green", "Blue", "Red"]
+    );
+  });
+
   it("takes the new plan for sets not done", () => {
     const { changed, draft } = mergeDraft(opened(), after);
     assert.deepEqual(changed, [0, 1]);

@@ -2,12 +2,24 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { create } from "@bufbuild/protobuf";
-import { Equipment, WeightUnit } from "gen/plans/v1/equipment_pb";
-import { PlannedExerciseSchema } from "gen/plans/v1/plans_pb";
+import {
+  Equipment,
+  OwnedEquipmentSchema,
+  WeightUnit,
+} from "gen/plans/v1/equipment_pb";
+import { LoggedSetSchema, PlannedExerciseSchema } from "gen/plans/v1/plans_pb";
 
+import {
+  bandsFromRows,
+  findBand,
+  formatResistance,
+  moveRow,
+  ownedBands,
+} from "./bands";
 import {
   exerciseEquipment,
   formatDose,
+  formatSet,
   weightEquipment,
   weightNote,
 } from "./strength";
@@ -69,5 +81,77 @@ describe("formatDose", () => {
   it("names the weight", () => {
     const dose = formatDose(dumbbells, lunge).replaceAll("\u00A0", " ");
     assert.equal(dose, "3 × 10 each side · 10 lb dumbbell");
+  });
+});
+
+const pounds = (value: number) => ({ unit: WeightUnit.POUNDS, value });
+const home = [
+  create(OwnedEquipmentSchema, {
+    bands: [
+      { name: "Yellow mini" },
+      { maxResistance: pounds(35), name: "Red loop", resistance: pounds(15) },
+    ],
+    equipment: Equipment.MINI_BAND,
+  }),
+];
+
+describe("bands", () => {
+  it("finds a band by name, ignoring case", () => {
+    const bands = ownedBands(home);
+    assert.equal(findBand(bands, "red LOOP")?.band.name, "Red loop");
+    assert.equal(findBand(bands, "Blue"), undefined);
+  });
+
+  it("formats a resistance, range or neither", () => {
+    const [yellow, red] = ownedBands(home).map(({ band }) =>
+      formatResistance(band).replaceAll("\u00A0", " ")
+    );
+    assert.equal(yellow, "");
+    assert.equal(red, "15–35 lb");
+  });
+
+  it("saves the rows something was typed in", () => {
+    const empty = { key: "a", least: "", most: "", name: " " };
+    const unit = WeightUnit.POUNDS;
+    assert.deepEqual(
+      bandsFromRows([
+        { ...empty, unit },
+        { key: "b", least: "2,5", most: "", name: "Red ", unit },
+      ]),
+      [{ maxResistance: undefined, name: "Red", resistance: pounds(2.5) }]
+    );
+  });
+
+  it("moves a row, but not past the ends", () => {
+    assert.deepEqual(moveRow([1, 2, 3], 0, 1), [2, 1, 3]);
+    assert.deepEqual(moveRow([1, 2, 3], 2, -1), [1, 3, 2]);
+    assert.deepEqual(moveRow([1, 2, 3], 2, 1), [1, 2, 3]);
+  });
+
+  it("names the band of a plan and a set", () => {
+    const planned = create(PlannedExerciseSchema, {
+      band: "Red loop",
+      reps: 12,
+      sets: 3,
+    });
+    const text = formatDose(planned, lunge).replaceAll("\u00A0", " ");
+    assert.equal(text, "3 × 12 each side · Red loop");
+    const set = create(LoggedSetSchema, {
+      band: "Red loop",
+      reps: 8,
+      weight: pounds(60),
+    });
+    assert.equal(
+      formatSet(set).replaceAll("\u00A0", " "),
+      "8 × 60 lb + Red loop"
+    );
+    assert.deepEqual(
+      exerciseEquipment(
+        planned,
+        { equipment: [Equipment.RESISTANCE_BAND] },
+        Equipment.MINI_BAND
+      ),
+      [Equipment.MINI_BAND]
+    );
   });
 });

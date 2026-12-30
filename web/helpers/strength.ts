@@ -174,6 +174,10 @@ export const isWeighted = (equipment: Equipment): boolean =>
   EQUIPMENT_LABELS.find((entry) => entry.equipment === equipment)?.weighted ??
   false;
 
+// IsBanded reports whether equipment is bands, which the user has by name.
+export const isBanded = (equipment: Equipment): boolean =>
+  equipment === Equipment.RESISTANCE_BAND || equipment === Equipment.MINI_BAND;
+
 export const equipmentLabel = (equipment: Equipment): string =>
   EQUIPMENT_LABELS.find((entry) => entry.equipment === equipment)?.label ??
   "Other";
@@ -228,13 +232,19 @@ export const weightNote = (equipment: Equipment | undefined): string => {
 /**
  * ExerciseEquipment returns the equipment a planned exercise is done with:
  * the exercise's own, with what the plan's weight is in place of the weights
- * it lists, if the plan says.
+ * it lists, if the plan says, and the planned band's kind, if known, in place
+ * of the bands it lists.
  */
 export const exerciseEquipment = (
-  planned: Pick<PlannedExercise, "weightEquipment">,
-  exercise: Pick<Exercise, "equipment"> | undefined
+  planned: Pick<PlannedExercise, "weightEquipment" | "band">,
+  exercise: Pick<Exercise, "equipment"> | undefined,
+  bandKind?: Equipment
 ): Equipment[] => {
-  const own = exercise?.equipment ?? [];
+  let own = exercise?.equipment ?? [];
+  if (planned.band !== "") {
+    const kind = bandKind ?? own.find(isBanded) ?? Equipment.RESISTANCE_BAND;
+    own = [...own.filter((equipment) => !isBanded(equipment)), kind];
+  }
   return planned.weightEquipment === Equipment.UNSPECIFIED
     ? own
     : [
@@ -312,6 +322,9 @@ export const formatDose = (
     const weight = formatWeight(planned.weight);
     parts.push(keepTogether(name === undefined ? weight : `${weight} ${name}`));
   }
+  if (planned.band !== "") {
+    parts.push(planned.band);
+  }
   if (planned.tempo !== "") {
     parts.push(planned.tempo);
   }
@@ -333,8 +346,8 @@ const capitalize = (text: string): string =>
   text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
- * FormatSet formats a logged set, e.g. "8 × 10 kg", "20 s", "10 L / 8 R" or
- * "Done".
+ * FormatSet formats a logged set, e.g. "8 × 10 kg", "12 × Red loop", "20 s",
+ * "10 L / 8 R" or "Done".
  */
 export const formatSet = (set: LoggedSet): string => {
   let reps = `${set.reps}`;
@@ -348,9 +361,11 @@ export const formatSet = (set: LoggedSet): string => {
   } else if (set.leftReps > 0) {
     reps = `${set.leftReps} L / ${set.reps} R`;
   }
-  return keepTogether(
-    hasWeight(set.weight) ? `${reps} × ${formatWeight(set.weight)}` : reps
-  );
+  const load = [
+    ...(hasWeight(set.weight) ? [formatWeight(set.weight)] : []),
+    ...(set.band === "" ? [] : [set.band]),
+  ].join(" + ");
+  return keepTogether(load === "" ? reps : `${reps} × ${load}`);
 };
 
 // FeedbackStyle is how a rating is shown.

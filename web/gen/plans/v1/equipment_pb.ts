@@ -11,7 +11,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file plans/v1/equipment.proto.
  */
 export const file_plans_v1_equipment: GenFile = /*@__PURE__*/
-  fileDesc("ChhwbGFucy92MS9lcXVpcG1lbnQucHJvdG8SCHBsYW5zLnYxIlYKBldlaWdodBINCgV2YWx1ZRgBIAEoARIiCgR1bml0GAIgASgOMhQucGxhbnMudjEuV2VpZ2h0VW5pdBIZCglraWxvZ3JhbXMYAyABKAFCBqqfGQIIASJqCg5Pd25lZEVxdWlwbWVudBImCgllcXVpcG1lbnQYASABKA4yEy5wbGFucy52MS5FcXVpcG1lbnQSIQoHd2VpZ2h0cxgCIAMoCzIQLnBsYW5zLnYxLldlaWdodBINCgVub3RlcxgDIAEoCSqoBAoJRXF1aXBtZW50EhkKFUVRVUlQTUVOVF9VTlNQRUNJRklFRBAAEhcKE0VRVUlQTUVOVF9EVU1CQkVMTFMQARIYChRFUVVJUE1FTlRfS0VUVExFQkVMTBACEhUKEUVRVUlQTUVOVF9CQVJCRUxMEAMSGAoURVFVSVBNRU5UX1NRVUFUX1JBQ0sQBBIbChdFUVVJUE1FTlRfTUVESUNJTkVfQkFMTBAFEhMKD0VRVUlQTUVOVF9CRU5DSBAGEhIKDkVRVUlQTUVOVF9TVEVQEAcSEQoNRVFVSVBNRU5UX01BVBAIEh0KGUVRVUlQTUVOVF9SRVNJU1RBTkNFX0JBTkQQCRIXChNFUVVJUE1FTlRfTUlOSV9CQU5EEAoSGQoVRVFVSVBNRU5UX1BVTExfVVBfQkFSEAsSIAocRVFVSVBNRU5UX1NVU1BFTlNJT05fVFJBSU5FUhAMEhkKFUVRVUlQTUVOVF9GT0FNX1JPTExFUhANEhUKEUVRVUlQTUVOVF9TTElERVJTEA4SGwoXRVFVSVBNRU5UX0JBTEFOQ0VfQk9BUkQQDxIXChNFUVVJUE1FTlRfSlVNUF9ST1BFEBASGwoXRVFVSVBNRU5UX0FOS0xFX1dFSUdIVFMQERIZChVFUVVJUE1FTlRfU0xBTlRfQk9BUkQQEhIZChVFUVVJUE1FTlRfWU9HQV9CTE9DS1MQExITCg9FUVVJUE1FTlRfU1RSQVAQFCpcCgpXZWlnaHRVbml0EhsKF1dFSUdIVF9VTklUX1VOU1BFQ0lGSUVEEAASGQoVV0VJR0hUX1VOSVRfS0lMT0dSQU1TEAESFgoSV0VJR0hUX1VOSVRfUE9VTkRTEAJCoAEKDGNvbS5wbGFucy52MUIORXF1aXBtZW50UHJvdG9QAVo/Z2l0aHViLmNvbS9icy10b29scy90cmFpbHJ1bm4uaW5nL2ludGVybmFsL2dlbi9wbGFucy92MTtwbGFuc3YxogIDUFhYqgIIUGxhbnMuVjHKAghQbGFuc1xWMeICFFBsYW5zXFYxXEdQQk1ldGFkYXRh6gIJUGxhbnM6OlYxYgZwcm90bzM", [file_mcp_v1_options]);
+  fileDesc("ChhwbGFucy92MS9lcXVpcG1lbnQucHJvdG8SCHBsYW5zLnYxIlYKBldlaWdodBINCgV2YWx1ZRgBIAEoARIiCgR1bml0GAIgASgOMhQucGxhbnMudjEuV2VpZ2h0VW5pdBIZCglraWxvZ3JhbXMYAyABKAFCBqqfGQIIASJkCgRCYW5kEgwKBG5hbWUYASABKAkSJAoKcmVzaXN0YW5jZRgCIAEoCzIQLnBsYW5zLnYxLldlaWdodBIoCg5tYXhfcmVzaXN0YW5jZRgDIAEoCzIQLnBsYW5zLnYxLldlaWdodCKJAQoOT3duZWRFcXVpcG1lbnQSJgoJZXF1aXBtZW50GAEgASgOMhMucGxhbnMudjEuRXF1aXBtZW50EiEKB3dlaWdodHMYAiADKAsyEC5wbGFucy52MS5XZWlnaHQSDQoFbm90ZXMYAyABKAkSHQoFYmFuZHMYBCADKAsyDi5wbGFucy52MS5CYW5kKqgECglFcXVpcG1lbnQSGQoVRVFVSVBNRU5UX1VOU1BFQ0lGSUVEEAASFwoTRVFVSVBNRU5UX0RVTUJCRUxMUxABEhgKFEVRVUlQTUVOVF9LRVRUTEVCRUxMEAISFQoRRVFVSVBNRU5UX0JBUkJFTEwQAxIYChRFUVVJUE1FTlRfU1FVQVRfUkFDSxAEEhsKF0VRVUlQTUVOVF9NRURJQ0lORV9CQUxMEAUSEwoPRVFVSVBNRU5UX0JFTkNIEAYSEgoORVFVSVBNRU5UX1NURVAQBxIRCg1FUVVJUE1FTlRfTUFUEAgSHQoZRVFVSVBNRU5UX1JFU0lTVEFOQ0VfQkFORBAJEhcKE0VRVUlQTUVOVF9NSU5JX0JBTkQQChIZChVFUVVJUE1FTlRfUFVMTF9VUF9CQVIQCxIgChxFUVVJUE1FTlRfU1VTUEVOU0lPTl9UUkFJTkVSEAwSGQoVRVFVSVBNRU5UX0ZPQU1fUk9MTEVSEA0SFQoRRVFVSVBNRU5UX1NMSURFUlMQDhIbChdFUVVJUE1FTlRfQkFMQU5DRV9CT0FSRBAPEhcKE0VRVUlQTUVOVF9KVU1QX1JPUEUQEBIbChdFUVVJUE1FTlRfQU5LTEVfV0VJR0hUUxAREhkKFUVRVUlQTUVOVF9TTEFOVF9CT0FSRBASEhkKFUVRVUlQTUVOVF9ZT0dBX0JMT0NLUxATEhMKD0VRVUlQTUVOVF9TVFJBUBAUKlwKCldlaWdodFVuaXQSGwoXV0VJR0hUX1VOSVRfVU5TUEVDSUZJRUQQABIZChVXRUlHSFRfVU5JVF9LSUxPR1JBTVMQARIWChJXRUlHSFRfVU5JVF9QT1VORFMQAkKgAQoMY29tLnBsYW5zLnYxQg5FcXVpcG1lbnRQcm90b1ABWj9naXRodWIuY29tL2JzLXRvb2xzL3RyYWlscnVubi5pbmcvaW50ZXJuYWwvZ2VuL3BsYW5zL3YxO3BsYW5zdjGiAgNQWFiqAghQbGFucy5WMcoCCFBsYW5zXFYx4gIUUGxhbnNcVjFcR1BCTWV0YWRhdGHqAglQbGFuczo6VjFiBnByb3RvMw", [file_mcp_v1_options]);
 
 /**
  * A weight in the unit it's marked in, e.g. 25 pounds for a 25 lb
@@ -51,8 +51,49 @@ export const WeightSchema: GenMessage<Weight> = /*@__PURE__*/
   messageDesc(file_plans_v1_equipment, 0);
 
 /**
+ * A resistance band or mini band the user has, e.g. a red loop band marked
+ * 15 to 35 lb.
+ *
+ * @generated from message plans.v1.Band
+ */
+export type Band = Message<"plans.v1.Band"> & {
+  /**
+   * What the user calls the band, e.g. "Red loop" or "Heavy fabric".
+   * Required, at most 40 characters, and unique among all the user's bands,
+   * ignoring case, as workouts and logs refer to bands by name.
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * How hard the band pulls, as marked on it: the resistance, or the least
+   * of a range like 15 to 35 lb. Unset if the user doesn't know: don't guess
+   * it from the color, which differs between makers.
+   *
+   * @generated from field: plans.v1.Weight resistance = 2;
+   */
+  resistance?: Weight | undefined;
+
+  /**
+   * The most of a range of resistance. Unset if the band is marked with a
+   * single one. Only with resistance.
+   *
+   * @generated from field: plans.v1.Weight max_resistance = 3;
+   */
+  maxResistance?: Weight | undefined;
+};
+
+/**
+ * Describes the message plans.v1.Band.
+ * Use `create(BandSchema)` to create a new message.
+ */
+export const BandSchema: GenMessage<Band> = /*@__PURE__*/
+  messageDesc(file_plans_v1_equipment, 1);
+
+/**
  * Equipment the user has at home, with the weights of dumbbells,
- * kettlebells, medicine balls, barbells and ankle weights.
+ * kettlebells, medicine balls, barbells and ankle weights, and the bands.
  *
  * @generated from message plans.v1.OwnedEquipment
  */
@@ -74,11 +115,20 @@ export type OwnedEquipment = Message<"plans.v1.OwnedEquipment"> & {
   weights: Weight[];
 
   /**
-   * Notes, e.g. "Light and medium bands". Empty if none.
+   * Notes, e.g. "Adjustable, a pair". Empty if none.
    *
    * @generated from field: string notes = 3;
    */
   notes: string;
+
+  /**
+   * The bands the user has, from the lightest to the heaviest, which is the
+   * order to progress through them in, also for bands without a known
+   * resistance. Only for resistance bands and mini bands. At most 30.
+   *
+   * @generated from field: repeated plans.v1.Band bands = 4;
+   */
+  bands: Band[];
 };
 
 /**
@@ -86,7 +136,7 @@ export type OwnedEquipment = Message<"plans.v1.OwnedEquipment"> & {
  * Use `create(OwnedEquipmentSchema)` to create a new message.
  */
 export const OwnedEquipmentSchema: GenMessage<OwnedEquipment> = /*@__PURE__*/
-  messageDesc(file_plans_v1_equipment, 1);
+  messageDesc(file_plans_v1_equipment, 2);
 
 /**
  * Equipment is a kind of equipment exercises use.
