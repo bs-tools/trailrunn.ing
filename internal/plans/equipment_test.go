@@ -132,3 +132,13 @@ func TestTotalWeight(t *testing.T) {
 		}
 	}
 }
+
+func TestEquipmentNames(t *testing.T) {
+	t.Parallel()
+	// Equipment issues would name a kind without a name as nothing.
+	for _, e := range Equipments {
+		if equipmentNames[e] == "" {
+			t.Errorf("%s has no name in equipmentNames", e)
+		}
+	}
+}

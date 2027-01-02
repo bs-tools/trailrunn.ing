@@ -52,6 +52,7 @@ var Equipments = []Equipment{
 	"bench", "step", "mat", "resistance_band", "mini_band", "pull_up_bar",
 	"suspension_trainer", "foam_roller", "sliders", "balance_board",
 	"jump_rope", "ankle_weights", "slant_board", "yoga_blocks", "strap",
+	"stability_ball",
 }
 
 // Weighted reports whether equipment comes in fixed weights, which

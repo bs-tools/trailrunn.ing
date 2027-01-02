@@ -77,6 +77,12 @@ const (
 	// A stretching or yoga strap, for hamstring and quad stretches lying
 	// down.
 	Equipment_EQUIPMENT_STRAP Equipment = 20
+	// A stability ball: a big inflatable ball, also called a Swiss, exercise
+	// or Pilates ball, to put the feet, back or forearms on, for hamstring
+	// curls, rollouts, planks and wall squats. Small soft Pilates balls, to
+	// squeeze or support the back, count too: say which sizes in the notes.
+	// Weighted balls are EQUIPMENT_MEDICINE_BALL.
+	Equipment_EQUIPMENT_STABILITY_BALL Equipment = 21
 )
 
 // Enum value maps for Equipment.
@@ -103,6 +109,7 @@ var (
 		18: "EQUIPMENT_SLANT_BOARD",
 		19: "EQUIPMENT_YOGA_BLOCKS",
 		20: "EQUIPMENT_STRAP",
+		21: "EQUIPMENT_STABILITY_BALL",
 	}
 	Equipment_value = map[string]int32{
 		"EQUIPMENT_UNSPECIFIED":        0,
@@ -126,6 +133,7 @@ var (
 		"EQUIPMENT_SLANT_BOARD":        18,
 		"EQUIPMENT_YOGA_BLOCKS":        19,
 		"EQUIPMENT_STRAP":              20,
+		"EQUIPMENT_STABILITY_BALL":     21,
 	}
 )
 
@@ -537,7 +545,7 @@ const file_plans_v1_equipment_proto_rawDesc = "" +
 	"\tequipment\x18\x01 \x01(\x0e2\x13.plans.v1.EquipmentR\tequipment\x12*\n" +
 	"\aweights\x18\x02 \x03(\v2\x10.plans.v1.WeightR\aweights\x12\x14\n" +
 	"\x05notes\x18\x03 \x01(\tR\x05notes\x12$\n" +
-	"\x05bands\x18\x04 \x03(\v2\x0e.plans.v1.BandR\x05bands*\xa8\x04\n" +
+	"\x05bands\x18\x04 \x03(\v2\x0e.plans.v1.BandR\x05bands*\xc6\x04\n" +
 	"\tEquipment\x12\x19\n" +
 	"\x15EQUIPMENT_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13EQUIPMENT_DUMBBELLS\x10\x01\x12\x18\n" +
@@ -560,7 +568,8 @@ const file_plans_v1_equipment_proto_rawDesc = "" +
 	"\x17EQUIPMENT_ANKLE_WEIGHTS\x10\x11\x12\x19\n" +
 	"\x15EQUIPMENT_SLANT_BOARD\x10\x12\x12\x19\n" +
 	"\x15EQUIPMENT_YOGA_BLOCKS\x10\x13\x12\x13\n" +
-	"\x0fEQUIPMENT_STRAP\x10\x14*\\\n" +
+	"\x0fEQUIPMENT_STRAP\x10\x14\x12\x1c\n" +
+	"\x18EQUIPMENT_STABILITY_BALL\x10\x15*\\\n" +
 	"\n" +
 	"WeightUnit\x12\x1b\n" +
 	"\x17WEIGHT_UNIT_UNSPECIFIED\x10\x00\x12\x19\n" +
