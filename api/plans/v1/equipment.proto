@@ -58,6 +58,12 @@ enum Equipment {
   // A stretching or yoga strap, for hamstring and quad stretches lying
   // down.
   EQUIPMENT_STRAP = 20;
+  // A stability ball: a big inflatable ball, also called a Swiss, exercise
+  // or Pilates ball, to put the feet, back or forearms on, for hamstring
+  // curls, rollouts, planks and wall squats. Small soft Pilates balls, to
+  // squeeze or support the back, count too: say which sizes in the notes.
+  // Weighted balls are EQUIPMENT_MEDICINE_BALL.
+  EQUIPMENT_STABILITY_BALL = 21;
 }
 
 // WeightUnit is the unit of a weight. Weights are in the unit of the
